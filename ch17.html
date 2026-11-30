@@ -917,6 +917,14 @@ const {$, el, store, copy} = K;
 K.init("ch17"); X.setup();
 const done = X.prog(3);
 const F = window.F;
+/* the app becomes page 2 of the student's website: a bar at the top goes back to page 1 */
+const SITE_URL = () => { let a = null; try { a = JSON.parse(localStorage.getItem("ai-lab-session") || "null"); } catch(e){} return a && a.username ? new URL("view.html?s=" + encodeURIComponent(a.username), location.href).href : ""; };
+function withBack(code){
+  const u = SITE_URL(); if (!u) return code;
+  code = code.replace(/<!-- evg-back -->[\s\S]*?<!-- \/evg-back -->/, "");
+  const bar = `<!-- evg-back --><nav style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:#ef7b26;font:600 15px system-ui,sans-serif"><a href="${u}" style="color:#fff;text-decoration:none">← Page 1 · Ma page</a><span style="color:#fff;opacity:.85">Page 2 · Mon application</span></nav><!-- /evg-back -->`;
+  return /<body[^>]*>/i.test(code) ? code.replace(/<body[^>]*>/i, m => m + "\n" + bar) : bar + code;
+}
 const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;"}[c]));
 
 /* ---------- the builder's choices ---------- */
@@ -986,7 +994,8 @@ if (F && F.on && F.on()){
     const c = clean(code.value); if (!isHtml(c)){ K.toast("Teste d’abord ton application."); return; }
     if (S.tests.filter(t => t === true).length < 3){ K.toast("Note d’abord tes 3 tests."); return; }
     b.disabled = true; const m = sb.querySelector(".fmsg") || sb.appendChild(el("p", {class:"fmsg"}));
-    try { await F.upload(new File([c], "app1.html", {type:"text/html"}), "app1", "Mon application · Version 1"); m.textContent = "✓ Version 1 enregistrée dans ton dossier."; m.className = "fmsg ok"; document.dispatchEvent(new CustomEvent("evg-files")); done(2); BADGE(); addBtn(); }
+    let out = c; try { out = withBack(c); } catch(e){}
+    try { await F.upload(new File([out], "app1.html", {type:"text/html"}), "app1", "Mon application · Version 1"); m.textContent = "✓ Version 1 enregistrée dans ton dossier."; m.className = "fmsg ok"; document.dispatchEvent(new CustomEvent("evg-files")); done(2); BADGE(); addBtn(); }
     catch(e){ m.textContent = "Impossible d’enregistrer : " + (F.MSG[e.code] || e.message || e.code || e); m.className = "fmsg bad"; }
     b.disabled = false;
   };

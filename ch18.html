@@ -1165,7 +1165,7 @@ function withExtras(code, files){
   const app = fs.find(f => f.slot === "app1" || f.slot === "app2"), app2 = fs.find(f => f.slot === "app2");
   code = code.replace(/<!-- evg-app -->[\s\S]*?<!-- \/evg-app -->/, "").replace(/<!-- evg-gallery -->[\s\S]*?<!-- \/evg-gallery -->/, "");
   let add = "";
-  if (app){ const a = app2 || app; add += `<!-- evg-app --><p style="margin:24px 0 0;text-align:center"><a href="${F.link(a)}" target="_blank" rel="noopener" style="display:inline-block;background:#1E7A55;color:#fff;font:700 18px system-ui,sans-serif;padding:14px 22px;border-radius:12px;text-decoration:none">Essayer mon application →</a></p><!-- /evg-app -->`; }
+  if (app){ const a = app2 || app; const LINK = F.link(a); add += `<!-- evg-app --><nav style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 0;padding-top:16px;border-top:1px solid rgba(130,130,130,.3);font:600 15px system-ui,sans-serif"><span style="opacity:.6">Page 1 · About me</span><a href="${LINK}" style="display:inline-block;background:#ef7b26;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none">Page 2 · My app →</a></nav><!-- /evg-app -->`; }
   const gal = fs.filter(f => LABELS[f.slot]);
   if (gal.length){
     const card = f => { const u = F.url(f.path), l = F.link(f), t = esc(LABELS[f.slot]);
