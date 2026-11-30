@@ -958,7 +958,7 @@ const esc = x => String(x).replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">"
 const PICS = {"plant.svg":"plant.svg", "ball.svg":"ball.svg", "robot.svg":"robot.svg"};
 
 /* ---------- one page, shared by every lesson ---------- */
-const S = Object.assign({name:"Sami", family:"Haddad", age:"12", about:"I love football. I draw every day.", hobbies:"Football\nDrawing", favcol:"#1e7a55", food:"Manakish", pic:"plant.svg", picData:"", link:"", color:"#13221c", size:160, font:"Georgia, serif", bg:"#ffffff", rad:0, text:"#13221c", h1size:36, center:false, align:"left", btn:"#1e7a55", btnrad:8, card:"#ffffff", hobby:"", filename:"plant.svg", src:"plant.svg", quiz:null}, store.get("page") || {});
+const S = Object.assign({name:"Sami", family:"Haddad", age:"12", about:"I love football. I draw every day.", hobbies:"Football\nDrawing", favcol:"#1e7a55", food:"Manakish", pic:"plant.svg", picData:"", link:"", color:"#13221c", size:160, font:"Georgia, serif", bg:"#ffffff", rad:16, center:true, text:"#13221c", h1size:36, align:"left", btn:"#1e7a55", btnrad:8, card:"#ffffff", hobby:"", filename:"plant.svg", src:"plant.svg", quiz:null}, store.get("page") || {});
 const QS = ["My favourite food?", "My favourite colour?", "What I do in my free time?", "My favourite subject?", "What I want to be when I grow up?", "The food I hate the most?"];
 if (!S.quiz || S.quiz.length !== QS.length) S.quiz = QS.map(() => ({a:"", w1:"", w2:""}));
 const quizFilled = () => S.quiz.every(x => x.a.trim() && x.w1.trim() && x.w2.trim());
@@ -971,17 +971,24 @@ const picReal = () => S.picData || PICS[S.pic] || "plant.svg";
 let LAST = null;
 function page(level){
   const last = LAST;
-  const L = ["<!doctype html>", "<html>", "<head>"];
+  const L = ["<!doctype html>", "<html>", "<head>", '  <meta charset="utf-8">', '  <meta name="viewport" content="width=device-width, initial-scale=1">'];
   if (level >= 2) L.push("<style>",
-    [`  body { background: ${S.bg}; color: ${S.text}; font-family: ${S.font}; text-align: ${S.align}; }`, last === "align" ? "align" : last === "font" ? "font" : last === "text" ? "text" : "bg"],
-    [`  h1 { color: ${S.color}; font-size: ${S.h1size}px; }`, last === "h1size" ? "h1size" : "color"],
-    [`  img { border-radius: ${S.rad}px; }`, "rad"],
-    [`  button { background: ${S.btn}; color: white; border: 0; border-radius: ${S.btnrad}px; padding: 8px 14px; margin: 4px; font-size: 16px; }`, last === "btnrad" ? "btnrad" : "btn"],
-    ...(S.center ? [[`  main { max-width: 560px; margin: 24px auto; background: ${S.card}; padding: 24px 28px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.12); }`, last === "card" ? "card" : "center"]] : []),
+    [`  body { background: ${S.bg}; color: ${S.text}; font-family: ${S.font}; text-align: ${S.align}; margin: 0; padding: 40px 16px; line-height: 1.6; }`, last === "align" ? "align" : last === "font" ? "font" : last === "text" ? "text" : "bg"],
+    S.center
+      ? [`  main { max-width: 620px; margin: 0 auto; background: ${S.card}; padding: 36px 32px; border-radius: 24px; box-shadow: 0 12px 40px rgba(0,0,0,.10); }`, last === "card" ? "card" : "center"]
+      : [`  main { max-width: 620px; margin: 0 auto; }`, "center"],
+    [`  h1 { color: ${S.color}; font-size: ${S.h1size}px; margin: 0 0 6px; }`, last === "h1size" ? "h1size" : "color"],
+    `  .sub { opacity: 0.65; margin: 0 0 20px; }`,
+    `  h2 { font-size: 22px; margin: 30px 0 10px; }`,
+    `  p { margin: 0 0 12px; }`,
+    [`  img { width: ${S.size}px; height: ${S.rad >= 100 ? S.size + "px" : "auto"}; object-fit: cover; max-width: 100%; border-radius: ${S.rad}px; display: block; margin: 0 ${S.align === "center" ? "auto" : "0"} 10px; }`, last === "size" ? "size" : last === "align" ? "align" : "rad"],
+    [`  button { background: ${S.btn}; color: white; border: 0; border-radius: ${S.btnrad}px; padding: 10px 16px; margin: 4px 6px 4px 0; font-size: 16px; cursor: pointer; }`, last === "btnrad" ? "btnrad" : "btn"],
+    `  button:hover { opacity: 0.85; }`,
+    `  #score { font-weight: 700; margin-top: 16px; }`,
+    `  footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(128,128,128,.25); font-size: 14px; opacity: 0.6; }`,
     "</style>");
-  L.push("</head>", "<body>", ...(level >= 2 ? ["<main>"] : []), [`  <h1>${esc(S.name) || "…"} ${esc(S.family)}</h1>`, "name"], [`  <p>I am ${esc(S.age) || "…"} years old.</p>`, "age"], "  <h2>About me</h2>", [`  <p>${esc(S.about) || "…"}</p>`, "about"],
-    [`  <img src="${S.src}" alt="my picture" width="${S.size}">`, level >= 4 ? "src" : (last === "size" ? "size" : "pic")],
-    "");
+  L.push("</head>", "<body>", ...(level >= 2 ? ["<main>"] : []), [`  <h1>${esc(S.name) || "…"} ${esc(S.family)}</h1>`, "name"], [level >= 2 ? `  <p class="sub">I am ${esc(S.age) || "…"} years old.</p>` : `  <p>I am ${esc(S.age) || "…"} years old.</p>`, "age"], [level >= 2 ? `  <img src="${S.src}" alt="my picture">` : `  <img src="${S.src}" alt="my picture" width="${S.size}">`, level >= 4 ? "src" : (last === "size" ? "size" : "pic")],
+    "  <h2>About me</h2>", [`  <p>${esc(S.about) || "…"}</p>`, "about"], "");
   const DONEQ = QS.map((t, k) => ({t:t, x:S.quiz[k], k:k})).filter(o => o.x && o.x.a.trim() && o.x.w1.trim() && o.x.w2.trim());
   if (level >= 3 && DONEQ.length){
     L.push("", '  <h2>How well do you know me?</h2>', '  <div id="quiz"></div>', '  <p id="score"></p>', "", "<script>", "  let score = 0;", "");
@@ -994,7 +1001,7 @@ function page(level){
   } else if (level >= 3){
     L.push("", "  <!-- Fill a question on the left: each complete question (right answer + 2 wrong ones) appears here. -->");
   }
-  if (level >= 2) L.push("</main>");
+  if (level >= 2) L.push([`  <footer>Made by ${esc(S.name) || "…"} · AI Creators · Evergreen Community School</footer>`, "name"], "</main>");
   L.push("</body>", "</html>");
   return L;
 }
@@ -1078,13 +1085,13 @@ lab(2, [
   {id:"align", label:"Text position", type:"opts", opts:[["left", "left"], ["center", "centre"]]},
   {id:"center", label:"Layout", type:"check", text:"Put everything in a card in the middle"},
   {id:"card", label:"Card colour", type:"swatch", opts:[["#ffffff", "white"], ["#fff3cd", "cream"], ["#e3f1e9", "mint"], ["#1e293b", "slate"], ["#f1f5f9", "grey"]]},
-  {id:"rad", label:"Round corners of my picture", type:"range", min:0, max:60, unit:"px"},
+  {id:"rad", label:"Round corners of my picture", type:"range", min:0, max:200, unit:"px"},
   {id:"btn", label:"Quiz buttons colour", type:"swatch", opts:[["#1e7a55", "green"], ["#2563eb", "blue"], ["#ec4899", "pink"], ["#b7791f", "gold"], ["#d9412a", "red"], ["#13221c", "black"]]},
   {id:"btnrad", label:"Round corners of the buttons", type:"range", min:0, max:30, unit:"px"}
 ], 2, [
   ["Try the five looks, then change one thing: find the line that lights up", "A look is just several rules set at once.", S => !!S.theme],
   ["Change the colour or the size of your name", "h1 { color: …; font-size: …px }", S => S.color !== "#13221c" || S.h1size !== 36],
-  ["Put the page in a card in the middle", "main { max-width: …; margin: auto; … } — a box with a shadow.", S => !!S.center],
+  ["Try the two layouts: with a white card, and without", "main { … } — a box in the middle with a shadow.", S => S.center === false || S.theme ? true : !!S.center],
   ["Style the quiz buttons: colour and round corners", "button { background: …; border-radius: …px }", S => S.btn !== "#1e7a55" || S.btnrad !== 8],
   ["Round the corners of your picture", "img { border-radius: …px }", S => S.rad > 0]
 ], () => done(1));
