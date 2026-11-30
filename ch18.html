@@ -969,8 +969,8 @@ function page(level){
     [`  <img src="${S.src}" alt="my picture" width="${S.size}">`, level >= 4 ? "src" : (last === "size" ? "size" : "pic")],
     "  <h2>My hobbies</h2>", ["  <ul>", "hobbies"], ...hobbyList().map(h => [`    <li>${esc(h)}</li>`, "hobbies"]), ["  </ul>", "hobbies"],
     [`  <p>My favourite colour is <span style="color: ${S.favcol}">${COLNAME(S.favcol)}</span>.</p>`, "favcol"], [`  <p>My favourite food is ${esc(S.food) || "…"}.</p>`, "food"]);
-  if (S.link) L.push([`  <a href="${S.link}">${esc(S.link.replace(/^https?:\/\/(www\.)?/, ""))}</a>`, "link"]);
-  if (level >= 3) L.push("", ['  <button id="go">Show my hobby</button>', "hobby"], '  <p id="hobby"></p>', "", "<script>", '  document.getElementById("go").onclick = () => {', [`    document.getElementById("hobby").textContent = "${esc(S.hobby) || "…"}";`, "hobby"], "  };", "<\/script>");
+  if (S.link) L.push([`  <p>My favourite website: <a href="${S.link}">${esc(S.link.replace(/^https?:\/\/(www\.)?/, ""))}</a></p>`, "link"]);
+  if (level >= 3) L.push("", "  <h2>My secret hobby</h2>", ['  <button id="go">Show my hobby</button>', "hobby"], '  <p id="hobby"></p>', "", "<script>", '  document.getElementById("go").onclick = () => {', [`    document.getElementById("hobby").textContent = "${esc(S.hobby) || "…"}";`, "hobby"], "  };", "<\/script>");
   L.push("</body>", "</html>");
   return L;
 }
