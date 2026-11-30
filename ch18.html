@@ -954,17 +954,19 @@ const esc = x => String(x).replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">"
 const PICS = {"plant.svg":"plant.svg", "ball.svg":"ball.svg", "robot.svg":"robot.svg"};
 
 /* ---------- one page, shared by every lesson ---------- */
-const S = Object.assign({name:"Sami", family:"Haddad", age:"12", about:"I love football. I draw every day.", hobbies:"Football\nDrawing", favcol:"#1e7a55", food:"Manakish", pic:"plant.svg", picData:"", link:"", color:"#13221c", size:160, font:"Georgia, serif", bg:"#ffffff", hobby:"", predict:"", filename:"plant.svg", src:"plant.svg"}, store.get("page") || {});
+const S = Object.assign({name:"Sami", family:"Haddad", age:"12", about:"I love football. I draw every day.", hobbies:"Football\nDrawing", favcol:"#1e7a55", food:"Manakish", pic:"plant.svg", picData:"", link:"", color:"#13221c", size:160, font:"Georgia, serif", bg:"#ffffff", rad:0, hobby:"", predict:"", filename:"plant.svg", src:"plant.svg"}, store.get("page") || {});
 const COLNAME = c => ({"#1e7a55":"green", "#d9412a":"red", "#1e3a8a":"blue", "#b7791f":"gold", "#7a4bb5":"purple", "#e0529a":"pink", "#13221c":"black", "#f59e0b":"orange"}[c] || c);
 const hobbyList = () => String(S.hobbies || "").split(/\n|,|;/).map(x => x.trim()).filter(Boolean);
 const save = () => store.set("page", S);
 const picReal = () => S.picData || PICS[S.pic] || "plant.svg";
 /* the file, as lines; [text, knob] lines light up when that knob was the last one touched */
+let LAST = null;
 function page(level){
+  const last = LAST;
   const L = ["<!doctype html>", "<html>", "<head>"];
-  if (level >= 2) L.push("<style>", [`  body { background: ${S.bg}; font-family: ${S.font}; }`, "bg"], [`  h1 { color: ${S.color}; }`, "color"], [`  img { width: ${S.size}px; border-radius: 12px; }`, "size"], "</style>");
+  if (level >= 2) L.push("<style>", [`  body { background: ${S.bg}; font-family: ${S.font}; }`, "bg"], [`  h1 { color: ${S.color}; }`, "color"], [`  img { border-radius: ${S.rad}px; }`, "rad"], "</style>");
   L.push("</head>", "<body>", [`  <h1>${esc(S.name) || "…"} ${esc(S.family)}</h1>`, "name"], [`  <p>I am ${esc(S.age) || "…"} years old.</p>`, "age"], [`  <p>${esc(S.about) || "…"}</p>`, "about"],
-    [`  <img src="${S.src}" alt="my picture">`, level >= 4 ? "src" : "pic"],
+    [`  <img src="${S.src}" alt="my picture" width="${S.size}">`, level >= 4 ? "src" : (last === "size" ? "size" : "pic")],
     "  <h2>My hobbies</h2>", ["  <ul>", "hobbies"], ...hobbyList().map(h => [`    <li>${esc(h)}</li>`, "hobbies"]), ["  </ul>", "hobbies"],
     [`  <p>My favourite colour is <span style="color: ${S.favcol}">${COLNAME(S.favcol)}</span>.</p>`, "favcol"], [`  <p>My favourite food is ${esc(S.food) || "…"}.</p>`, "food"]);
   if (S.link) L.push([`  <a href="${S.link}">${esc(S.link.replace(/^https?:\/\/(www\.)?/, ""))}</a>`, "link"]);
@@ -988,7 +990,7 @@ function lab(n, knobs, level, tasks, onAll, hook){
     R.srcdoc = preview(lines); save();
     document.dispatchEvent(new CustomEvent("page-changed"));
   }
-  function set(id, v){ S[id] = v; last = id; draw(); K.querySelectorAll("[data-knob=" + id + "] [aria-pressed]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === String(v)))); }
+  function set(id, v){ S[id] = v; last = id; LAST = id; draw(); K.querySelectorAll("[data-knob=" + id + "] [aria-pressed]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === String(v)))); }
   function check(){
     let d; try { d = R.contentDocument; } catch(e){ return; } if (!d || !d.body) return;
     tasks.forEach(([, , fn], i) => { let ok = false; try { ok = !!fn(S, d); } catch(e){} if (ok && !state[i]){ state[i] = true; items[i].classList.add("ok"); items[i].querySelector("b").textContent = "✓"; } });
@@ -1025,6 +1027,7 @@ lab(1, [
   {id:"favcol", label:"My favourite colour", type:"color", opts:[["#1e7a55", "green"], ["#d9412a", "red"], ["#1e3a8a", "blue"], ["#b7791f", "gold"], ["#7a4bb5", "purple"], ["#e0529a", "pink"], ["#f59e0b", "orange"], ["#13221c", "black"]]},
   {id:"food", label:"My favourite food", type:"text", max:"40", placeholder:"Manakish"},
   pickKnob, {id:"up", label:"Or my own photo (optional)", type:"upload", text:"Choose a photo I may use"},
+  {id:"size", label:"Picture size", type:"range", min:80, max:400, unit:"px"},
   {id:"link", label:"A link (optional)", type:"opts", opts:[["", "none"], ["https://www.wikipedia.org", "Wikipedia"], ["https://www.nasa.gov", "NASA"], ["https://scratch.mit.edu", "Scratch"]]}
 ], 1, [
   ["Put your own name and family name in the big title", "Inside <h1> … </h1>.", S => S.name.trim() && S.name.trim() !== "Sami" && S.family.trim() !== "Haddad"],
@@ -1040,12 +1043,12 @@ X.vocab($("#voc1"), [["Browser", "The program that reads web files and shows the
 /* ---------- 02 · CSS ---------- */
 lab(2, [
   {id:"color", label:"Colour of my name", type:"swatch", opts:[["#13221c", "ink"], [S.favcol, "my favourite colour"], ["#b7791f", "gold"], ["#d9412a", "red"], ["#1e3a8a", "navy"]].filter((o, i, a) => a.findIndex(x => x[0] === o[0]) === i)},
-  {id:"size", label:"Size of my picture", type:"range", min:80, max:320, unit:"px"},
+  {id:"rad", label:"Round corners of my picture", type:"range", min:0, max:60, unit:"px"},
   {id:"font", label:"Font", type:"opts", opts:[["Georgia, serif", "Georgia"], ["Arial, sans-serif", "Arial"], ["'Comic Sans MS', cursive", "Comic"], ["'Courier New', monospace", "Courier"]]},
   {id:"bg", label:"Page background", type:"swatch", opts:[["#ffffff", "white"], ["#e3f1e9", "mint"], ["#fff3cd", "cream"], ["#dbeafe", "sky"]]}
 ], 2, [
   ["Change the colour of your name: which line lights up?", "h1 { color: … } — h1 is the selector, color the property.", S => S.color !== "#13221c"],
-  ["Make your picture bigger or smaller", "img { width: …px }", S => S.size !== 160],
+  ["Round the corners of your picture", "img { border-radius: …px }", S => S.rad > 0],
   ["Try the four fonts and keep one", "font-family on body: the whole page changes.", S => S.font !== "Georgia, serif"],
   ["Give the page a background", "body { background: … }", S => S.bg !== "#ffffff"]
 ], () => done(1));
