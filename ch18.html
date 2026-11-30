@@ -984,7 +984,7 @@ function page(level){
     QS.forEach((t, k) => { const x = q[k], r = k % 3, arr = [[x.a, x.w1, x.w2][(3 - r) % 3], [x.a, x.w1, x.w2][(4 - r) % 3], [x.a, x.w1, x.w2][(5 - r) % 3]], id = "q" + k;
       L.push([`  // Question ${k + 1}`, id], [`  question("${esc(t)}", ["${esc(arr[0])}", "${esc(arr[1])}", "${esc(arr[2])}"], (answer) => {`, id],
         [`    if (answer === "${esc(x.a)}") { score = score + 1; return "✓"; }   // right`, id], [`    else { return "✗"; }                                 // wrong`, id], ["  });", id], ""); });
-    L.push("  // This part builds the buttons. One click = one answer.", "  function question(text, answers, check) {", '    const p = document.createElement("p"); p.textContent = text + " ";', "    answers.forEach((a) => {",
+    L.push("  // This part builds the buttons. One click = one answer.", "  function question(text, answers, check) {", '    const p = document.createElement("p"); p.innerHTML = "<b>" + text + "</b><br>";', "    answers.forEach((a) => {",
       '      const b = document.createElement("button"); b.textContent = a;', "      b.onclick = () => {                                   // an event listens", "        b.textContent = a + \" \" + check(a);",
       '        document.getElementById("score").textContent = "Score: " + score + " / 6";', "      };", "      p.appendChild(b);", "    });", '    document.getElementById("quiz").appendChild(p);', "  }", "<\/script>");
   }
