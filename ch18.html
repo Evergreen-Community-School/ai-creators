@@ -505,14 +505,14 @@ img.fprev{background:var(--paper)}
 
 <!-- 3 JS -->
 <section class="seg" id="seg-3" data-min="20" data-title="JavaScript" data-period="2">
-  <div class="lower"><div class="no">03</div><div class="name"><h2>JavaScript: a button that does something</h2><p>Period 2 · 20 minutes · predict, then test</p></div></div>
-  <p class="big">With HTML and CSS alone, a page just sits there. JavaScript makes it <i>react</i>: you click, and something happens. Your page gets a button: <b>Show my hobby</b>.</p>
+  <div class="lower"><div class="no">03</div><div class="name"><h2>JavaScript: a button that does something</h2><p>Period 2 · 20 minutes</p></div></div>
+  <p class="big">With HTML and CSS alone, a page just sits there. JavaScript makes it <i>react</i>: you click, and something happens. Your page gets a button: <b>Say hi</b>.</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
     <div class="card"><span class="tag">1 · An event listens</span><pre class="codebox sm">button.onclick = () =&gt; { … };</pre><p class="muted" style="font-size:15px;margin:6px 0 0">"When this button is clicked, do what is inside the curly brackets { }."</p></div>
-    <div class="card"><span class="tag">2 · Then something changes</span><pre class="codebox sm">hobby.textContent = "…";</pre><p class="muted" style="font-size:15px;margin:6px 0 0">The text of one element is replaced. Nothing else on the page changes. (In the file it is written in full: <code>document.getElementById("hobby")</code>.)</p></div>
+    <div class="card"><span class="tag">2 · Then something changes</span><pre class="codebox sm">message.textContent = "…";</pre><p class="muted" style="font-size:15px;margin:6px 0 0">The text of one element is replaced. Nothing else on the page changes. (In the file it is written in full: <code>document.getElementById("message")</code>.)</p></div>
   </div>
-  <div class="card" style="margin-top:14px"><span class="tag">Predict, then test</span>
-    <p class="lead" style="margin:6px 0 10px">Write your hobby. <b>Before you click</b>, predict what will happen. Then click the button in the page on the right and compare.</p>
+  <div class="card" style="margin-top:14px"><span class="tag">Try it</span>
+    <p class="lead" style="margin:6px 0 10px">Write the message your button will show. Then click <b>Say hi</b> in the page on the right.</p>
     <div class="lab" id="lab3"><div class="knobs" id="k3"></div><pre class="code" id="c3"></pre><iframe class="res" id="r3" title="My page" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
     <ul class="tasks" id="t3"></ul>
   </div>
@@ -954,7 +954,7 @@ const esc = x => String(x).replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">"
 const PICS = {"plant.svg":"plant.svg", "ball.svg":"ball.svg", "robot.svg":"robot.svg"};
 
 /* ---------- one page, shared by every lesson ---------- */
-const S = Object.assign({name:"Sami", family:"Haddad", age:"12", about:"I love football. I draw every day.", hobbies:"Football\nDrawing", favcol:"#1e7a55", food:"Manakish", pic:"plant.svg", picData:"", link:"", color:"#13221c", size:160, font:"Georgia, serif", bg:"#ffffff", rad:0, hobby:"", predict:"", filename:"plant.svg", src:"plant.svg"}, store.get("page") || {});
+const S = Object.assign({name:"Sami", family:"Haddad", age:"12", about:"I love football. I draw every day.", hobbies:"Football\nDrawing", favcol:"#1e7a55", food:"Manakish", pic:"plant.svg", picData:"", link:"", color:"#13221c", size:160, font:"Georgia, serif", bg:"#ffffff", rad:0, hobby:"", filename:"plant.svg", src:"plant.svg"}, store.get("page") || {});
 const COLNAME = c => ({"#1e7a55":"green", "#d9412a":"red", "#1e3a8a":"blue", "#b7791f":"gold", "#7a4bb5":"purple", "#e0529a":"pink", "#13221c":"black", "#f59e0b":"orange"}[c] || c);
 const hobbyList = () => String(S.hobbies || "").split(/\n|,|;/).map(x => x.trim()).filter(Boolean);
 const save = () => store.set("page", S);
@@ -969,7 +969,7 @@ function page(level){
     [`  <img src="${S.src}" alt="my picture" width="${S.size}">`, level >= 4 ? "src" : (last === "size" ? "size" : "pic")],
     "  <h2>My hobbies</h2>", ["  <ul>", "hobbies"], ...hobbyList().map(h => [`    <li>${esc(h)}</li>`, "hobbies"]), ["  </ul>", "hobbies"],
     [`  <p>My favourite colour is <span style="color: ${S.favcol}">${COLNAME(S.favcol)}</span>.</p>`, "favcol"], [`  <p>My favourite food is ${esc(S.food) || "…"}.</p>`, "food"]);
-  if (level >= 3) L.push("", "  <h2>My secret hobby</h2>", ['  <button id="go">Show my hobby</button>', "hobby"], '  <p id="hobby"></p>', "", "<script>", '  document.getElementById("go").onclick = () => {', [`    document.getElementById("hobby").textContent = "${esc(S.hobby) || "…"}";`, "hobby"], "  };", "<\/script>");
+  if (level >= 3) L.push("", ['  <button id="go">Say hi</button>', "hobby"], '  <p id="message"></p>', "", "<script>", '  document.getElementById("go").onclick = () => {', [`    document.getElementById("message").textContent = "${esc(S.hobby) || "…"}";`, "hobby"], "  };", "<\/script>");
   L.push("</body>", "</html>");
   return L;
 }
@@ -1056,12 +1056,10 @@ lab(2, [
 /* ---------- 03 · JS ---------- */
 let clicked = false;
 lab(3, [
-  {id:"hobby", label:"My hobby (what the button will show)", type:"text", placeholder:"Drawing robots", max:"60"},
-  {id:"predict", label:"Before you click: what will happen?", type:"opts", opts:[["", "—"], ["text", "My hobby appears under the button"], ["reload", "The page reloads"], ["nothing", "Nothing, the button is just a picture"]]}
+  {id:"hobby", label:"The message my button shows", type:"text", placeholder:"Hi! Thanks for visiting my page 👋", max:"80"}
 ], 3, [
-  ["Write your hobby and find it in the script", "It is inside the quotes, in the line that lights up.", S => S.hobby.trim().length > 1],
-  ["Make a prediction before clicking", "", S => !!S.predict],
-  ["Now click “Show my hobby” in the page and compare", "What happened? The text appeared: the button changed one element, nothing else.", (S, d) => S.predict && clicked && txt(d, "#hobby").length > 1]
+  ["Write the message and find it in the script", "It is inside the quotes, in the line that lights up.", S => S.hobby.trim().length > 1],
+  ["Click “Say hi” in the page on the right", "The message appears under the button: the code changed one element, nothing else.", (S, d) => clicked && txt(d, "#message").length > 1]
 ], () => done(2), (d, check) => { const b = d.getElementById("go"); if (b) b.addEventListener("click", () => { clicked = true; setTimeout(check, 50); }); });
 
 /* ---------- 04 · where is my page ---------- */
