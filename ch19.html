@@ -933,6 +933,7 @@ const {$, el, store, copy} = K;
 K.init("ch19"); X.setup();
 const done = X.prog(4);
 const F = window.F;
+const SITE_URL = () => { let a = null; try { a = JSON.parse(localStorage.getItem("ai-lab-session") || "null"); } catch(e){} return a && a.username ? new URL("view.html?s=" + encodeURIComponent(a.username), location.href).href : ""; };
 const on = () => F && F.on && F.on();
 let FILES = [], V1 = "";
 const bySlot = s => FILES.find(f => f.slot === s);
@@ -1029,7 +1030,7 @@ drawSteps();
 /* ---------- 04 · present ---------- */
 async function url4(){
   await loadFiles(); const site = bySlot("site"); if (!site) return;
-  const u = F.link(site); $("#urlNone").hidden = true; $("#urlBox").hidden = false; $("#url").textContent = u; $("#openUrl").href = u;
+  const u = SITE_URL() || F.link(site); $("#urlNone").hidden = true; $("#urlBox").hidden = false; $("#url").textContent = u; $("#openUrl").href = u;
   $("#copyUrl").onclick = () => copy(u, $("#url"), "a message to your family");
 }
 url4();

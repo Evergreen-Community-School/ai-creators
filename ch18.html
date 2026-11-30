@@ -953,6 +953,7 @@ const {$, el, store, copy} = K;
 K.init("ch18"); X.setup();
 const done = X.prog(5);
 const F = window.F;
+const SITE_URL = () => { let a = null; try { a = JSON.parse(localStorage.getItem("ai-lab-session") || "null"); } catch(e){} return a && a.username ? new URL("view.html?s=" + encodeURIComponent(a.username), location.href).href : ""; };
 const esc = x => String(x).replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;"}[c]));
 const PICS = {"plant.svg":"plant.svg", "ball.svg":"ball.svg", "robot.svg":"robot.svg"};
 
@@ -1138,7 +1139,7 @@ function drawFinal(){ $("#final5").srcdoc = finalCode(); }
 drawFinal(); document.addEventListener("page-changed", drawFinal);
 async function siteLink(){
   if (!(F && F.on && F.on())) return; let fs = []; try { fs = await F.list(true); } catch(e){ return; }
-  const f = fs.find(x => x.slot === "site"); if (!f) return; const u = F.link(f);
+  const f = fs.find(x => x.slot === "site"); if (!f) return; const u = SITE_URL() || F.link(f);
   $("#siteLink").hidden = false; $("#siteNote").hidden = true; $("#siteUrl").textContent = u; $("#openSite").href = u;
   $("#copySite").onclick = () => copy(u, $("#siteUrl"), "a message to your family");
 }

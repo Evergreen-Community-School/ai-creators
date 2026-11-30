@@ -15,7 +15,15 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff}
 <script src="config.js"></script>
 <script>
 (function(){
-  const p = new URLSearchParams(location.search).get("p") || "";
+  const qs = new URLSearchParams(location.search), su = (qs.get("s") || "").trim().toLowerCase();
+  if (su){ /* a student's website by username: always their latest saved page */
+    if (!/^[a-z0-9._-]{2,40}$/.test(su) || !window.EVG_CLOUD || !EVG_CLOUD.url){ say("This link is not complete. Ask your teacher for the right link."); return; }
+    fetch(EVG_CLOUD.url.replace(/\/+$/, "") + "/rest/v1/rpc/ailab_site_path", {method:"POST", headers:Object.assign({"apikey":EVG_CLOUD.key, "Content-Type":"application/json"}, /^eyJ/.test(EVG_CLOUD.key) ? {"Authorization":"Bearer " + EVG_CLOUD.key} : {}), body:JSON.stringify({p_user:su})})
+      .then(r => r.json()).then(path => { if (!path || typeof path !== "string"){ say("No website yet for " + su + ". Save it in chapter 8 first."); return; } location.replace("view.html?p=" + path + "&t=" + Date.now()); })
+      .catch(() => say("This page could not be opened right now. Try again in a minute."));
+    return;
+  }
+  const p = qs.get("p") || "";
   const app = document.getElementById("app");
   const say = t => { app.innerHTML = ""; const m = document.createElement("p"); m.className = "msg"; m.textContent = t; app.append(m); };
   /* only a student's saved page: <ticket>/page.html */
