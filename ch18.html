@@ -505,14 +505,14 @@ img.fprev{background:var(--paper)}
 
 <!-- 3 JS -->
 <section class="seg" id="seg-3" data-min="20" data-title="JavaScript" data-period="2">
-  <div class="lower"><div class="no">03</div><div class="name"><h2>JavaScript: a button that does something</h2><p>Period 2 · 20 minutes</p></div></div>
-  <p class="big">With HTML and CSS alone, a page just sits there. JavaScript makes it <i>react</i>: you click, and something happens. Your page gets a button: <b>Say hi</b>.</p>
+  <div class="lower"><div class="no">03</div><div class="name"><h2>JavaScript: a quiz about me</h2><p>Period 2 · 20 minutes · buttons that decide</p></div></div>
+  <p class="big">With HTML and CSS alone, a page just sits there. JavaScript makes it <i>react</i>: you click, and something happens. Your page gets a quiz: <b>How well do you know me?</b> Your visitors guess, the code checks.</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
     <div class="card"><span class="tag">1 · An event listens</span><pre class="codebox sm">button.onclick = () =&gt; { … };</pre><p class="muted" style="font-size:15px;margin:6px 0 0">"When this button is clicked, do what is inside the curly brackets { }."</p></div>
-    <div class="card"><span class="tag">2 · Then something changes</span><pre class="codebox sm">message.textContent = "…";</pre><p class="muted" style="font-size:15px;margin:6px 0 0">The text of one element is replaced. Nothing else on the page changes. (In the file it is written in full: <code>document.getElementById("message")</code>.)</p></div>
+    <div class="card"><span class="tag">2 · An if decides</span><pre class="codebox sm">if (i === item.right) { … } else { … }</pre><p class="muted" style="font-size:15px;margin:6px 0 0">Right answer: ✓ and the score goes up. Wrong answer: ✗. The same idea runs your Conjugueur in chapter 9.</p></div>
   </div>
-  <div class="card" style="margin-top:14px"><span class="tag">Try it</span>
-    <p class="lead" style="margin:6px 0 10px">Write the message your button will show. Then click <b>Say hi</b> in the page on the right.</p>
+  <div class="card" style="margin-top:14px"><span class="tag">Build my quiz</span>
+    <p class="lead" style="margin:6px 0 10px">For each question, write the right answer and two wrong ones. Each question becomes one line in the script. Then play your quiz in the page on the right.</p>
     <div class="lab" id="lab3"><div class="knobs" id="k3"></div><pre class="code" id="c3"></pre><iframe class="res" id="r3" title="My page" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
     <ul class="tasks" id="t3"></ul>
   </div>
@@ -558,7 +558,7 @@ code{font-family:var(--mono);font-size:.92em;background:var(--green-soft);paddin
 .knob input[type=text],.knob textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);width:100%;resize:vertical}
 .knob .opts{display:flex;flex-wrap:wrap;gap:6px}.knob .opts button{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}.knob .opts button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .knob .sw{width:34px;height:34px;border-radius:8px;border:2px solid transparent;padding:0}.knob .sw[aria-pressed=true]{border-color:var(--ink);outline:2px solid var(--paper);outline-offset:-4px}
-.knob input[type=range]{width:100%}.knob .up{font:inherit;font-size:14px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
+.knob input[type=range]{width:100%}.qrow{display:grid;gap:4px;margin-bottom:8px}.qrow b{font:700 13px/1.3 var(--body);color:var(--ink);text-transform:none;letter-spacing:0}.qrow input{font-size:14px;padding:6px 8px}.knob .up{font:inherit;font-size:14px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
 .lab .code{margin:0;font:13px/1.5 var(--mono);background:#13221C;color:#E8F0EB;border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow:auto;max-height:560px}.lab .code mark{background:#FFD166;color:#13221C;border-radius:3px;padding:0 2px}
 .lab .res{width:100%;min-height:320px;border:1px solid var(--line);border-radius:12px;background:#fff}
 @media (max-width:980px){.lab{grid-template-columns:1fr 1fr}.lab .knobs{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
@@ -954,7 +954,11 @@ const esc = x => String(x).replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">"
 const PICS = {"plant.svg":"plant.svg", "ball.svg":"ball.svg", "robot.svg":"robot.svg"};
 
 /* ---------- one page, shared by every lesson ---------- */
-const S = Object.assign({name:"Sami", family:"Haddad", age:"12", about:"I love football. I draw every day.", hobbies:"Football\nDrawing", favcol:"#1e7a55", food:"Manakish", pic:"plant.svg", picData:"", link:"", color:"#13221c", size:160, font:"Georgia, serif", bg:"#ffffff", rad:0, hobby:"", filename:"plant.svg", src:"plant.svg"}, store.get("page") || {});
+const S = Object.assign({name:"Sami", family:"Haddad", age:"12", about:"I love football. I draw every day.", hobbies:"Football\nDrawing", favcol:"#1e7a55", food:"Manakish", pic:"plant.svg", picData:"", link:"", color:"#13221c", size:160, font:"Georgia, serif", bg:"#ffffff", rad:0, hobby:"", filename:"plant.svg", src:"plant.svg", quiz:null}, store.get("page") || {});
+const QS = ["My favourite food?", "My favourite colour?", "What I do in my free time?", "My favourite subject?", "What I want to be when I grow up?", "The food I hate the most?"];
+if (!S.quiz || S.quiz.length !== QS.length) S.quiz = QS.map(() => ({a:"", w1:"", w2:""}));
+const quizFilled = () => S.quiz.every(x => x.a.trim() && x.w1.trim() && x.w2.trim());
+const quizRight = () => { const q = S.quiz.map(x => ({a:x.a.trim(), w1:x.w1.trim(), w2:x.w2.trim()})); if (!q[0].a) q[0].a = S.food.trim(); if (!q[1].a) q[1].a = COLNAME(S.favcol); return q; };
 const COLNAME = c => ({"#1e7a55":"green", "#d9412a":"red", "#1e3a8a":"blue", "#b7791f":"gold", "#7a4bb5":"purple", "#e0529a":"pink", "#13221c":"black", "#f59e0b":"orange"}[c] || c);
 const hobbyList = () => String(S.hobbies || "").split(/\n|,|;/).map(x => x.trim()).filter(Boolean);
 const save = () => store.set("page", S);
@@ -969,7 +973,13 @@ function page(level){
     [`  <img src="${S.src}" alt="my picture" width="${S.size}">`, level >= 4 ? "src" : (last === "size" ? "size" : "pic")],
     "  <h2>My hobbies</h2>", ["  <ul>", "hobbies"], ...hobbyList().map(h => [`    <li>${esc(h)}</li>`, "hobbies"]), ["  </ul>", "hobbies"],
     [`  <p>My favourite colour is <span style="color: ${S.favcol}">${COLNAME(S.favcol)}</span>.</p>`, "favcol"], [`  <p>My favourite food is ${esc(S.food) || "…"}.</p>`, "food"]);
-  if (level >= 3) L.push("", ['  <button id="go">Say hi</button>', "hobby"], '  <p id="message"></p>', "", "<script>", '  document.getElementById("go").onclick = () => {', [`    document.getElementById("message").textContent = "${esc(S.hobby) || "…"}";`, "hobby"], "  };", "<\/script>");
+  if (level >= 3){
+    const q = quizRight();
+    L.push("", '  <h2>How well do you know me?</h2>', '  <div id="quiz"></div>', '  <p id="score"></p>', "", "<script>", "  const questions = [");
+    QS.forEach((t, k) => { const x = q[k], opts = [x.a, x.w1, x.w2].map(v => v || "…"), r = k % 3, arr = [opts[(3 - r) % 3], opts[(4 - r) % 3], opts[(5 - r) % 3]]; L.push([`    { q: "${esc(t)}", answers: ["${esc(arr[0])}", "${esc(arr[1])}", "${esc(arr[2])}"], right: ${r} },`, "q" + k]); });
+    L.push("  ];", "  let score = 0;", "  questions.forEach((item, n) => {", '    const box = document.createElement("p"); box.textContent = item.q + " ";', "    item.answers.forEach((text, i) => {", '      const b = document.createElement("button"); b.textContent = text;',
+      "      b.onclick = () => {                       // an event listens", "        if (i === item.right) { b.textContent = text + \" ✓\"; score = score + 1; }   // an if decides", "        else { b.textContent = text + \" ✗\"; }", '        document.getElementById("score").textContent = "Score: " + score + " / " + questions.length;', "      };", "      box.appendChild(b);", "    });", '    document.getElementById("quiz").appendChild(box);', "  });", "<\/script>");
+  }
   L.push("</body>", "</html>");
   return L;
 }
@@ -1002,6 +1012,9 @@ function lab(n, knobs, level, tasks, onAll, hook){
     else if (k.type === "range"){ const x = el("input", {type:"range", min:k.min, max:k.max, step:k.step || 1, value:S[k.id]}); const out = el("span", {class:"muted", style:"font-size:13px"}, S[k.id] + (k.unit || "")); x.addEventListener("input", () => { set(k.id, +x.value); out.textContent = x.value + (k.unit || ""); }); w.append(x, out); }
     else if (k.type === "swatch"){ w.append(el("div", {class:"opts"}, ...k.opts.map(([v, l]) => el("button", {class:"sw", type:"button", title:l, "aria-label":l, "data-v":v, "aria-pressed":String(S[k.id] === v), style:"background:" + v, onclick:() => set(k.id, v)})))); }
     else if (k.type === "color"){ w.append(el("div", {class:"opts"}, ...k.opts.map(([v, l]) => el("button", {class:"sw", type:"button", title:l, "aria-label":l, "data-v":v, "aria-pressed":String(S[k.id] === v), style:"background:" + v, onclick:() => set(k.id, v)})))); }
+    else if (k.type === "quiz"){ QS.forEach((t, n) => { const row = el("div", {class:"qrow", "data-knob":"q" + n}, el("b", null, (n + 1) + " · " + t));
+        [["a", "✓ the right answer"], ["w1", "✗ a wrong answer"], ["w2", "✗ another wrong answer"]].forEach(([f, ph]) => { const x = el("input", {type:"text", value:S.quiz[n][f], placeholder:ph, maxlength:"40"}); x.addEventListener("input", () => { S.quiz[n][f] = x.value; S.quiz = S.quiz.slice(); last = "q" + n; LAST = last; draw(); }); row.append(x); });
+        w.append(row); }); }
     else if (k.type === "upload"){ const inp = el("input", {type:"file", accept:"image/*", hidden:""});
       inp.addEventListener("change", () => { const f = inp.files[0]; if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement("canvas"), sc = Math.min(1, 480 / Math.max(img.width, img.height)); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); S.picData = c.toDataURL("image/jpeg", 0.82); S.pic = "photo.jpg"; S.filename = "photo.jpg"; set("src", "photo.jpg"); set("pic", "photo.jpg"); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); });
       const rm = el("button", {class:"up", type:"button", style:"margin-top:4px", onclick:() => { S.picData = ""; S.pic = "plant.svg"; S.filename = "plant.svg"; set("src", "plant.svg"); set("pic", "plant.svg"); rm.hidden = true; }}, "🗑 Remove my photo");
@@ -1054,13 +1067,13 @@ lab(2, [
 ], () => done(1));
 
 /* ---------- 03 · JS ---------- */
-let clicked = false;
+let clicked = 0;
 lab(3, [
-  {id:"hobby", label:"The message my button shows", type:"text", placeholder:"Hi! Thanks for visiting my page 👋", max:"80"}
+  {id:"quiz", label:"My quiz: do you know me?", type:"quiz"}
 ], 3, [
-  ["Write the message and find it in the script", "It is inside the quotes, in the line that lights up.", S => S.hobby.trim().length > 1],
-  ["Click “Say hi” in the page on the right", "The message appears under the button: the code changed one element, nothing else.", (S, d) => clicked && txt(d, "#message").length > 1]
-], () => done(2), (d, check) => { const b = d.getElementById("go"); if (b) b.addEventListener("click", () => { clicked = true; setTimeout(check, 50); }); });
+  ["Fill the 6 questions: one right answer and two wrong ones", "Each question becomes one line in the questions list of the script.", S => quizFilled()],
+  ["Answer 3 questions in the page on the right", "Right answer → ✓ and the score goes up (the if). Wrong → ✗ (the else).", (S, d) => clicked >= 3]
+], () => done(2), (d, check) => { d.querySelectorAll("#quiz button").forEach(b => b.addEventListener("click", () => { clicked++; setTimeout(check, 50); })); });
 
 /* ---------- 04 · where is my page ---------- */
 const fileName = () => S.picData ? "photo.jpg" : S.pic;
