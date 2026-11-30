@@ -1,0 +1,1424 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+/* 3 teach the AI */
+.warm .part{margin-bottom:18px}
+.warm .part h3{font-size:24px;margin:6px 0 4px}
+.warm .teach{display:grid;gap:18px;grid-template-columns:minmax(0,220px) 1fr;align-items:start;margin-top:12px}
+.warm .shape{background:#fff;border:1px solid var(--line);border-radius:14px;aspect-ratio:1;display:grid;place-items:center}
+.warm .shape svg{width:70%;height:auto}
+.warm .bot{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px}
+.warm .bot .face{font-size:34px;line-height:1}
+.warm .bot .bub{background:var(--panel);border:2px solid var(--ink);border-radius:4px 16px 16px 16px;padding:10px 14px;font-family:var(--display);font-weight:700;font-size:20px;line-height:1.25}
+.warm .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.warm .chip{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700}
+.warm .chip[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.warm .sws{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.warm .sw{width:46px;height:46px;border-radius:12px;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.warm .sw[aria-pressed="true"]{border-color:var(--ink);transform:scale(1.08)}
+.warm .sw:disabled{opacity:.25;cursor:not-allowed}
+.warm .houses{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:10px 0}
+.warm .hcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;color:#13221C}
+.warm .hcard svg{width:100%;max-width:150px;height:auto}
+.warm .hcard b{display:block;font-family:var(--display);font-size:18px}
+.warm .hcard.new{border:2px dashed var(--ink)}
+.warm .slider{display:grid;gap:4px;font-weight:700;font-size:15px;margin:6px 0}
+.warm .slider input{width:100%;accent-color:var(--green)}
+.warm .hue{-webkit-appearance:none;appearance:none;height:16px;border-radius:8px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.warm .step-t{font:700 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin:16px 0 6px}
+@media (max-width:640px){.warm .teach{grid-template-columns:1fr}.warm .shape{max-width:200px}}
+.warm .need{margin:14px 0 0;padding:14px 16px;border:2px dashed var(--gold);border-radius:14px;background:var(--gold-soft);font-size:18px;font-weight:600}
+.road3{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));counter-reset:r}
+.road3 li{counter-increment:r;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:4px;position:relative}
+.road3 li::before{content:counter(r);position:absolute;top:10px;right:12px;font:700 13px var(--mono);color:var(--muted)}
+.road3 .ic{font-size:30px}.road3 b{font-size:18px}.road3 span:last-child{font-size:15px;color:var(--muted)}
+.daily{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.daily button{font:inherit;text-align:left;cursor:pointer;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;min-height:150px;align-content:start}
+.daily .e{font-size:32px}.daily .a{font-weight:700;font-size:18px}.daily .l{font-size:15px;color:var(--muted)}
+.daily button.open{border-color:var(--green);background:var(--green-soft)}.daily button.open .l{color:var(--ink);font-size:16px}
+.how3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:0 0 16px}
+.how3>div{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px;position:relative}
+.how3 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;margin-bottom:6px}
+.how3 b{display:block;font-size:18px}.how3 p{margin:4px 0 0;font-size:16px}
+.ex3{margin-bottom:16px;background:var(--gold-soft);border-color:transparent}
+.ex3 .exrow{display:grid;grid-template-columns:1fr auto 70px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:17px}
+.ex3 .exrow b{text-align:right}.extot{margin:10px 0 0;font-size:18px}
+.helper .trust{display:block;margin-top:6px;font-weight:700;color:var(--green);font-size:14px}
+@media (max-width:520px){.ex3 .exrow{grid-template-columns:1fr auto;}.ex3 .exrow b{grid-column:1/-1;text-align:left}}
+.ad-steps li{margin-bottom:6px}.ad-steps .btn{margin-right:6px}
+.adc{display:grid;gap:8px}.adc .r{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel)}
+.adc .r b{font-size:18px}.adc .r.ok{border-color:var(--green);background:var(--green-soft)}.adc .r.no{border-color:var(--onair);background:var(--onair-soft)}
+@media (max-width:520px){.adc .r{grid-template-columns:1fr 1fr}.adc .r b{grid-column:1/-1}}
+.howg{display:grid;gap:10px;margin-top:8px}.howg>div{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start}.howg span{font-size:30px;line-height:1}.howg p{margin:0;font-size:17px}
+.certlist{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px;font-size:18px}.certlist li.ok{color:var(--green);font-weight:700}
+.admap{width:100%;height:auto;display:block;margin:4px 0 10px;border-radius:12px}
+.labsafe{background:var(--gold-soft);border-color:var(--gold)}
+.tmex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-top:8px}
+.tmex>div{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:2px;text-align:center;font-size:18px}
+.tmex span{font-size:34px}.tmex small{color:var(--muted);font-size:14px}.tmex .tot{background:var(--green-soft);border-color:var(--green);font-size:28px;font-weight:800}.tmex .tot b{font-size:14px}
+.tmhow{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}.tmout{margin-top:6px;background:#111;color:#fff;border-radius:14px;padding:14px}.tmout .tag{color:#bbb}
+.tmout .bar{display:grid;grid-template-columns:90px 1fr 50px;gap:10px;align-items:center;margin-top:8px}.tmout .bar i{height:16px;border-radius:8px;background:#333;position:relative;overflow:hidden}
+.tmout .bar i::after{content:"";position:absolute;inset:0;width:var(--w);background:#F4A13A;border-radius:8px}
+.labsteps{display:grid;gap:14px;margin-top:14px}
+.labf{display:grid;gap:8px}.labrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.labrow input,.labrow select,.labf input{font:inherit;font-size:17px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.labrow input[type=number]{width:90px}.labrow input[type=text]{flex:1;min-width:150px}.labrow b{min-width:90px}
+.labtot{margin:4px 0 0;font-weight:700}
+.tricks{display:grid;gap:8px}.trick{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);font-size:17px}
+.trick.fooled{border-color:var(--onair)}.trick.right{border-color:var(--green)}
+#labLearn{width:100%;font:inherit;font-size:17px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.camchk{margin-top:0}.ways{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:12px}
+.ways>div{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px}.ways b{font-size:18px}.ways p{margin:4px 0 8px;font-size:16px}
+</style>
+</head><body>
+<title>How AI Learns</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a broadcast "rundown" — one segment on air at a time, channel bug + clock on top, rundown rail below */
+:root{
+  --paper:#F4F6F2; --panel:#FFFFFF; --ink:#13221C; --muted:#56665E; --line:#D7DFD9;
+  --green:#1E7A55; --green-soft:#E3F1E9; --onair:#D9412A; --onair-soft:#FBE7E3; --gold:#B7791F; --gold-soft:#FBF0DC;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1512; --panel:#16201B; --ink:#E8F0EB; --muted:#9BB0A5; --line:#2A3832;
+  --green:#4BC38B; --green-soft:#16362A; --onair:#FF6B50; --onair-soft:#3A1D17; --gold:#E9B04F; --gold-soft:#3A2C14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1512; --panel:#16201B; --ink:#E8F0EB; --muted:#9BB0A5; --line:#2A3832;
+  --green:#4BC38B; --green-soft:#16362A; --onair:#FF6B50; --onair-soft:#3A1D17; --gold:#E9B04F; --gold-soft:#3A2C14; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.bug{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;letter-spacing:.02em}
+.bug .live{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:var(--onair);color:#fff;font:700 12px/1 var(--mono);letter-spacing:.12em;padding:6px 8px;border-radius:4px}
+.bug .live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.bug small{font-family:var(--body);font-weight:400;color:var(--muted);letter-spacing:0}
+.clock{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:15px}
+.clock b{font-size:20px;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
+.clock b.late{color:var(--onair)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.ghost:hover{border-color:var(--ink)}
+
+/* stage */
+main{padding-block:26px 120px}
+.seg[hidden]{display:none!important}
+.lower{display:flex;align-items:stretch;gap:0;margin-bottom:22px;max-width:100%}
+.lower .no{background:var(--green);color:#fff;font:700 15px/1 var(--mono);padding:12px 14px;display:flex;align-items:center;border-radius:10px 0 0 10px}
+.lower .name{background:var(--panel);border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;padding:8px 16px;min-width:0}
+.lower .name h2{font-size:clamp(26px,3.6vw,40px);font-weight:800}
+.lower .name p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(24px,3vw,34px);line-height:1.2;max-width:30ch;margin:0 0 18px;text-wrap:balance}
+.lead{font-size:20px;max-width:62ch;margin:0 0 20px}
+.muted{color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.tag{display:inline-block;font:700 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.btn{background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:12px 18px;font-weight:700}
+.btn:hover{opacity:.9}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+a{color:var(--green);font-weight:700}
+
+
+/* chapter 2 */
+.tmmap{margin-bottom:14px;overflow-x:auto}.tmmap svg{width:100%;min-width:520px;height:auto;display:block;margin-top:8px}
+.def{border:2px solid var(--green);background:var(--green-soft);border-radius:16px;padding:20px 22px;margin-top:18px}
+.def p{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(22px,2.8vw,30px);line-height:1.25}
+.steps3{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center}
+.steps3 h3{font-size:26px;margin:6px 0}
+.steps3 p{margin:0;font-size:17px}
+.steps3 .arrow{font:700 28px/1 var(--mono);color:var(--muted)}
+@media (max-width:820px){.steps3{grid-template-columns:1fr}.steps3 .arrow{transform:rotate(90deg);justify-self:center}}
+.mission{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.mission{grid-template-columns:1fr}}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:st}
+.checklist li{counter-increment:st;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.checklist li.ok{border-color:var(--green);background:var(--green-soft)}
+.checklist label{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:start;padding:14px 16px;cursor:pointer}
+.checklist label::before{content:counter(st);font:700 15px/1 var(--mono);background:var(--ink);color:var(--paper);border-radius:6px;padding:6px 8px;grid-column:1;grid-row:1}
+.checklist input{grid-column:2;grid-row:1;width:22px;height:22px;margin:2px 0 0;accent-color:var(--green)}
+.checklist label>span{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.checklist b{font-family:var(--display);font-size:20px}
+.checklist .how{font-size:16px;color:var(--ink)}
+.checklist li.ok b{text-decoration:line-through;text-decoration-thickness:2px}
+.tally{display:grid;gap:14px;position:sticky;top:84px}
+.tcol{border-top:1px solid var(--line);padding-top:12px}
+.tname{margin:0;font-weight:700}
+.pct{font:800 clamp(40px,5vw,56px)/1 var(--display);font-variant-numeric:tabular-nums;margin:4px 0}
+.done-note{margin:10px 0 0;font-weight:700;color:var(--green)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.fruits{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.fruit{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;width:64px}
+.fruit .ball{width:52px;height:52px;border-radius:50% 50% 46% 46%;display:block;box-shadow:inset -6px -6px 0 rgba(0,0,0,.15)}
+.fruit .leaf{position:absolute;top:-6px;left:34px;width:14px;height:9px;background:#3E8E41;border-radius:0 80% 0 80%}
+.fruit small{font-size:13px;color:var(--muted)}
+#aiSays.bad{border-color:var(--onair);background:var(--onair-soft)}
+#aiSays.good{border-color:var(--green);background:var(--green-soft)}
+.pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.segcard{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.segcard strong{font-family:var(--display);font-size:20px}
+.segcard span{font-size:15px;color:var(--muted)}
+.segcard:hover{border-color:var(--ink)}
+.segcard[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--panel);color:var(--ink);resize:vertical;margin-top:8px}
+/* draw lab: the AI lives inside this page */
+.lab{display:grid;gap:14px;margin-bottom:16px}
+.labname{display:block;font-weight:700}
+.labname input{display:block;width:100%;font:inherit;font-size:20px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);margin-top:6px}
+.labname input:focus{border-color:var(--green);outline:none}
+.labmain{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:680px){.labmain{grid-template-columns:1fr}}
+.board{width:100%;aspect-ratio:1;background:#fff;border:2px dashed #B9C6BF;border-radius:14px;touch-action:none;cursor:crosshair;display:block}
+.boardtools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.labacts{display:grid;gap:8px}
+.labacts .btn{width:100%}
+.btn.teach{background:var(--green);color:#fff}
+.btn.big{font-size:18px;padding:14px 18px}
+.ai{border:2px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;background:var(--paper);min-height:150px;align-content:start}
+.ai.good{border-color:var(--green);background:var(--green-soft)}
+.ai.bad{border-color:var(--onair);background:var(--onair-soft)}
+.ai.think{border-color:var(--gold);background:var(--gold-soft)}
+.ai .who{display:flex;gap:10px;align-items:flex-start}
+.ai .bot{font-size:34px;line-height:1}
+.ai .say{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.25;margin:0}
+.ai .why{margin:0;font-size:15px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,8em) 1fr 3.2em;gap:8px;align-items:center;font-size:15px}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar i{height:12px;border-radius:6px;background:var(--line);position:relative;overflow:hidden;display:block}
+.bar i b{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:6px}
+.bar em{font-style:normal;font-family:var(--mono);font-size:13px;text-align:right}
+.sees{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted);margin:0}
+.sees canvas{width:84px;height:84px;image-rendering:pixelated;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.judge{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:15px}
+.mem{display:grid;gap:10px}
+.memrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.memrow strong{min-width:7.5em;font-family:var(--display);font-size:17px}
+.memrow small{color:var(--muted);font-family:var(--mono);font-size:12px;margin-right:4px}
+.thumb{width:42px;height:42px;image-rendering:pixelated;background:#fff;border:1px solid var(--line);border-radius:6px;padding:0;display:block}
+button.thumbx{padding:0;border:0;background:none;border-radius:6px}
+button.thumbx:hover .thumb{border-color:var(--onair);opacity:.6}
+.memnote{font-size:14px;color:var(--muted);margin:0}
+.mine{border-left:4px solid var(--green);padding-left:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:15px}
+.chip:hover{border-color:var(--green)}
+.teamnote{background:var(--gold-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:16px}
+
+.myproj{margin-bottom:18px;display:grid;gap:10px}
+.teamrow{display:flex;gap:8px;flex-wrap:wrap}
+.teambtn{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:16px;text-align:left}
+.teambtn:hover{border-color:var(--ink)}
+.teambtn[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.partlbl{display:grid;gap:4px;font-weight:700;font-size:15px}
+.partlbl select{font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;max-width:560px}
+.partnow{margin:0;font-size:16px}
+.pdiv{align-self:flex-start;font:700 11px/1 var(--mono);color:var(--muted);padding:10px 2px 0;border-top:4px solid transparent}
+/* rundown rail */
+.rail{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.rail .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.steps{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto}
+.step{flex:1;min-width:44px;background:transparent;border:0;padding:6px 4px;text-align:left;border-top:4px solid var(--line);border-radius:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step b{font-family:var(--mono);margin-right:4px}
+.step.done{border-top-color:var(--green)}
+.step[aria-current="step"]{border-top-color:var(--onair);color:var(--ink);font-weight:700}
+@media (max-width:700px){.bug small{display:none}.step .t{display:none}.clock .lbl{display:none}body{font-size:17px}.lead{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* inside the brain: the helpers game */
+.helpers{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.helper{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel);display:grid;gap:6px}
+.helper .hic{font-size:34px;line-height:1}
+.helper b{font-family:var(--display);font-size:19px}
+.helper p{margin:0;font-size:15px;color:var(--muted)}
+.stars{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.stars button{background:none;border:2px solid var(--line);border-radius:10px;padding:4px 8px;font-size:20px;line-height:1;cursor:pointer;filter:grayscale(1);opacity:.45}
+.stars button.on{filter:none;opacity:1;border-color:var(--gold);background:var(--gold-soft)}
+.stars .zero{font:700 13px/1 var(--mono);filter:none;opacity:1;color:var(--muted)}
+.stars .zero.on{border-color:var(--ink);background:var(--line);color:var(--ink)}
+.wire{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.wire i{display:block;height:100%;background:var(--green);transition:width .3s}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bscore{font:700 26px/1 var(--mono)}
+.animals{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));margin-top:10px}
+.animal{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:4px}
+.animal.ok{border-color:var(--green);background:var(--green-soft)}
+.animal.no{border-color:var(--onair);background:var(--onair-soft)}
+.animal .aic{font-size:36px;line-height:1}
+.animal b{font-size:16px}
+.animal small{font-size:13px;color:var(--muted)}
+.animal .votes{font-size:14px}
+.animal .says{font-weight:700}
+.bhint{margin:12px 0 0;font-weight:700}
+/* stage labs (2026-11-20) */
+.mission.one{grid-template-columns:1fr}
+.stagebar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:14px}
+.stagebar .sb{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:700;font-size:15px;color:var(--muted)}
+.stagebar .sb b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-family:var(--mono);flex:none}
+.stagebar .sb.now{border-color:var(--ink);color:var(--ink)}
+.stagebar .sb.now b{background:var(--ink);color:#fff}
+.stagebar .sb.ok{border-color:var(--green);background:var(--green-soft);color:var(--ink)}
+.stagebar .sb.ok b{background:var(--green);color:#fff}
+.stagebody{display:grid;gap:12px}
+.sth{font-size:26px;margin:0}
+.stp{margin:0;font-size:18px;line-height:1.45}
+.pick{background:var(--gold-soft);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.pickq{margin:0;font-weight:700;font-size:18px}
+.pick .chip{font-size:17px;padding:8px 14px;font-weight:700}
+.ownrow{display:flex;gap:8px;flex-wrap:wrap}
+.ownrow input{font:inherit;font-size:17px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(100%,240px)}
+.counts{display:flex;gap:10px;flex-wrap:wrap}
+.cnt{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel)}
+.cnt b{font-size:18px}
+.cnt.full{border-color:var(--green);background:var(--green-soft)}
+.dots{display:flex;gap:4px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--green)}
+.cnt small{font-family:var(--mono);font-size:13px}
+.examline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:700 18px/1.2 var(--display)}
+.exscore{font-family:var(--mono)}
+.stdone{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--green-soft);border:2px solid var(--green)}
+.stdone b{font-size:18px}
+.bigscore{border:2px solid var(--green);border-radius:16px;padding:16px;text-align:center;background:var(--panel)}
+.bigscore.bad{border-color:var(--onair)}
+.bigscore .pct{font:700 44px/1.1 var(--mono);margin:6px 0}
+.bigscore p{margin:0;font-size:18px;font-weight:600}
+@media (max-width:680px){.stagebar{grid-auto-flow:row}.sth{font-size:22px}}
+/* step 2: sorting game */
+.sort{display:grid;gap:10px}
+.sorti{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);display:grid;gap:8px}
+.sorti p{margin:0;font-size:17px;font-weight:600}
+.sorti .row{gap:6px}
+.sorti.ok{border-color:var(--green);background:var(--green-soft)}
+.sorti.no{border-color:var(--onair);background:var(--onair-soft)}
+.sorti .fb{font-size:15px;font-weight:700}
+.whobadge{margin:0;display:inline-block;justify-self:start;background:var(--gold);color:#13221C;font-weight:800;padding:8px 14px;border-radius:999px;font-size:17px}
+.brainmem{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px;background:var(--paper)}
+.brainmem .memrow canvas{width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:#fff;image-rendering:pixelated}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{top:110%;transform:rotate(720deg)}}
+.vs{width:100%;border-collapse:collapse;margin-top:8px;font-size:17px}
+.vs th,.vs td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.vs td:nth-child(n+2),.vs th:nth-child(n+2){text-align:center;font-weight:700}
+.certbox{display:grid;gap:12px}
+#cert{width:100%;height:auto;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.12);background:#FBF7EE}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="bug"><span class="live"><i></i>LIVE</span><span>AI Creators <small>· EB7 · Chapter 3: How AI Learns</small></span></div>
+    <div class="clock" aria-live="off">
+      <span class="lbl muted">Segment time</span><b id="clock">03:00</b>
+      <button class="ghost" id="clockBtn" type="button">Start</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="stage">
+
+<!-- PERIOD 1 -->
+<section class="seg" id="seg-1" data-min="3" data-title="Today" data-period="1">
+  <div class="lower"><div class="no">01</div><div class="name"><h2>Today you are an AI teacher</h2><p>Period 1 · 3 minutes</p></div></div>
+  <p class="big">An AI is not born smart. It learns from <b>examples</b>, like you learn by practising. Today you teach one, test it, and look inside its brain.</p>
+  <ol class="road3">
+    <li><span class="ic">🧩</span><b>Warm-up</b><span>Teach a tiny AI shapes and colours</span></li>
+    <li><span class="ic">🧪</span><b>Mission: Creation Lab</b><span>Train a real AI with photos, test it, trick it</span></li>
+    <li><span class="ic">📱</span><b>Every day</b><span>Find the AIs you train without knowing it</span></li>
+    <li><span class="ic">🧠</span><b>Inside the brain</b><span>See how an AI decides</span></li>
+    <li><span class="ic">🌍</span><b>The real thing</b><span>Play with an AI trained by millions</span></li>
+    <li><span class="ic">🏅</span><b>Certificate</b><span>Your AI Trainer certificate</span></li>
+  </ol>
+</section>
+
+<section class="seg warm" id="seg-2" data-min="10" data-title="Warm-up: teach the AI" data-period="1" hidden>
+  <div class="lower"><div class="no">02</div><div class="name"><h2>Warm-up: teach a tiny AI</h2><p>Period 1 · 10 minutes · you teach the AI</p></div></div>
+  <p class="big">An AI knows nothing at first. You teach it. Then it can decide by itself.</p>
+
+  <div class="card part">
+    <span class="tag">Part 1 · The AI knows nothing</span>
+    <h3>Teach your AI what this shape is</h3>
+    <div class="teach">
+      <div class="shape"><svg viewBox="0 0 100 100" aria-label="A shape"><rect x="12" y="12" width="76" height="76" rx="3" fill="#1E88E5"/></svg></div>
+      <div>
+        <div class="bot"><span class="face">🤖</span><span class="bub" id="b1">Hello! My brain is empty. I don't know anything yet.</span></div>
+        <p class="step-t">Step 1 · Ask the AI</p>
+        <div class="row"><button class="btn sm" type="button" id="ask1">🤖 What is this?</button></div>
+        <p class="step-t">Step 2 · Teach it: this is a…</p>
+        <div class="chips" id="names1"></div>
+        <p class="muted" style="margin:0 0 4px;font-size:15px">You choose. Your AI will believe you, even if it is wrong.</p>
+        <p class="step-t">Step 3 · Ask it again</p>
+        <div class="row"><button class="btn sm" type="button" id="ask1b">🤖 What is this?</button></div>
+        <p class="muted" style="margin:8px 0 0;font-size:15px" id="h1"></p>
+      </div>
+    </div>
+    <div class="def" id="l1" hidden>
+      <span class="tag">What did you learn?</span>
+      <p>The AI only knows what you teach it. Teach it wrong, and it says wrong.</p>
+      <div class="note" style="color:var(--ink);font-size:17px">Look at your friend's screen: does their AI say the same thing as yours?</div>
+    </div>
+  </div>
+
+  <div class="card part" id="p2">
+    <span class="tag">Part 2 · The AI starts to think</span>
+    <h3>Same building, 2 colours. You decide: which colour is a house, which is a castle?</h3>
+    <p class="step-t">Step 1 · Teach the AI: give each building a colour, then tell it: house or castle?</p>
+    <div class="houses" id="taught"></div>
+    <div id="newBox">
+      <p class="step-t">Step 2 · Make a NEW colour the AI has never seen, and ask it</p>
+      <div class="teach">
+        <div class="hcard new" id="newCard"></div>
+        <div>
+          <label class="slider">Colour<input type="range" class="hue" id="hue" min="0" max="359" value="30"></label>
+          <label class="slider">Light or dark<input type="range" id="lig" min="20" max="80" value="50"></label>
+          <div class="row" style="margin:8px 0 12px"><button class="btn sm" type="button" id="ask2">🤖 Ask the AI: house or castle?</button></div>
+          <div class="bot"><span class="face">🤖</span><span class="bub" id="b2">Make a new colour, then ask me.</span></div>
+          <p class="muted" style="margin:0;font-size:15px" id="asked">Try at least 3 new colours.</p>
+        </div>
+      </div>
+    </div>
+    <div class="def" id="l2" hidden>
+      <span class="tag">What did you learn?</span>
+      <p>You never taught it these colours. It looked at what it learned, found the closest, and decided by itself. That is how an AI decides about things it has never seen.</p>
+      <div class="note" style="color:var(--ink);font-size:17px">AI = a machine that learns from examples, then decides by itself on new things it has never seen.</div>
+    </div>
+  </div>
+</section>
+
+<section class="seg" id="seg-3" data-min="27" data-title="Mission: Creation Lab" data-period="1" hidden>
+  <div class="lower"><div class="no">03</div><div class="name"><h2>Mission · Creation Lab: train a REAL AI</h2><p>Period 1 · 27 minutes · Google Teachable Machine · no code</p></div></div>
+  <p class="big">Now leave the app and train a REAL AI, the same way engineers do: with photos of 3 school objects.</p>
+  <div class="card camchk"><span class="tag">First: how will you give it photos?</span>
+    <p class="lead" style="margin:6px 0 0">To learn what a pencil is, the AI needs to see <b>many photos</b> of pencils (like the tiny AI you taught in the warm-up). There are 2 ways to give it photos: <b>film</b> your real objects with a camera, or use <b>ready photos</b>. Press the button to see which one this computer can do.</p>
+    <div class="row" style="margin-top:8px;align-items:center"><button class="btn" id="camBtn" type="button">🔍 Does this computer have a camera?</button><span class="muted" style="font-size:14px">(the camera does NOT turn on)</span></div>
+    <p class="lead" id="camRes" style="margin:10px 0 0;font-weight:700"></p>
+    <div class="ways"><div><b>📷 With a camera</b><p>Put your pencil, notebook and eraser on the table, and film them (never faces).</p></div>
+    <div><b>📁 Without a camera</b><p>Use the photo pack: 90 training photos and 8 test photos, made for you.</p>
+      <div class="row"><button class="btn sm" id="packTrain" type="button">⬇ Training photos (90)</button><button class="btn sm alt" id="packTest" type="button">⬇ Test photos (8)</button></div>
+      <p class="muted" id="packMsg" style="font-size:14px;margin:6px 0 0">Open the downloaded file: Windows → right-click → “Extract all”.</p></div></div>
+  </div>
+  <div class="card labsafe"><span class="tag">🛡️ Lab rules</span>
+    <ul class="lead" style="margin:6px 0 0;padding-left:22px"><li>The camera films <b>only objects</b> on the table. Never faces, never people.</li><li>Your teacher is with you during the lab.</li><li>Don't press “Save project to Drive”: it saves your photos online.</li></ul></div>
+  <div class="card" style="margin-top:14px"><span class="tag">Example · Teach AI to recognise school objects</span>
+    <div class="tmex"><div><span>✏️</span><b>Class 1</b>Pencil<small>30 images</small></div><div><span>📓</span><b>Class 2</b>Notebook<small>30 images</small></div><div><span>🧽</span><b>Class 3</b>Eraser<small>30 images</small></div><div class="tot"><b>Total</b>90<small>training images</small></div></div>
+  </div>
+  <div class="labsteps">
+    <div class="card"><span class="tag">Step 1 · Collect data</span>
+      <ol class="lead" style="margin:6px 0 10px;padding-left:22px"><li><a class="btn sm" href="https://teachablemachine.withgoogle.com/train/image" target="tm" rel="noopener">🧪 Open Teachable Machine</a> Choose <b>Standard image model</b>.</li>
+        <li>Rename <b>Class 1</b>, <b>Class 2</b>, and press <b>Add a class</b> for the 3rd. Write the names of your 3 objects.</li>
+        <li><b>📷 With a camera:</b> in each class press <b>Webcam</b>, then <b>Hold to Record</b>. Turn the object slowly: different sides, close and far. About 30 images each.</li>
+        <li><b>📁 Without a camera:</b> in each class press <b>Upload</b>, then <b>Choose images from your files</b>, open the right folder (pencil, notebook or eraser) and select all its photos (Ctrl + A).</li></ol>
+      <div class="labf" id="tmLab1"></div></div>
+    <div class="card"><span class="tag">Step 2 · Train the AI</span><p class="lead" style="margin:6px 0">Press <b>Train Model</b> and wait. Don't change tab while it learns! The AI is looking for the patterns in your photos.</p></div>
+    <div class="card"><span class="tag">Step 3 · Test the AI</span><p class="lead" style="margin:6px 0 10px">Give it something <b>new</b> it never saw. <b>📷</b> Show the camera a friend's pencil. <b>📁</b> In <b>Preview</b>, change <b>Webcam</b> to <b>File</b> and drop a test photo (test-1, test-2 or test-3). Look at the bars: the longest one is the AI's answer.</p><div class="labf" id="tmLab3"></div></div>
+    <div class="card"><span class="tag">Step 4 · Try to trick your AI! 😈</span><p class="lead" style="margin:6px 0 10px">Can you fool it? Try each trick, then say what happened.</p><div class="tricks" id="tricks"></div><p class="fb" id="trickMsg" style="font-weight:700;margin:10px 0 0"></p></div>
+    <div class="card"><span class="tag">Step 5 · Save your first AI model</span>
+      <ol class="lead" style="margin:6px 0 10px;padding-left:22px"><li>Take a screenshot of your best test (the bars in Preview).</li><li>Optional: <b>Export Model</b> → <b>Download</b> to keep your model.</li></ol>
+      <label class="ff"><b>What did you discover about AI today?</b><textarea id="labLearn" rows="2" placeholder="e.g. My AI was fooled by a broken pencil, because I never showed it one. More different photos make it smarter."></textarea></label>
+      <p class="fb" id="labDone" style="font-weight:700;margin:10px 0 0"></p></div>
+  </div>
+</section>
+
+<section class="seg" id="seg-4" data-min="5" data-title="You train AI every day" data-period="1" hidden>
+  <div class="lower"><div class="no">04</div><div class="name"><h2>Share, then: you train AI every day</h2><p>Period 1 · 5 minutes · tap each card</p></div></div>
+  <div class="card" style="margin-bottom:16px"><span class="tag">First, share with the class</span><ul class="lead" style="margin:8px 0 0;padding-left:22px"><li>Whose AI got the highest test %? What did they do differently with their photos?</li><li>Which trick fooled your AI? Why did it get fooled?</li></ul></div>
+  <p class="big">You just trained a real AI with photos. But you already train AIs every day, without knowing it. What does each AI learn from you?</p>
+  <div class="daily" id="daily"></div>
+  <p class="lead" id="dailyEnd" hidden style="margin:14px 0 0"><b>Every click, every skip, every word is an example.</b> That's how apps learn about you, and why your data matters (remember Chapter 2?).</p>
+
+
+</section>
+
+<!-- PERIOD 2 -->
+<section class="seg" id="seg-5" data-min="15" data-title="Inside the brain" data-period="2" hidden>
+  <div class="lower"><div class="no">05</div><div class="name"><h2>Inside the AI's brain</h2><p>Period 2 · 15 minutes · the brain is a team</p></div></div>
+  <p class="big">How does an AI decide if an animal is a 🐱 cat or a 🐶 dog? Inside its brain, little helpers <b>vote</b>.</p>
+  <div class="how3">
+    <div><span class="n">1</span><b>Each helper looks at ONE thing</b><p>👂 the ears, 📏 the size, or 🔊 the sound. Then it votes: 🐱 or 🐶.</p></div>
+    <div><span class="n">2</span><b>Stars = how much the AI trusts it</b><p>⭐⭐⭐ = its vote counts 3 points. 0 = the AI ignores it.</p></div>
+    <div><span class="n">3</span><b>The AI adds the points</b><p>More 🐱 points → “Cat!”  More 🐶 points → “Dog!”</p></div>
+  </div>
+  <div class="card ex3">
+    <span class="tag">Example · a Chihuahua 🐶 (pointy ears, small, says woof)</span>
+    <div class="exrow"><span>👂 Ears: pointy → votes 🐱</span><span>⭐⭐⭐</span><b>🐱 +3</b></div>
+    <div class="exrow"><span>📏 Size: small → votes 🐱</span><span>⭐⭐⭐</span><b>🐱 +3</b></div>
+    <div class="exrow"><span>🔊 Sound: woof → votes 🐶</span><span>0 (ignored)</span><b>🐶 +0</b></div>
+    <p class="extot">Total: 🐱 6 points, 🐶 0 points → the AI says <b>“Cat!”</b> ✗ Wrong! The sound helper was right, but the AI didn't listen to it.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Your job: fix the AI's brain</span>
+    <p class="lead" style="margin:6px 0 12px"><b>1.</b> Press “Test the AI”. <b>2.</b> Look at its ✗ mistakes. <b>3.</b> Change the stars, and test again, until the AI gets <b>8 of 8</b>.</p>
+    <div class="helpers" id="helpers"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="bTest" type="button">🤖 Test the AI on 8 animals</button></div>
+  </div>
+  <div class="card" id="bRes" style="margin-top:14px" hidden>
+    <div class="bhead"><span class="tag">The AI's answers</span><b class="bscore" id="bScore"></b></div>
+    <div class="animals" id="animals"></div>
+    <p class="bhint" id="bHint"></p>
+  </div>
+  <div class="def" id="bLesson" hidden>
+    <span class="tag">What did you learn?</span>
+    <p>The helpers are the AI's <b>neurons</b>. The stars are called <b>weights</b>: how much the AI listens to each one. When an AI learns, it changes the weights by itself, again and again, to make fewer and fewer mistakes. You just did it by hand!</p>
+    <div class="note" style="color:var(--ink);font-size:17px">ChatGPT's brain has billions of these weights. That's why it can do so much.</div>
+  </div>
+</section>
+
+<section class="seg" id="seg-6" data-min="15" data-title="The real thing" data-period="2" hidden>
+  <div class="lower"><div class="no">06</div><div class="name"><h2>The real thing: AutoDraw</h2><p>Period 2 · 15 minutes · an AI trained by millions</p></div></div>
+  <p class="big">Your AI learned from about 90 photos. Google's AI learned the same way, from millions of drawings.</p>
+  <div class="grid g2">
+    <div class="card">
+      <span class="tag">How to use it (free, no account)</span>
+      <p class="muted" style="margin:6px 0 6px;font-size:15px">AutoDraw opens <b>empty</b>. That's normal: it waits for you to draw. Here is what you will see:</p>
+      <svg class="admap" viewBox="0 0 560 260" role="img" aria-label="AutoDraw screen: the magic pen on the left, the white page in the middle, the AI's guesses at the top">
+        <rect x="0" y="0" width="560" height="260" rx="12" fill="#EDEDED"/>
+        <rect x="0" y="0" width="560" height="44" rx="12" fill="#E2E2E2"/>
+        <text x="14" y="28" font-family="monospace" font-size="15" fill="#555">AutoDraw</text>
+        <rect x="104" y="7" width="446" height="30" rx="15" fill="#FFF4D6" stroke="#C9932B" stroke-width="2.5"/>
+        <text x="116" y="27" font-family="monospace" font-size="13" fill="#333">Do you mean:</text>
+        <circle cx="240" cy="22" r="9" fill="none" stroke="#333" stroke-width="1.5"/><rect x="262" y="13" width="18" height="18" fill="none" stroke="#333" stroke-width="1.5"/><path d="M300 30 l9 -17 l9 17z" fill="none" stroke="#333" stroke-width="1.5"/>
+        <text x="335" y="27" font-family="Arial" font-size="13" font-weight="700" fill="#8A5A00">③ the AI's guesses appear here</text>
+        <rect x="10" y="56" width="44" height="194" rx="22" fill="#D5D5D5"/>
+        <circle cx="32" cy="80" r="15" fill="#fff"/><circle cx="32" cy="118" r="17" fill="#111" stroke="#C9932B" stroke-width="3"/><text x="32" y="124" text-anchor="middle" font-size="15" fill="#fff">✨</text>
+        <circle cx="32" cy="156" r="15" fill="#fff"/><circle cx="32" cy="192" r="15" fill="#fff"/><circle cx="32" cy="228" r="15" fill="#fff"/>
+        <text x="62" y="122" font-family="Arial" font-size="13" font-weight="700" fill="#8A5A00">① magic pen</text>
+        <rect x="150" y="60" width="400" height="190" fill="#fff" stroke="#bbb"/>
+        <path d="M290 110 q40 -30 80 0 q25 40 -10 80 q-50 30 -80 -10 q-20 -40 10 -70" fill="none" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
+        <text x="350" y="236" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#8A5A00">② draw here</text>
+      </svg>
+      <ol class="lead ad-steps" style="margin:8px 0 12px;padding-left:22px">
+        <li><a class="btn sm" href="https://www.autodraw.com/" target="autodraw" rel="noopener">✏️ Open AutoDraw</a> It opens in a new tab.</li>
+        <li>On the left, the black pen with stars ✨ is already chosen. <b>Draw</b> in the big white space with your mouse (or your finger on a tablet).</li>
+        <li>Look at the <b>top of the page</b>: a row of clean pictures appears (“Do you mean…”). That's the AI guessing!</li>
+        <li>Click a picture: your scribble becomes a clean drawing. Then come back to this tab.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <span class="tag">How did Google's AI learn to guess?</span>
+      <div class="howg">
+        <div><span>🎮</span><p>Google made a free game: <b>Quick, Draw!</b> You get a word, and 20 seconds to draw it.</p></div>
+        <div><span>🌍</span><p>People all over the world played it. Together they made <b>50 million drawings</b> of <b>345 different things</b>.</p></div>
+        <div><span>🧠</span><p>An AI learned from all those drawings, like your AI learned from your photos. AutoDraw uses this kind of AI to guess what you draw.</p></div>
+      </div>
+      <p class="lead" style="margin:12px 0 0"><b>Your mission and Google's AI work the same way:</b> examples → learning → guessing. Google just had millions more examples.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <span class="tag">Challenge · Can Google's AI guess your drawings?</span>
+    <p class="lead" style="margin:6px 0 10px">Draw each thing in AutoDraw (to clean the page between drawings: ☰ menu at the top left → “Start over”, or the 🗑️ trash button at the bottom of the left toolbar). Did the AI show the right picture at the top?</p>
+    <div class="adc" id="adc"></div>
+    <p class="lead" id="adcScore" style="margin:12px 0 0;font-weight:700"></p>
+  </div>
+</section>
+
+<section class="seg" id="seg-7" data-min="15" data-title="Your certificate" data-period="2" hidden>
+  <div class="lower"><div class="no">07</div><div class="name"><h2>Your AI Trainer certificate</h2><p>Period 2 · 15 minutes · show it at home</p></div></div>
+    <p class="lead" style="margin:0 0 6px"><b>Key words.</b> Tap each one.</p>
+  <div class="kw3" id="kw3"></div>
+  <div class="card" style="margin:16px 0"><span class="tag">Check yourself · 4 questions</span><div id="q3" class="q3"></div><p id="q3s" class="q3s"></p></div>
+  <p class="big">Your certificate shows YOUR results from the Creation Lab (step 3): what your AI learned, its test, and how many times you fooled it.</p>
+  <div class="card certlock" id="certLock" hidden>
+    <span class="tag">🔒 Your certificate is locked</span>
+    <p class="lead" style="margin:6px 0 10px">Finish the Creation Lab (step 3) to unlock it:</p>
+    <ul class="certlist" id="certList"></ul>
+    <button class="btn" type="button" id="goMission">🧪 Go to the Creation Lab (step 3)</button>
+  </div>
+  <div class="card certbox" id="certBox">
+    <label class="labname">Your name on the certificate<input id="certName" type="text" maxlength="30" autocomplete="off" placeholder="Your first name"></label>
+    <p class="muted" id="certNote" style="margin:0;font-size:15px"></p>
+    <canvas id="cert" width="1200" height="850" aria-label="Your AI Trainer certificate"></canvas>
+    <div class="row"><a class="btn" id="certDl" download="AI-Trainer-certificate.png" href="#">⬇ Download my certificate</a></div>
+  </div>
+  <div class="home3"><b>🏠 Home challenge (optional)</b><p style="margin:6px 0 0">Show your family your AI Trainer certificate, and explain how your AI learned. Then open AutoDraw together: everyone draws the same thing. Whose drawing is the hardest for the AI, and why?</p></div>
+  <p class="note" style="margin-top:16px">Next week: Prompt Engineering. You learn to talk to AI so it does exactly what you want.</p>
+</section>
+
+</main>
+
+<nav class="rail" aria-label="Lesson segments">
+  <div class="wrap">
+    <button class="btn sm alt" id="prev" type="button" aria-label="Previous segment">←</button>
+    <div class="steps" id="steps"></div>
+    <button class="btn sm" id="next" type="button">Next →</button>
+  </div>
+</nav>
+
+<script>
+window.P = (function(){
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => e.append(c)); return e; };
+const store = { raw(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } } };
+/* ---------- the year project: two teams, each kid owns one part ---------- */
+const TEAMS = {
+  school: {key:"school", name:"Reinvent the School", site:"School 2040", emoji:"🏫", goal:"Design the school of tomorrow",
+    world:"our school, Evergreen, in the year 2040", podcast:"the School 2040 podcast", video:"a promo video for the school of tomorrow", look:"a bright, friendly school in Lebanon in the year 2040",
+    parts:[["The classroom","Where and how we learn: desks, screens, light, sound"],["The library","Books, reading corners, quiet, research"],["The canteen","Healthy food, no waste, where we eat together"],["Playground and sports","Games, fields, breaks, team sports"],["The science lab","Experiments, robots, discovering"],["Art and music studio","Drawing, making, singing, performing"],["Getting to school","Buses, bikes, walking, safety"],["The school day","Timetable, homework, exams, breaks"],["Wellbeing corner","Feeling calm, friendship, getting help"],["The school garden","Plants, outdoor lessons, animals"]]},
+  planet: {key:"planet", name:"The Future of Our Planet", site:"Planet 2050", emoji:"🌍", goal:"Create a better world with AI",
+    world:"Lebanon, on planet Earth, in the year 2050", podcast:"the Planet 2050 awareness podcast", video:"a short environmental documentary", look:"a green, clean future Lebanon in the year 2050",
+    parts:[["Clean energy","Sun, wind and power for every home"],["Water","Clean water for everyone, saving every drop"],["Waste and recycling","Less trash, sorting, reusing"],["Clean air","No smoke, less pollution, breathing well"],["Transport","Buses, trains, bikes and clean cars"],["Cities and homes","Green buildings, parks, cool streets"],["Food and farming","Growing food, eating well, no food waste"],["Oceans and beaches","Clean sea, no plastic, sea life"],["Forests and animals","Trees, the cedars, wildlife"],["Weather and climate","Heat waves, storms, being ready"]]}
+};
+const rawSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+function me(){
+  const t = store.raw("ch1-team"), T = TEAMS[t] || null, p = store.raw("ch1-part"), P = T && T.parts.find(x => x[0] === p);
+  return {team:T ? t : null, T, part:P ? P[0] : null, about:P ? P[1] : ""};
+}
+/* a small "my team · my part" bar any chapter can show; changing it is saved for every chapter */
+function picker(box, onChange){
+  function draw(){
+    const m = me();
+    const teamBtns = Object.values(TEAMS).map(T => el("button", {class:"teambtn", type:"button", "aria-pressed":String(m.team === T.key), onclick:() => { rawSet("ch1-team", T.key); if (!TEAMS[T.key].parts.some(x => x[0] === store.raw("ch1-part"))) rawSet("ch1-part", null); draw(); if (onChange) onChange(); }}, T.emoji + " " + T.name));
+    const sel = el("select", {"aria-label":"My part of the project"}, el("option", {value:""}, m.T ? "Choose your part…" : "Choose a team first"), ...(m.T ? m.T.parts.map(([n, d]) => el("option", {value:n}, n + " · " + d)) : []));
+    sel.value = m.part || ""; sel.disabled = !m.T;
+    sel.addEventListener("change", () => { rawSet("ch1-part", sel.value || null); draw(); if (onChange) onChange(); });
+    box.replaceChildren(el("span", {class:"tag"}, "My project"), el("div", {class:"teamrow"}, ...teamBtns), el("label", {class:"partlbl"}, "My part", sel),
+      m.part ? el("p", {class:"partnow"}, "You are building ", el("b", null, m.part), " for ", el("b", null, m.T.site), ".") : el("p", {class:"partnow muted"}, "Pick your team and your part. Ask your teacher if you are not sure."));
+  }
+  draw();
+}
+/* fill {part}, {site}, {world}, {about}, {look}, {podcast}, {video}, {team} in a text */
+function fill(t){ const m = me(), T = m.T || TEAMS.school; return t.replace(/\{part\}/g, m.part ? m.part.replace(/^The /, "the ") : "my part").replace(/\{site\}/g, T.site).replace(/\{world\}/g, T.world).replace(/\{about\}/g, m.about || "").replace(/\{look\}/g, T.look).replace(/\{podcast\}/g, T.podcast).replace(/\{video\}/g, T.video).replace(/\{team\}/g, T.name); }
+return {TEAMS, me, picker, fill, rawSet};
+})();
+
+</script>
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => e.append(c)); return e; };
+/* fresh start: every time the page opens, the AI has forgotten everything and the student teaches it again (2026-11-19).
+   The last exam score is kept for the teacher (key ch2-score1). */
+(function(){
+  try {
+    const t1 = JSON.parse(localStorage.getItem("ch2-tally1"));
+    if (Array.isArray(t1) && t1[0] && (t1[0].r + t1[0].w) > 0) localStorage.setItem("ch2-score1", JSON.stringify(t1));
+    ["brain1", "brain2", "brain3", "name", "tally1", "tally2", "fixed"].forEach(k => localStorage.removeItem("ch2-" + k));
+  } catch(e) {}
+})();
+
+const store = { get(k){ try { return JSON.parse(localStorage.getItem("ch2-" + k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem("ch2-" + k, JSON.stringify(v)); } catch(e){} } };
+const segs = [...document.querySelectorAll(".seg")];
+let cur = 0;
+
+/* navigation */
+const stepsBox = $("#steps");
+segs.forEach((s, i) => { if (i === 4) stepsBox.append(el("span", {class:"pdiv", "aria-hidden":"true"}, "P2"));
+  stepsBox.append(el("button", {class:"step", type:"button", onclick:() => go(i)}, el("b", null, String(i+1).padStart(2,"0")), el("span", {class:"t"}, s.dataset.title))); });
+const stepBtns = [...stepsBox.querySelectorAll(".step")];
+function go(i){
+  cur = Math.max(0, Math.min(segs.length - 1, i));
+  segs.forEach((s, k) => s.hidden = k !== cur);
+  stepBtns.forEach((b, k) => { b.classList.toggle("done", k < cur); if (k === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  $("#next").textContent = cur === segs.length - 1 ? "Done" : "Next →";
+  $("#prev").disabled = cur === 0;
+  if (location.hash !== "#" + segs[cur].id) history.replaceState(null, "", "#" + segs[cur].id);
+  resetClock(); window.scrollTo(0, 0);
+}
+$("#prev").onclick = () => go(cur - 1);
+$("#next").onclick = () => go(cur + 1);
+addEventListener("keydown", e => { if (e.target.matches("textarea,input")) return; if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
+addEventListener("hashchange", () => { const i = segs.findIndex(s => "#" + s.id === location.hash); if (i >= 0 && i !== cur) go(i); });
+
+/* segment clock */
+let left = 0, tick = null;
+const fmt = s => (s < 0 ? "-" : "") + String(Math.floor(Math.abs(s)/60)).padStart(2,"0") + ":" + String(Math.abs(s)%60).padStart(2,"0");
+function resetClock(){ clearInterval(tick); tick = null; left = (+segs[cur].dataset.min) * 60; $("#clock").textContent = fmt(left); $("#clock").classList.remove("late"); $("#clockBtn").textContent = "Start"; }
+$("#clockBtn").onclick = () => {
+  if (tick){ clearInterval(tick); tick = null; $("#clockBtn").textContent = "Start"; return; }
+  $("#clockBtn").textContent = "Pause";
+  tick = setInterval(() => { left--; $("#clock").textContent = fmt(left); $("#clock").classList.toggle("late", left < 0); }, 1000);
+};
+
+/* exam analogy */
+
+/* checklists */
+function checklist(id, items){
+  const saved = store.get(id) || [];
+  $("#" + id).replaceChildren(...items.map(([title, body], i) => {
+    const cb = el("input", {type:"checkbox", id: id + "-" + i});
+    cb.checked = !!saved[i];
+    const li = el("li", {class: cb.checked ? "ok" : ""}, el("label", {for: id + "-" + i}, cb, el("span", null, el("b", null, title), el("span", {class:"how"}, body))));
+    cb.addEventListener("change", () => { saved[i] = cb.checked; store.set(id, saved); li.classList.toggle("ok", cb.checked); });
+    return li; }));
+  return { tick(i){ if (saved[i]) return; const cb = document.getElementById(id + "-" + i); if (!cb) return; cb.checked = true; saved[i] = true; store.set(id, saved); cb.closest("li").classList.add("ok"); } };
+}
+
+/* tallies */
+function tally(id, title, cols, max){
+  const box = $("#" + id);
+  const state = store.get(id) || cols.map(() => ({r:0, w:0}));
+  function draw(){
+    box.replaceChildren(el("span", {class:"tag"}, title), el("p", {class:"muted", style:"margin:8px 0 0;font-size:15px"}, "Test your AI with NEW drawings. After each answer, press Right or Wrong under the AI’s answer. The score fills in here."), ...cols.map((c, i) => {
+      const s = state[i], n = s.r + s.w, pct = n ? Math.round(s.r / n * 100) : null;
+      const set = () => { store.set(id, state); draw(); };
+      return el("div", {class:"tcol"},
+        el("p", {class:"tname"}, c),
+        el("div", {class:"pct"}, pct === null ? "—" : pct + "%"),
+        el("p", {class:"muted", style:"margin:0 0 8px;font-size:14px"}, s.r + " right · " + s.w + " wrong"),
+        el("div", {class:"row"},
+          el("button", {class:"ghost", type:"button", onclick:() => { s.r = 0; s.w = 0; set(); }}, "Reset")),
+        n >= max ? el("p", {class:"done-note"}, max + " tries done. Accuracy: " + pct + "%") : el("p", {class:"muted", style:"margin:8px 0 0;font-size:14px"}, (max - n) + " tries left"));
+    }));
+    if (api.onchange) api.onchange(state);
+  }
+  const api = { add(i, right){ const c = state[i]; if (c.r + c.w >= max) return false; if (right) c.r++; else c.w++; store.set(id, state); draw(); return true; }, state:() => state, onchange:null };
+  draw();
+  return api;
+}
+
+/* ---------- Draw lab: a tiny AI that learns from drawings (no camera, nothing leaves the page) ---------- */
+const DL = (() => {
+  const N = 28, BOARD = 400, INK = "#13221C";
+  /* turn strokes into the 28×28 dots the AI "sees" (0–15 per dot) */
+  function raster(strokes){
+    const pts = strokes.flat();
+    if (!pts.length) return null;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of pts){ if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+    const size = Math.max(x1 - x0, y1 - y0, 30), sc = (N - 6) / size;
+    const ox = N / 2 - (x0 + x1) / 2 * sc, oy = N / 2 - (y0 + y1) / 2 * sc;
+    const c = document.createElement("canvas"); c.width = c.height = N;
+    const g = c.getContext("2d"); g.lineWidth = 2; g.lineCap = g.lineJoin = "round"; g.strokeStyle = g.fillStyle = "#000";
+    for (const st of strokes){
+      if (st.length === 1){ g.beginPath(); g.arc(st[0][0] * sc + ox, st[0][1] * sc + oy, 1.1, 0, 7); g.fill(); continue; }
+      g.beginPath(); st.forEach(([x, y], i) => i ? g.lineTo(x * sc + ox, y * sc + oy) : g.moveTo(x * sc + ox, y * sc + oy)); g.stroke();
+    }
+    const d = g.getImageData(0, 0, N, N).data, out = new Uint8Array(N * N);
+    for (let i = 0; i < N * N; i++) out[i] = Math.round(d[i * 4 + 3] / 255 * 15);
+    return out;
+  }
+  const toHex = r => Array.from(r, v => v.toString(16)).join("");
+  const fromHex = h => Uint8Array.from(h, ch => parseInt(ch, 16) || 0);
+  /* blur a little so "almost the same place" still counts, then normalise */
+  function feat(r){
+    let a = Float32Array.from(r, v => v / 15);
+    for (let pass = 0; pass < 2; pass++){
+      const b = new Float32Array(N * N);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){
+        let s = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){ const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < N && yy < N) s += a[yy * N + xx]; }
+        b[y * N + x] = s / 9;
+      }
+      a = b;
+    }
+    let n = 0; for (const v of a) n += v * v; n = Math.sqrt(n) || 1;
+    return a.map(v => v / n);
+  }
+  const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+  /* draw dots onto a small canvas */
+  function thumb(r, cls){
+    const c = document.createElement("canvas"); c.width = c.height = N; c.className = cls || "thumb";
+    const g = c.getContext("2d"), img = g.createImageData(N, N);
+    for (let i = 0; i < N * N; i++){ img.data[i*4] = 19; img.data[i*4+1] = 34; img.data[i*4+2] = 28; img.data[i*4+3] = Math.round(r[i] / 15 * 255); }
+    g.putImageData(img, 0, 0); return c;
+  }
+  /* example drawings the AI learned "before you came" (made by code, a little different each time) */
+  function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const ring = (cx, cy, rx, ry, k = 32) => Array.from({length:k + 1}, (_, i) => { const a = i / k * 2 * Math.PI; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+  const line = (a, b, k = 8) => Array.from({length:k + 1}, (_, i) => [a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k]);
+  const poly = ps => ps.slice(1).flatMap((p, i) => line(ps[i], p).slice(i ? 1 : 0));
+  const SHAPES = {
+    sun: () => [ring(100, 100, 38, 38), ...Array.from({length:8}, (_, i) => { const a = i / 8 * 2 * Math.PI; return line([100 + 52 * Math.cos(a), 100 + 52 * Math.sin(a)], [100 + 78 * Math.cos(a), 100 + 78 * Math.sin(a)], 3); })],
+    house: () => [poly([[50,92],[50,170],[150,170],[150,92],[50,92]]), poly([[38,98],[100,36],[162,98]]), poly([[88,170],[88,128],[112,128],[112,170]])],
+    fish: () => [ring(88, 100, 56, 32), poly([[142,100],[176,72],[176,128],[142,100]]), ring(58, 92, 3, 3, 8)],
+    star: () => [poly(Array.from({length:11}, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 32 : 80; return [100 + r * Math.cos(a), 108 + r * Math.sin(a)]; }))],
+    heart: () => [Array.from({length:49}, (_, i) => { const t = i / 48 * 2 * Math.PI; return [100 + 4.3 * 16 * Math.pow(Math.sin(t), 3), 92 - 4.3 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; })],
+    tree: () => [ring(100, 70, 48, 44), line([90,112],[88,180]), line([110,112],[112,180]), line([76,180],[124,180])]
+  };
+  function wobble(strokes, r){
+    const rot = (r() - .5) * .35, sx = 2 * (1 + (r() - .5) * .3), sy = 2 * (1 + (r() - .5) * .3), c = Math.cos(rot), s = Math.sin(rot);
+    return strokes.map(st => st.map(([x, y]) => { x = (x - 100) * sx; y = (y - 100) * sy; return [x * c - y * s + 200 + (r() - .5) * 7, x * s + y * c + 200 + (r() - .5) * 7]; }));
+  }
+  let BUILT = null;
+  function builtins(){
+    if (BUILT) return BUILT;
+    const r = rng(2026); BUILT = [];
+    for (const [name, f] of Object.entries(SHAPES)) for (let k = 0; k < 6; k++){ const raw = raster(wobble(f(), r)); BUILT.push({l:name, raw, f:feat(raw), built:true}); }
+    return BUILT;
+  }
+  /* the "brain": compare with every example it remembers, score each word */
+  function guess(examples, raw){
+    const q = feat(raw), by = {};
+    for (const ex of examples) (by[ex.l] = by[ex.l] || []).push(dot(q, ex.f));
+    const scores = Object.entries(by).map(([l, a]) => { a.sort((x, y) => y - x); const top = a.slice(0, 3); return [l, top.reduce((s, v) => s + v, 0) / top.length]; }).sort((a, b) => b[1] - a[1]);
+    const m = Math.max(...scores.map(x => x[1])), ex = scores.map(([l, v]) => [l, Math.exp((v - m) * 18)]), tot = ex.reduce((s, x) => s + x[1], 0);
+    return {best:scores[0][0], match:scores[0][1], list:ex.map(([l, v]) => [l, v / tot])};
+  }
+  return {N, BOARD, INK, raster, toHex, fromHex, feat, thumb, builtins, guess};
+})();
+
+function drawLab(box, o){
+  const brainKey = o.key;
+  let mine = (store.get(brainKey) || []).filter(e => e && e.l && e.r).map(e => { const raw = DL.fromHex(e.r); return {l:e.l, raw, f:DL.feat(raw)}; });
+  const save = () => store.set(brainKey, mine.map(e => ({l:e.l, r:DL.toHex(e.raw)})));
+  let strokes = [], cur = null, lastAsk = null, rev = 0, taughtRev = -1;
+
+  /* name box (lab 1 only) */
+  const nameIn = o.named ? el("input", {type:"text", maxlength:"24", placeholder:o.namePh || "e.g. pencil", autocomplete:"off", "aria-label":o.nameLabel || "What is it?"}) : null;
+  if (nameIn){ nameIn.value = store.get(o.nameKey) || ""; nameIn.addEventListener("input", () => { store.set(o.nameKey, nameIn.value.trim()); paintTeach(); if (nameIn.value.trim()) o.on("named"); }); }
+  const nm = () => nameIn ? nameIn.value.trim().toLowerCase() : "";
+
+  /* the board */
+  const cv = el("canvas", {class:"board", width:String(DL.BOARD), height:String(DL.BOARD), role:"img", "aria-label":"Drawing board: draw with your mouse or finger"});
+  const g = cv.getContext("2d");
+  function paintBoard(){
+    g.clearRect(0, 0, DL.BOARD, DL.BOARD); g.lineWidth = 9; g.lineCap = g.lineJoin = "round"; g.strokeStyle = g.fillStyle = DL.INK;
+    if (!strokes.length){ g.fillStyle = "#9AA8A1"; g.font = "600 22px Atkinson Hyperlegible, sans-serif"; g.textAlign = "center"; g.fillText("Draw here", DL.BOARD / 2, DL.BOARD / 2); return; }
+    for (const st of strokes){ g.beginPath(); if (st.length === 1){ g.arc(st[0][0], st[0][1], 4.5, 0, 7); g.fill(); continue; } st.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+  }
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * DL.BOARD, (e.clientY - r.top) / r.height * DL.BOARD]; };
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); if (rev === taughtRev) strokes = []; cur = [pos(e)]; strokes.push(cur); rev++; paintBoard(); });
+  cv.addEventListener("pointermove", e => { if (!cur) return; const p = pos(e), q = cur[cur.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 2){ cur.push(p); paintBoard(); } });
+  const up = () => { cur = null; };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  const clear = () => { strokes = []; rev++; paintBoard(); };
+
+  /* the AI's answer box */
+  const ai = el("div", {class:"ai", "aria-live":"polite"});
+  function say(kind, text, why, extra){
+    const an = t => typeof t === "string" ? t.replace(/\b([Aa]) (?=[aeio])/g, "$1n ") : t; text = an(text); why = an(why);
+    ai.className = "ai" + (kind ? " " + kind : "");
+    ai.replaceChildren(el("div", {class:"who"}, el("span", {class:"bot", "aria-hidden":"true"}, kind === "think" ? "🤔" : kind === "bad" ? "😵" : "🤖"), el("div", null, el("p", {class:"say"}, text), why ? el("p", {class:"why"}, why) : "")), ...(extra || []));
+  }
+  const exampleCount = l => mine.filter(e => e.l === l).length;
+  const memory = () => (o.builtins ? DL.builtins() : []).concat(mine);
+
+  function ask(){
+    const raw = DL.raster(strokes);
+    if (!raw){ say("think", "Draw something first!", "Use your mouse or your finger on the white board."); return; }
+    const mem = memory();
+    o.on("ask", {empty: !mem.length});
+    if (!mem.length){ say("bad", "My brain is empty. I can't answer anything!", "I have never seen a single example. Teach me first."); lastAsk = null; return; }
+    const r = DL.guess(mem, raw), words = new Set(mem.map(e => e.l));
+    const bars = el("div", {class:"bars"}, ...r.list.slice(0, 3).map(([l, p]) => el("div", {class:"bar"}, el("span", null, l), el("i", null, el("b", {style:"width:" + Math.max(2, Math.round(p * 100)) + "%"})), el("em", null, Math.round(p * 100) + "%"))));
+    const sees = el("p", {class:"sees"}, DL.thumb(raw, ""), el("span", null, "This is all I see: " + DL.N + " × " + DL.N + " = " + (DL.N * DL.N) + " dots. I compare them with every drawing in my memory."));
+    const judge = el("div", {class:"judge"}, el("span", null, "Was I right?"),
+      el("button", {class:"btn sm", type:"button", onclick:() => mark(true)}, "✓ Right"),
+      el("button", {class:"btn sm alt", type:"button", onclick:() => mark(false)}, "✗ Wrong"));
+    lastAsk = {judge, best:r.best};
+    const name = nm(), sure = r.list[0][1];
+    const X = o.nojudge ? [bars, sees] : [bars, sees, judge];
+    if (o.builtins && name && r.best !== name) X.splice(0, 0, el("button", {class:"btn teach", type:"button", onclick:() => { o.on("learnit"); teach(name); }}, "No! It's " + (/^[aeio]/i.test(name) ? "an " : "a ") + name + ". Learn it ✓"));
+    if (o.builtins && name && !words.has(name) && r.match < 0.62){
+      say("think", "Hmm… I have no idea what this is.", "The closest thing in my memory is a " + r.best + ", but it does not really look like one. I have never seen a " + name + ".", X);
+    } else if (o.builtins && name && !words.has(name) && sure >= 0.7){
+      say("good", "It's a " + r.best + "!", "I only know 6 things: sun, house, fish, star, heart and tree. If this is your " + name + ", I can't know it: nobody taught me yet.", X);
+    } else if (o.builtins && name && !words.has(name)){
+      say("think", "Is it a… " + r.best + "?", "I can only answer with things I learned. Nobody ever taught me what a " + name + " is.", X);
+    } else if (sure < 0.55){
+      say("think", "Maybe a " + r.best + "? I'm not sure.", "It looks a bit like more than one thing in my memory.", X);
+    } else {
+      say("good", "It's a " + r.best + "!", o.builtins ? (mine.some(e => e.l === r.best) ? (rev === taughtRev ? "You taught me this exact drawing, so I remember it. Now the real test: Clear and draw a NEW " + r.best + ". Will I still know it?" : "I learned it from the " + exampleCount(r.best) + " drawing" + (exampleCount(r.best) > 1 ? "s" : "") + " you taught me.") : "I learned it from the example drawings in my memory.") : "That's what my examples taught me.", X);
+    }
+    o.on("answer", {best:r.best, name});
+  }
+  function mark(right){
+    if (!lastAsk) return;
+    const ok = o.score(right);
+    lastAsk.judge.replaceChildren(el("span", {class:"muted"}, ok ? (right ? "✓ Counted as right. Clear and try another drawing." : "✗ Counted as wrong." + (o.builtins && nm() && lastAsk.best !== nm() ? " Teach me what it really is!" : " Clear and try another drawing.")) : "The score box is full."));
+    lastAsk = null;
+  }
+  function teach(label){
+    label = (label || "").trim().toLowerCase();
+    if (!label){ say("think", "What is it called?", "Write the word in the box first."); nameIn && nameIn.focus(); return; }
+    const raw = DL.raster(strokes);
+    if (!raw){ say("think", "Draw it first, then press Teach.", ""); return; }
+    if (rev === taughtRev){ say("think", "I already learned this drawing.", "Press Ask to test me, or Clear and draw a new one.", [el("button", {class:"btn sm", type:"button", onclick:ask}, "🤖 Ask me again")]); return; }
+    if (mine.length >= 40){ say("bad", "My memory is full (40 drawings).", "Click a small drawing in my memory to forget it."); return; }
+    mine.push({l:label, raw, f:DL.feat(raw)}); save(); paintMem(); taughtRev = rev; lastAsk = null;
+    const n = exampleCount(label);
+    say("good", "Got it! This is a " + label + ".", "Now I remember " + n + " drawing" + (n > 1 ? "s" : "") + " of " + (/^[aeiou]/.test(label) ? "an " : "a ") + label + " from you." + (n < 3 ? " ✏️ Press “Clear and draw a new one”, draw another one, a bit different, and press Teach again (" + n + " of 3)." : " ✅ That's enough! Now press “Clear and draw a new one”, draw a NEW one, and press “Ask me again” to test me."),
+      [el("div", {class:"judge"}, el("button", {class:"btn sm", type:"button", onclick:ask}, "🤖 Ask me again"), el("button", {class:"btn sm alt", type:"button", onclick:() => { clear(); say("", "Draw a new one!", "Make it a bit different: bigger, smaller, another pose."); }}, "Clear and draw a new one"))]);
+    o.on("taught", {label, n, counts:counts()});
+  }
+  const counts = () => mine.reduce((m, e) => (m[e.l] = (m[e.l] || 0) + 1, m), {});
+  function wipe(){
+    if (!mine.length){ say("", "My brain is already empty.", ""); return; }
+    mine = []; save(); paintMem(); clear(); say("", o.builtins ? "I forgot everything you taught me." : "Brain wiped. I know nothing again.", o.builtins ? "Now I only know my old examples again." : "Now teach me the truth.");
+    o.on("wiped");
+  }
+
+  /* memory view */
+  const mem = el("div", {class:"mem"});
+  function paintMem(){
+    const groups = {};
+    mine.forEach((e, i) => (groups[e.l] = groups[e.l] || []).push([e, i]));
+    const rows = Object.entries(groups).map(([l, arr]) => el("div", {class:"memrow mine"}, el("strong", null, l), el("small", null, arr.length + "×"),
+      ...arr.map(([e, i]) => el("button", {class:"thumbx", type:"button", title:"Forget this drawing", "aria-label":"Forget this drawing of " + l, onclick:() => { mine.splice(i, 1); save(); paintMem(); }}, DL.thumb(e.raw)))));
+    const kids = [el("span", {class:"tag"}, "What the AI remembers (its training data)")];
+    if (o.builtins){
+      const bg = {}; DL.builtins().forEach(e => (bg[e.l] = bg[e.l] || []).push(e));
+      kids.push(el("p", {class:"memnote"}, "Learned before you came:"), ...Object.entries(bg).sort((x, y) => (y[0] === o.focus) - (x[0] === o.focus)).map(([l, arr]) => el("div", {class:"memrow" + (l === o.focus ? " mine" : "")}, el("strong", null, l), el("small", null, arr.length + "×"), ...arr.map(e => DL.thumb(e.raw)))));
+      kids.push(el("p", {class:"memnote"}, rows.length ? "Taught by you (click one to make the AI forget it):" : "Taught by you: nothing yet."));
+    } else if (!rows.length) kids.push(el("p", {class:"memnote"}, "Empty. This AI has never seen a single example."));
+    mem.replaceChildren(...kids, ...rows);
+  }
+
+  /* teach buttons */
+  const acts = el("div", {class:"labacts"});
+  function paintTeach(){
+    const askB = el("button", {class:"btn big", type:"button", onclick:ask}, "🤖 Ask the AI: what is this?");
+    const tb = o.labels ? o.labels.map(l => el("button", {class:"btn teach", type:"button", onclick:() => teach(l)}, "Teach: this is a " + l.toUpperCase()))
+                        : [el("button", {class:"btn teach", type:"button", onclick:() => teach(nm())}, "✓ Teach: this is " + (/^[aeio]/i.test(nm()) ? "an " : "a ") + (nm() || "…"))];
+    acts.replaceChildren(askB, ...tb, ...(o.wipe ? [el("button", {class:"btn alt sm", type:"button", onclick:wipe}, o.builtins ? "🧹 Forget what you taught" : "🧹 Wipe the brain")] : []));
+  }
+  paintTeach();
+  const tools = el("div", {class:"boardtools"},
+    el("button", {class:"ghost", type:"button", onclick:clear}, "Clear"),
+    el("button", {class:"ghost", type:"button", onclick:() => { strokes.pop(); rev++; paintBoard(); }}, "Undo"));
+
+  box.replaceChildren(
+    ...(nameIn ? [el("label", {class:"labname"}, o.nameLabel || "What is it?", nameIn)] : []),
+    ...(nameIn && o.chips ? [el("div", {class:"chips"}, el("span", {class:"muted", style:"font-size:14px"}, "Ideas:"), ...o.chips.map(c => el("button", {class:"chip", type:"button", onclick:() => { nameIn.value = c; nameIn.dispatchEvent(new Event("input")); }}, c)))] : []),
+    el("div", {class:"labmain"}, el("div", null, cv, tools), el("div", {style:"display:grid;gap:12px"}, acts, ai)),
+    mem);
+  paintBoard(); paintMem();
+  if (o.hello) say("", o.hello[0], o.hello[1]);
+  else if (o.builtins) say("", nm() ? "Hi! Draw something and ask me what it is." : (o.greet || "Hi! Write a word in the box, then draw it."), "I already know 6 things: sun, house, fish, star, heart and tree.");
+  else say("", "Hi, I'm a brand new AI.", mine.length ? "I remember " + mine.length + " drawing" + (mine.length > 1 ? "s" : "") + "." : "My brain is empty.");
+  return {counts};
+}
+
+
+
+/* ---------- Stage lab (2026-11-20): the same tiny drawing AI, but in clear stages.
+   Each stage opens only when the one before is done. The AI starts empty every time the page opens. ---------- */
+window.EVG_DL = DL;
+function stageLab(box, cfg){
+  let mem = [], words = [], si = 0, exam = null, strokes = [], cur = null, taughtRev = -1, rev = 0;
+  const S = cfg.stages;
+  const recKey = cfg.record; /* e.g. "list1": the highest stage ever finished, for the teacher */
+  const rec = () => { const r = store.get(recKey); return Array.isArray(r) ? r : S.map(() => false); };
+  const done = i => { const r = rec(); r[i] = true; store.set(recKey, r); };
+  const count = l => mem.filter(e => e.l === l).length;
+  const an = w => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
+
+  /* drawing board */
+  const cv = el("canvas", {class:"board", width:String(DL.BOARD), height:String(DL.BOARD), role:"img", "aria-label":"Drawing board: draw with your mouse or finger"});
+  const g = cv.getContext("2d");
+  function paint(){
+    g.clearRect(0, 0, DL.BOARD, DL.BOARD); g.lineWidth = 9; g.lineCap = g.lineJoin = "round"; g.strokeStyle = g.fillStyle = DL.INK;
+    if (!strokes.length){ g.fillStyle = "#9AA8A1"; g.font = "600 22px Atkinson Hyperlegible, sans-serif"; g.textAlign = "center"; g.fillText("Draw here", DL.BOARD / 2, DL.BOARD / 2); return; }
+    for (const st of strokes){ g.beginPath(); if (st.length === 1){ g.arc(st[0][0], st[0][1], 4.5, 0, 7); g.fill(); continue; } st.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+  }
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * DL.BOARD, (e.clientY - r.top) / r.height * DL.BOARD]; };
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); if (rev === taughtRev) strokes = []; cur = [pos(e)]; strokes.push(cur); rev++; paint(); });
+  cv.addEventListener("pointermove", e => { if (!cur) return; const p = pos(e), q = cur[cur.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 2){ cur.push(p); paint(); } });
+  const up = () => { cur = null; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  const clear = () => { strokes = []; rev++; paint(); };
+  const tools = el("div", {class:"boardtools"}, el("button", {class:"ghost", type:"button", onclick:clear}, "Clear"), el("button", {class:"ghost", type:"button", onclick:() => { strokes.pop(); rev++; paint(); }}, "Undo"));
+
+  /* the AI's bubble */
+  const ai = el("div", {class:"ai", "aria-live":"polite"});
+  function say(kind, text, why, extra){
+    ai.className = "ai" + (kind ? " " + kind : "");
+    ai.replaceChildren(el("div", {class:"who"}, el("span", {class:"bot", "aria-hidden":"true"}, kind === "think" ? "🤔" : kind === "bad" ? "😵" : "🤖"), el("div", null, el("p", {class:"say"}, text), ...(why ? [el("p", {class:"why"}, why)] : []))), ...(extra || []));
+  }
+  /* features: the blurred dots, centred (minus the average) so that two different shapes don't look alike just because both are in the middle */
+  function F(raw){ const a = DL.feat(raw); let m = 0; for (const v of a) m += v; m /= a.length; const b = a.map(v => v - m); let n = 0; for (const v of b) n += v * v; n = Math.sqrt(n) || 1; return b.map(v => v / n); }
+  /* how much the drawing looks like each thing it learned (0-100%), from the 3 closest examples */
+  const SIM_LO = .3, SIM_HI = .9, KNOW = .6;
+  function sims(raw){
+    const q = F(raw), by = {};
+    for (const e of mem){ let d = 0; for (let i = 0; i < q.length; i++) d += q[i] * e.f[i]; (by[e.l] = by[e.l] || []).push(d); }
+    return Object.entries(by).map(([l, a]) => { a.sort((x, y) => y - x); const t = a.slice(0, 3); return [l, t.reduce((s, v) => s + v, 0) / t.length]; }).sort((a, b) => b[1] - a[1]);
+  }
+  const pc = v => Math.max(0, Math.min(100, Math.round((v - SIM_LO) / (SIM_HI - SIM_LO) * 100)));
+  const bars = r => el("div", {class:"bars"}, el("p", {class:"why", style:"margin:0"}, "How much it looks like what I learned:"), ...r.s.slice(0, 3).map(([l, v]) => el("div", {class:"bar"}, el("span", null, l), el("i", null, el("b", {style:"width:" + Math.max(2, pc(v)) + "%"})), el("em", null, pc(v) + "%"))));
+
+  function think(){
+    const raw = DL.raster(strokes);
+    if (!raw){ say("think", "Draw something first!", "Use your mouse or your finger on the white board."); return null; }
+    if (!mem.length){ say("bad", "My brain is empty. I can't answer!", "I have never seen a single example. Teach me first."); return null; }
+    const ss = sims(raw), r = {best:ss[0][0], match:ss[0][1], s:ss, sure:ss.length < 2 || ss[0][1] - ss[1][1] > .04}, known = ss.map(x => x[0]);
+    if (window.EVG_DEBUG) console.log("sims", JSON.stringify(ss));
+    return {r, known};
+  }
+  function ask(){
+    const t = think(); if (!t) return;
+    const {r, known} = t;
+    if (r.match < KNOW) say("think", "Hmm… I don't know what this is.", "It doesn't look like anything you taught me. I only know: " + known.join(", ") + ".", [bars(r)]);
+    else if (!r.sure) say("think", "Maybe " + an(r.best) + "? I'm not sure.", "It looks a bit like more than one thing I learned.", [bars(r)]);
+    else say("good", "It's " + an(r.best) + "!", "I learned it from the " + count(r.best) + " drawing" + (count(r.best) > 1 ? "s" : "") + " you taught me.", [bars(r)]);
+  }
+  function teach(label){
+    const raw = DL.raster(strokes);
+    if (!raw){ say("think", "Draw it first, then press Teach.", ""); return; }
+    if (rev === taughtRev){ say("think", "I already learned this drawing.", "Draw a new one: the board clears by itself."); return; }
+    mem.push({l:label, raw, f:F(raw)}); taughtRev = rev;
+    const n = count(label), st = S[si], left = st.type === "teach" && got(st, label) < goal(st);
+    const k = got(st, label), need = st.type === "teach" ? goal(st) : 0;
+    clear();
+    const lack = st.type === "teach" ? actv(st).find(l => got(st, l) < need) : null, wordsReady = st.type !== "teach" || st.labels || words.length >= st.pickTo;
+    const msg = left ? "✏️ Next: the board is clean. Draw " + label + " number " + (k + 1) + " of " + need + ", a bit different (bigger, smaller, or turned). Then press “Teach: this is " + an(label) + "” again."
+      : lack ? "✅ " + label + ": " + need + " of " + need + ", done! Now draw " + an(lack) + " (" + (got(st, lack) + 1) + " of " + need + ") and press “Teach: this is " + an(lack) + "”."
+      : !wordsReady ? "✅ " + label + ": done! Now choose your next word above."
+      : "✅ Stage done! I remember " + n + " drawings of " + an(label) + ". Test me: draw one of your things and press “Ask the AI”. Then press the black “Next” button below.";
+    say("good", "Got it! This is " + an(label) + ".", msg);
+    render();
+  }
+
+  /* exam */
+  function examAsk(){
+    if (exam.wait) return;
+    const t = think(); if (!t) return;
+    const {r} = t; exam.wait = true;
+    say(r.match < KNOW ? "think" : "good", r.match < KNOW ? "I don't know what this is! 🤷" : (r.sure ? "It's " : "Maybe ") + an(r.best) + (r.sure ? "!" : "?"), r.match < KNOW ? "Then I was not right: press ✗." : "Was I right? Be honest!", [bars(r), el("div", {class:"judge"},
+      el("button", {class:"btn sm", type:"button", onclick:() => mark(true)}, "✓ Right"),
+      el("button", {class:"btn sm alt", type:"button", onclick:() => mark(false)}, "✗ Wrong"))]);
+  }
+  function mark(ok){
+    if (!exam.wait) return; exam.wait = false; ok ? exam.r++ : exam.w++; clear();
+    const n = exam.r + exam.w, st = S[si];
+    if (n >= st.tries){ if (st.onExam) st.onExam(exam.r, exam.w); say("", "Exam finished!", ""); }
+    else say("", ok ? "Yes! 🎉 Next drawing." : "Oops! 😅 Next drawing.", "Drawing " + (n + 1) + " of " + st.tries + ": " + (typeof st.examHint === "function" ? st.examHint(words) : st.examHint || "draw a NEW one."));
+    render();
+  }
+
+  /* stage logic */
+  const actv = st => typeof st.labels === "function" ? st.labels(words) : st.labels || words.slice(st.from || 0, st.pickTo);
+  const got = (st, l) => count(l) - (st.base && st.base[l] || 0), goal = st => st.plus || st.need;
+  const isDone = () => { const st = S[si];
+    if (st.type === "teach") return (st.labels || words.length >= st.pickTo) && actv(st).length > 0 && actv(st).every(l => got(st, l) >= goal(st));
+    return exam && exam.r + exam.w >= st.tries; };
+  function enter(i){
+    si = i; const st = S[si]; clear(); exam = null;
+    if (st.wipe){ mem = []; }
+    if (st.type === "exam") exam = {r:0, w:0, wait:false};
+    if (st.plus){ st.base = {}; actv(st).forEach(l => st.base[l] = count(l)); }
+    if (st.hello) say("", st.hello[0], st.hello[1] || "");
+    render();
+  }
+  const head = el("div", {class:"stagebar", role:"list"});
+  const body = el("div", {class:"stagebody"});
+  function render(){
+    const st = S[si], rr = rec();
+    head.replaceChildren(...S.map((x, i) => el("div", {role:"listitem", class:"sb" + (i === si ? " now" : "") + (i < si ? " ok" : "")}, el("b", null, i < si ? "✓" : String(i + 1)), el("span", null, x.short))));
+    const kids = [...(st.who ? [el("p", {class:"whobadge"}, st.who)] : []), el("h3", {class:"sth"}, "Stage " + (si + 1) + " · " + st.title), el("p", {class:"stp"}, typeof st.text === "function" ? st.text(words) : st.text)];
+    let actions = [];
+    if (st.type === "teach"){
+      const need = goal(st);
+      let active = actv(st);
+      /* word picker */
+      if (!st.labels && words.length < st.pickTo){
+        const own = el("input", {type:"text", maxlength:"20", placeholder:"or write your own word", autocomplete:"off", "aria-label":"Your own word"});
+        const add = w => { w = (w || "").trim().toLowerCase(); if (!w || words.includes(w)) return; words.push(w); if (words.length === 1 && cfg.onPick) cfg.onPick(w); render(); };
+        own.addEventListener("keydown", e => { if (e.key === "Enter") add(own.value); });
+        kids.push(el("div", {class:"pick"}, el("p", {class:"pickq"}, words.length - (st.from || 0) ? "Now choose one more:" : st.pickText),
+          el("div", {class:"chips"}, ...cfg.chips().filter(c => !words.includes(c)).map(c => el("button", {class:"chip", type:"button", onclick:() => add(c)}, c))),
+          el("div", {class:"ownrow"}, own, el("button", {class:"btn sm alt", type:"button", onclick:() => add(own.value)}, "Add"))));
+      }
+      if (active.length) kids.push(el("div", {class:"counts"}, ...active.map(l => { const n = Math.max(0, Math.min(got(st, l), need));
+        return el("div", {class:"cnt" + (n >= need ? " full" : "")}, el("b", null, l), el("span", {class:"dots"}, ...Array.from({length:need}, (_, k) => el("i", {class:k < n ? "on" : ""}))), el("small", null, n + " / " + need)); })));
+      actions = active.length ? [...active.map(l => el("button", {class:"btn teach", type:"button", onclick:() => teach(l)}, st.btn ? st.btn(l) : "✓ Teach: this is " + an(l))), el("button", {class:"btn alt", type:"button", onclick:ask}, "🤖 Ask the AI: what is this?")] : [];
+    } else {
+      const n = exam.r + exam.w;
+      kids.push(el("div", {class:"examline"}, el("span", null, n >= st.tries ? "Done!" : "Drawing " + (n + 1) + " of " + st.tries), el("span", {class:"exscore"}, "✓ " + exam.r + "   ✗ " + exam.w)));
+      if (n < st.tries) actions = [el("button", {class:"btn big", type:"button", onclick:examAsk}, "🤖 Ask the AI")];
+    }
+    const work = el("div", {class:"labmain"}, el("div", null, cv, tools), el("div", {style:"display:grid;gap:10px;align-content:start"}, el("div", {class:"labacts"}, ...actions), ai));
+    if (st.type === "teach" && !actv(st).length) kids.push(el("p", {class:"muted"}, "Choose a word above to start."));
+    else if (!(st.type === "exam" && exam.r + exam.w >= st.tries)) kids.push(work);
+    if (mem.length){ const grp = {}; mem.forEach(e => (grp[e.l] = grp[e.l] || []).push(e));
+      kids.push(el("div", {class:"brainmem"}, el("span", {class:"tag"}, "🧠 Your AI's memory: " + mem.length + " drawing" + (mem.length > 1 ? "s" : "")),
+        ...Object.entries(grp).map(([l, a]) => el("div", {class:"memrow mine"}, el("strong", null, l), el("small", null, a.length + "×"), ...a.map(e => DL.thumb(e.raw)))))); }
+    if (isDone()){
+      done(si); if (st.onDone && !st._fired){ st._fired = true; st.onDone(words, exam); }
+      const fin = st.type === "exam" ? st.result(exam.r, exam.w) : null;
+      if (fin) kids.push(fin);
+      kids.push(el("div", {class:"stdone"}, el("b", null, "✓ Stage " + (si + 1) + " done!"),
+        si < S.length - 1 ? el("button", {class:"btn", type:"button", onclick:() => enter(si + 1)}, "Next: " + S[si + 1].short + " →") : (cfg.after ? cfg.after(enter) : el("span", {style:"font-weight:700"}, "🏅 Mission complete! Your scores go on your certificate (step 7). Press Next → at the bottom to continue."))));
+      if (si === S.length - 1 && cfg.onEnd) cfg.onEnd();
+    }
+    body.replaceChildren(...kids);
+  }
+  box.replaceChildren(head, body);
+  paint(); enter(0);
+  return {enter};
+}
+/* a little celebration */
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = el("div", {class:"confetti", "aria-hidden":"true"});
+  for (let i = 0; i < 40; i++) box.append(el("i", {style:"left:" + Math.random() * 100 + "%;background:" + ["#1E7A55", "#C9932B", "#E5484D", "#2A9BD8", "#8E24AA"][i % 5] + ";animation-delay:" + (Math.random() * .4).toFixed(2) + "s;transform:rotate(" + Math.round(Math.random() * 360) + "deg)"}));
+  document.body.append(box); setTimeout(() => box.remove(), 2600);
+}
+
+/* lab 1: teach your AI (3 stages) */
+const WHAT = store.get("what") === "planet" ? "planet" : store.get("what") === "school" ? "school" : null;
+const CHIPS1 = ["pencil","book","clock","chair","scissors","apple","cup","bottle"];
+const examResult = (r, w) => { const p = Math.round(r / (r + w) * 100);
+  return el("div", {class:"bigscore"}, el("span", {class:"tag"}, "Your AI's score"), el("div", {class:"pct"}, r + "/" + (r + w) + " = " + p + "%"),
+    el("p", null, p >= 80 ? "🏆 Your AI is smart! Your examples were good." : p >= 50 ? "👍 Not bad! More examples, a bit different each time, make an AI smarter." : "🤔 Your AI is confused. Maybe your 3 things look too much alike, or it needs more examples.")); };
+const CERT = () => store.get("cert") || {};
+const setCert = o => { store.set("cert", Object.assign(CERT(), o)); if (window.EVG_CERT) window.EVG_CERT(); };
+const list = w => w.slice(0, 3).join(", ");
+let f1 = null;
+if (document.querySelector("#lab1")) stageLab($("#lab1"), {
+  record:"list1", chips:() => CHIPS1,
+  stages:[
+    {type:"teach", short:"Teach 1 thing", title:"Teach your AI 1 thing", text:"Choose a word. Draw it and press Teach. Do it 5 times, a bit different each time (bigger, smaller, turned).", pickText:"What do you teach it first?", from:0, pickTo:1, need:5, hello:["Hi! My brain is empty.", "I don't know anything yet. Teach me!"]},
+    {type:"teach", short:"Teach 2 more", title:"Teach it 2 more things", text:"Choose 2 more words. Draw each one 5 times and press Teach. Then press Ask: can it tell your 3 things apart?", pickText:"Choose your second word:", from:1, pickTo:3, need:5, hello:["I know 1 thing now.", "Teach me 2 more!"]},
+    {type:"exam", short:"The exam", title:"The exam: 10 new drawings", text:"Draw one of your 3 things, NEW, and press Ask the AI. Then press ✓ if it was right, ✗ if it was wrong. 10 times.", tries:10, examHint:w => "draw a NEW one: " + list(w).replace(/, ([^,]*)$/, " or $1") + ".", hello:["Exam time! 📝", "Draw one of your 3 things. I will guess."],
+      onExam:(r, w) => { store.set("tally1", [{r, w}]); setCert({exam:{r, w}}); if (r / (r + w) >= .8) confetti(); }, onDone:w => setCert({words:w.slice(0, 3)}), result:examResult},
+    {type:"exam", who:"👫 Your friend's turn! Give the mouse to a classmate.", short:"Friend test", title:"Friend test", text:w => "Your friend draws your 3 things (" + list(w) + "), in THEIR own way. You press ✓ or ✗. 5 times. Will your AI know your friend's drawings?", tries:5, examHint:w => "your friend draws one of them: " + list(w).replace(/, ([^,]*)$/, " or $1") + ".", hello:["A new person? 😳", "I only learned YOUR drawings. Let's see…"],
+      onExam:(r, w) => { f1 = {r, w}; setCert({f1:{r, w}}); },
+      result:(r, w) => el("div", {class:"bigscore" + (r < 4 ? " bad" : "")}, el("span", {class:"tag"}, "Friend test"), el("div", {class:"pct"}, r + "/" + (r + w)),
+        el("p", null, r < 4 ? "Your AI got confused! It only learned YOUR way of drawing. Real AIs need examples from many different people." : "Wow, your AI knew your friend's drawings too! Let's make it even stronger."))},
+    {type:"teach", who:"👫 Still your friend's turn.", short:"Friend teaches", title:"Your friend teaches your AI", text:"Your friend draws each of your 3 things 2 times, their way, and presses Teach. Now your AI learns from 2 people.", labels:w => w.slice(0, 3), plus:2, hello:["Teach me your way!", "2 drawings of each thing, please."]},
+    {type:"exam", who:"👫 Your friend draws again.", short:"Test again", title:"Friend test again", text:w => "Your friend draws " + list(w) + " again. You press ✓ or ✗. 5 times. Is your AI better now?", tries:5, examHint:w => "your friend draws one of them: " + list(w).replace(/, ([^,]*)$/, " or $1") + ".", hello:["I learned from 2 people now!", "Test me again."],
+      onExam:(r, w) => { setCert({f2:{r, w}}); if (!f1 || r > f1.r) confetti(); },
+      result:(r, w) => el("div", {class:"bigscore"}, el("span", {class:"tag"}, "Friend test: before → after"), el("div", {class:"pct"}, (f1 ? f1.r : "?") + "/5 → " + r + "/5"),
+        el("p", null, !f1 || r > f1.r ? "🎉 Better! More people's examples made a smarter AI. That's why real AIs learn from millions of people." : r === f1.r ? "Same score. Try with more drawings: more examples from more people make a stronger AI." : "Hmm, not better this time. Real engineers test again and again, with more examples."))}
+  ]
+});
+
+/* step 2: sort the sentences into Examples / Training / Testing */
+(function(){
+  if (!document.getElementById("sort")) return;
+  const ST = ["Examples", "Training", "Testing"];
+  const Q = [
+    ["You draw 5 pencils and say: “this is a pencil”.", 0],
+    ["The computer looks for what all the pencils have in common.", 1],
+    ["You draw a NEW pencil and check if the AI knows it.", 2],
+    ["A photo app gets 1 million cat photos, each with the word “cat”.", 0],
+    ["You count: the AI was right 8 times out of 10.", 2],
+    ["The AI finds a pattern: cats have pointy ears and whiskers.", 1]
+  ];
+  let ok = 0;
+  Q.forEach(([t, a]) => { const fb = el("span", {class:"fb"}), card = el("div", {class:"sorti"}); let done = false;
+    const row = el("div", {class:"row"}, ...ST.map((s, i) => el("button", {class:"btn sm alt", type:"button", onclick:() => { if (done) return; done = true; const good = i === a; if (good) ok++; card.classList.add(good ? "ok" : "no"); fb.textContent = (good ? "✓ Right: " : "✗ No, it's ") + ST[a] + "."; $("#sortScore").textContent = ok + " of 6"; }}, (i + 1) + " · " + s)));
+    card.append(el("p", null, t), row, fb); $("#sort").append(card); });
+})();
+
+/* the AI Trainer certificate (drawn on a canvas, downloadable) */
+(function(){
+  const c = $("#cert"); if (!c) return;
+  const g = c.getContext("2d"); let d = {};
+  let who = ""; try { who = (JSON.parse(localStorage.getItem("ai-lab-session")) || {}).name || ""; } catch(e) {}
+  $("#certName").value = store.get("certName") || who;
+  function draw(){
+    d = store.get("cert") || {};
+    const lab = store.get("lab") || {}, nm = (lab.names || []).map(x => (x || "").trim()), nums = (lab.n || []).map(x => +x || 0), tr = Object.values(lab.tr || {});
+    const steps = [["Name your 3 classes", nm.length === 3 && nm.every(Boolean)], ["Give it photos (10+ each)", nums.length === 3 && nums.every(x => x >= 10)], ["Test it with something new", !!(lab.testObj && lab.pred && lab.pct !== "")], ["Try 3 tricks", tr.length >= 3], ["Write what you discovered", !!lab.done]];
+    const ready = !!lab.done;
+    $("#certLock").hidden = ready; $("#certBox").hidden = !ready;
+    $("#certList").replaceChildren(...steps.map(([t, ok]) => { const li = document.createElement("li"); li.textContent = (ok ? "✅ " : "⬜ ") + t; if (ok) li.className = "ok"; return li; }));
+    $("#certNote").textContent = "These are your AI's real results. Check your name, then download.";
+    const W = 1200, H = 850, name = $("#certName").value.trim() || "AI Trainer";
+    g.fillStyle = "#FBF7EE"; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#1E7A55"; g.lineWidth = 14; g.strokeRect(30, 30, W - 60, H - 60);
+    g.strokeStyle = "#C9932B"; g.lineWidth = 3; g.strokeRect(56, 56, W - 112, H - 112);
+    g.textAlign = "center"; g.fillStyle = "#1E7A55"; g.font = "700 26px Arial, sans-serif"; g.fillText("A I   C R E A T O R S   ·   E B 7", W / 2, 128);
+    g.fillStyle = "#13221C"; g.font = "800 66px Georgia, serif"; g.fillText("AI Trainer Certificate", W / 2, 214);
+    g.font = "28px Arial, sans-serif"; g.fillStyle = "#56665E"; g.fillText("This certifies that", W / 2, 288);
+    g.font = "700 60px Georgia, serif"; g.fillStyle = "#13221C"; g.fillText(name, W / 2, 364);
+    g.strokeStyle = "#C9932B"; g.lineWidth = 2; g.beginPath(); g.moveTo(330, 388); g.lineTo(870, 388); g.stroke();
+    let t1 = "trained a real AI (Google Teachable Machine) to recognise: " + (nm.filter(Boolean).join(", ") || "…"), fs = 28;
+    do { g.font = fs + "px Arial, sans-serif"; fs--; } while (g.measureText(t1).width > W - 200 && fs > 16); g.fillStyle = "#13221C"; g.fillText(t1, W / 2, 450);
+    const fooled = tr.filter(x => x === "fooled").length;
+    const boxes = [["📸 Training photos", String(lab.total || 0), "photos the AI learned from"], ["🎯 Test", lab.pred ? lab.pct + "%" : "…", lab.pred ? "sure it was: " + lab.pred : ""], ["😈 Tricks", fooled + " of " + tr.length, "times you fooled it"]];
+    boxes.forEach(([t, v, cap], i) => { const x = 130 + i * 330, y = 490; g.fillStyle = "#E3F1E9"; g.fillRect(x, y, 280, 170); g.strokeStyle = "#1E7A55"; g.lineWidth = 3; g.strokeRect(x, y, 280, 170);
+      g.fillStyle = "#56665E"; g.font = "24px Arial, sans-serif"; g.fillText(t, x + 140, y + 45); g.fillStyle = "#13221C"; g.font = "700 46px Arial, sans-serif"; g.fillText(v, x + 140, y + 108); g.fillStyle = "#56665E"; g.font = "18px Arial, sans-serif"; g.fillText(cap, x + 140, y + 145); });
+    g.font = "24px Arial, sans-serif"; g.fillStyle = "#56665E";
+    g.fillText("Evergreen School  ·  " + new Date().toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"}), W / 2, 730);
+    g.font = "italic 22px Georgia, serif"; g.fillText("“An AI is only as good as the examples you give it.”", W / 2, 775);
+    try { $("#certDl").href = c.toDataURL("image/png"); } catch(e) {}
+  }
+  $("#certName").addEventListener("input", () => { store.set("certName", $("#certName").value); draw(); });
+  addEventListener("hashchange", draw); window.EVG_CERT = draw;
+  $("#goMission").onclick = () => { location.hash = "#seg-3"; };
+  draw();
+})();
+
+/* pick a segment */
+/* what to teach: school objects or a recycling robot (no teams) */
+
+const start = segs.findIndex(s => "#" + s.id === location.hash);
+go(start >= 0 ? start : 0);
+})();
+/* inside the brain: 3 helpers vote cat (+1) or dog (-1); the kid chooses how much the AI trusts each one */
+(function(){
+  const H = [
+    {k:"ears", ic:"👂", name:"Ears helper", says:"Pointy ears? Then it's a cat."},
+    {k:"size", ic:"📏", name:"Size helper", says:"Small? Then it's a cat."},
+    {k:"sound", ic:"🔊", name:"Sound helper", says:"Says meow? Then it's a cat."}
+  ];
+  const A = [
+    ["🐱", "Kitten", "pointy ears · small · meow", {ears:1, size:1, sound:1}, "cat"],
+    ["🐕", "German shepherd", "pointy ears · big · woof", {ears:1, size:-1, sound:-1}, "dog"],
+    ["🐶", "Chihuahua", "pointy ears · small · woof", {ears:1, size:1, sound:-1}, "dog"],
+    ["🐈", "Big fluffy cat", "pointy ears · big · meow", {ears:1, size:-1, sound:1}, "cat"],
+    ["🐩", "Poodle", "floppy ears · small · woof", {ears:-1, size:1, sound:-1}, "dog"],
+    ["🐈‍⬛", "Cat with folded ears", "folded ears · small · meow", {ears:-1, size:1, sound:1}, "cat"],
+    ["🦮", "Labrador", "floppy ears · big · woof", {ears:-1, size:-1, sound:-1}, "dog"],
+    ["🐈", "Street cat", "pointy ears · small · meow", {ears:1, size:1, sound:1}, "cat"]
+  ];
+  const T = {ears:3, size:3, sound:0}; let tests = 0, best = 0;
+  const $$ = s => document.querySelector(s);
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const TRUST = ["ignores it", "listens a little", "listens", "listens a lot"];
+  function drawHelpers(){
+    $$("#helpers").replaceChildren(...H.map(h => {
+      const d = mk("div", "helper"), st = mk("div", "stars"), w = mk("div", "wire"), wi = mk("i");
+      wi.style.width = (T[h.k] / 3 * 100) + "%"; w.append(wi);
+      const z = mk("button", "zero" + (T[h.k] === 0 ? " on" : ""), "0"); z.type = "button"; z.setAttribute("aria-label", "Don't listen"); z.onclick = () => { T[h.k] = 0; drawHelpers(); };
+      st.append(z);
+      for (let n = 1; n <= 3; n++){ const b = mk("button", n <= T[h.k] ? "on" : "", "⭐"); b.type = "button"; b.setAttribute("aria-label", n + " stars"); b.onclick = () => { T[h.k] = n; drawHelpers(); }; st.append(b); }
+      d.append(mk("span", "hic", h.ic), mk("b", null, h.name), mk("p", null, "“" + h.says + "”"), st, w, mk("small", "trust", "The AI " + TRUST[T[h.k]] + " (" + T[h.k] + " point" + (T[h.k] === 1 ? "" : "s") + ")"));
+      return d; }));
+  }
+  $$("#bTest").onclick = () => {
+    let ok = 0;
+    $$("#animals").replaceChildren(...A.map(([ic, name, desc, v, truth]) => {
+      const score = H.reduce((s, h) => s + T[h.k] * v[h.k], 0), ans = score > 0 ? "cat" : score < 0 ? "dog" : null, good = ans === truth; if (good) ok++;
+      const d = mk("div", "animal " + (good ? "ok" : "no"));
+      const cp = H.reduce((s, h) => s + (v[h.k] > 0 ? T[h.k] : 0), 0), dp = H.reduce((s, h) => s + (v[h.k] < 0 ? T[h.k] : 0), 0);
+      const votes = H.map(h => h.ic + (v[h.k] > 0 ? "🐱" : "🐶")).join("  ") + "   →   🐱 " + cp + " · 🐶 " + dp;
+      d.append(mk("span", "aic", ic), mk("b", null, name), mk("small", null, desc), mk("span", "votes", "Votes: " + votes),
+        mk("span", "says", "🤖 " + (ans ? (ans === "cat" ? "Cat!" : "Dog!") : "I can't decide 🤷") + (good ? "  ✓" : "  ✗")));
+      return d; }));
+    tests++; best = Math.max(best, ok);
+    $$("#bScore").textContent = ok + " of 8 right"; $$("#bRes").hidden = false;
+    $$("#bHint").textContent = ok === 8 ? "🎉 8 of 8! You found which helper to trust. That is exactly what an AI does when it learns."
+      : tests === 1 ? "Look at the ✗ mistakes. Which helper votes wrong? Which helper is ALWAYS right? Give more stars to the one that is always right, fewer to the others, and test again."
+      : "Better? Keep changing the stars. Hint: small dogs exist, and some cats have floppy ears… but which animal says meow?";
+    if (ok === 8 || tests >= 4) $$("#bLesson").hidden = false;
+  };
+  drawHelpers();
+})();
+</script>
+<style>
+.kw3{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.kw3 button{text-align:left;font:inherit;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:10px 12px;cursor:pointer;display:grid;gap:2px}
+.kw3 button b{font-size:18px}.kw3 button span{font-size:14px;color:var(--muted)}
+.kw3 button.open{border-color:var(--green);background:var(--green-soft)}.kw3 button.open span{color:var(--ink);font-size:15px}
+.ar3{background:var(--gold-soft);border-radius:12px;padding:10px 14px;margin:12px 0 0;font-size:17px;line-height:1.7}
+.q3{display:grid;gap:12px;margin-top:8px}.q3 h4{margin:0 0 6px;font-size:18px}
+.q3 .o{display:grid;gap:6px}.q3 .o button{text-align:left;font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer}
+.q3 .o button.right{border-color:var(--green);background:var(--green-soft);font-weight:700}.q3 .o button.wrong{border-color:var(--onair);background:var(--onair-soft)}
+.q3 .w{margin:6px 0 0;font-weight:700;font-size:15px}.q3s{margin:10px 0 0;font-weight:700;font-size:18px;color:var(--green)}
+.home3{background:var(--paper);border:2px dashed var(--line);border-radius:14px;padding:12px 14px;margin:16px 0}
+</style>
+<script>
+(function(){
+  const $ = q => document.querySelector(q);
+  const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const k in (attrs || {})){ if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); } kids.flat().forEach(c => { if (c != null) e.append(c); }); return e; };
+  const KW = [["Training data", "All the examples we give the AI to learn from."], ["Example", "One drawing or picture the AI learns from."], ["Test", "New examples the AI has never seen, to check what it learned."], ["Accuracy", "How many answers the AI gets right, in %."], ["Neuron", "A little helper in the AI's brain that gives its opinion."], ["Weight", "How much the AI listens to one helper (the stars)."]];
+  const box = $("#kw3"); if (box) box.replaceChildren(...KW.map(([w, m]) => { const b = el("button", {type:"button"}, el("b", null, w), el("span", null, "Tap to see")); b.onclick = () => { b.classList.add("open"); b.querySelector("span").textContent = m; }; return b; }));
+  const QS = [["How does an AI learn?", ["From many examples", "It already knows everything", "By magic"], 0, "AI learns from examples, like the drawings you taught it."],
+    ["Your AI said an apple was an eraser, and it was 92% sure. Why?", ["Because the apple looks exactly like an eraser", "Because it only knows the 3 things it learned, so it must choose one of them", "Because the AI is broken"], 1, "An AI only knows what it saw in its training photos. It doesn't know what it doesn't know."],
+    ["How do you make an AI stronger?", ["Give it the same photo 100 times", "More examples, different ones, from many people", "Make the screen bigger"], 1, "Many, different, from many people: that's the secret."],
+    ["What is accuracy?", ["How fast the AI answers", "How many answers it gets right, in %", "How big the AI is"], 1, "Accuracy = right answers ÷ all answers, in %."]];
+  let n = 0, ok = 0; const q = $("#q3");
+  if (q) q.replaceChildren(...QS.map(([t, opts, a, why]) => { const w = el("p", {class:"w"}); let d = false;
+    const bs = opts.map((o, i) => el("button", {type:"button", onclick:() => { if (d) return; d = true; n++; if (i === a) ok++; bs[a].classList.add("right"); if (i !== a) bs[i].classList.add("wrong"); w.textContent = (i === a ? "✓ " : "✗ ") + why; w.style.color = i === a ? "var(--green)" : "var(--onair)"; if (n === QS.length) $("#q3s").textContent = "You got " + ok + " of " + QS.length + (ok === QS.length ? ". 🏅 Real AI Trainer!" : ". Read the ✗ answers again."); }}, o));
+    return el("div", null, el("h4", null, t), el("div", {class:"o"}, ...bs), w); }));
+})();
+</script>
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => e.append(c)); return e; };
+/* ---------- 3 teach the AI ---------- */
+/* part 1: the AI only knows what the kid taught it */
+let taught1 = null, asked1 = 0;
+const NAMES = ["Square", "Circle", "Triangle", "Star"];
+function drawNames(){ $("#names1").replaceChildren(...NAMES.map(n => el("button", {class:"chip", type:"button", "aria-pressed":String(taught1 === n), onclick:() => {
+  taught1 = n; drawNames(); $("#b1").textContent = "OK! I learned: this is a " + n.toLowerCase() + "."; $("#h1").textContent = "Now do step 3: ask it again."; }}, n))); }
+drawNames();
+$("#ask1").onclick = $("#ask1b").onclick = () => {
+  if (!taught1){ $("#b1").textContent = "I don't know. Nobody taught me. 🤷"; $("#h1").textContent = "It does not know! Do step 2: teach it."; return; }
+  asked1++;
+  $("#b1").textContent = "This is a " + taught1.toLowerCase() + "!";
+  $("#h1").textContent = taught1 === "Square" ? "Right, because you taught it right. Now try teaching it a wrong name, and ask again." : "Wrong! It is a square. But your AI believes you, because you taught it.";
+  $("#l1").hidden = false;
+};
+/* part 2: colours. The kid teaches 2 colours, then asks about new ones: the AI picks the closest */
+const SW = [["red","#E53935"],["yellow","#FDD835"],["blue","#1E88E5"],["green","#43A047"],["purple","#8E24AA"],["orange","#FB8C00"],["pink","#EC407A"],["brown","#8D6E63"]];
+let cH = null, cC = null, labA = null, asked2 = 0; /* cH = colour of building 1, cC = colour of building 2, labA = what the kid called building 1 */
+const house = (fill, castle) => '<svg viewBox="0 0 120 100" aria-hidden="true">' + (castle
+  ? '<rect x="18" y="30" width="84" height="62" fill="' + fill + '" stroke="#13221C" stroke-width="3"/><rect x="10" y="14" width="24" height="78" fill="' + fill + '" stroke="#13221C" stroke-width="3"/><rect x="86" y="14" width="24" height="78" fill="' + fill + '" stroke="#13221C" stroke-width="3"/><path d="M10 14v-8h6v8M22 14v-8h6v8M86 14v-8h6v8M98 14v-8h6v8" fill="' + fill + '" stroke="#13221C" stroke-width="3"/><path d="M48 92V66a12 12 0 0 1 24 0v26" fill="#13221C"/>'
+  : '<path d="M14 48 60 12l46 36" fill="' + fill + '" stroke="#13221C" stroke-width="3" stroke-linejoin="round"/><rect x="24" y="46" width="72" height="46" fill="' + fill + '" stroke="#13221C" stroke-width="3"/><rect x="50" y="64" width="20" height="28" fill="#13221C"/><rect x="32" y="56" width="12" height="12" fill="#fff" stroke="#13221C" stroke-width="2"/><rect x="76" y="56" width="12" height="12" fill="#fff" stroke="#13221C" stroke-width="2"/>') + '</svg>';
+const hcard = (fill, label, castle, cls) => { const d = el("div", {class:"hcard" + (cls ? " " + cls : "")}); d.innerHTML = house(fill, castle); d.append(el("b", null, label)); return d; };
+const other = l => l === "House" ? "Castle" : "House", ICON = {House:"🏠", Castle:"🏰"};
+function bcard(n){
+  const fill = n === 1 ? cH : cC, mine = n === 1 ? labA : (labA && other(labA)), taken = n === 1 ? cC : cH;
+  const d = el("div", {class:"hcard"}); d.innerHTML = house(fill || "#E0E4E1", false);
+  d.append(el("b", null, "Building " + n + (mine ? ": " + ICON[mine] + " " + mine : "")),
+    el("p", {class:"muted", style:"margin:8px 0 4px;font-size:14px"}, "1. Its colour"),
+    el("div", {class:"sws", style:"justify-content:center;margin:0"}, ...SW.map(([nm, c]) => el("button", {class:"sw", type:"button", title:nm, "aria-label":nm, "aria-pressed":String(fill === c), ...(taken === c ? {disabled:""} : {}), style:"width:34px;height:34px;border-radius:9px;background:" + c,
+      onclick:() => { if (n === 1) cH = c; else cC = c; drawSw(); }}))),
+    el("p", {class:"muted", style:"margin:10px 0 4px;font-size:14px"}, "2. It is a…"),
+    el("div", {class:"chips", style:"justify-content:center;margin:0"}, ...["House", "Castle"].map(l => el("button", {class:"chip", type:"button", "aria-pressed":String(mine === l), onclick:() => { labA = n === 1 ? l : other(l); drawSw(); }}, ICON[l] + " " + l))));
+  return d;
+}
+function drawSw(){
+  $("#taught").replaceChildren(bcard(1), bcard(2));
+  const ready = cH && cC && labA;
+  newColour();
+}
+const hex2 = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
+function hsl(h, s, l){ s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return [f(0), f(8), f(4)].map(x => Math.round(x * 255)); }
+const toHex = rgb => "#" + rgb.map(x => x.toString(16).padStart(2, "0")).join("");
+const dist = (a, b) => { const r = (a[0] + b[0]) / 2, d = a.map((x, i) => x - b[i]); return Math.sqrt((2 + r / 256) * d[0] ** 2 + 4 * d[1] ** 2 + (2 + (255 - r) / 256) * d[2] ** 2); };
+let cur2 = null;
+function newColour(){ cur2 = hsl(+$("#hue").value, 85, +$("#lig").value); $("#newCard").innerHTML = house(toHex(cur2), false); $("#newCard").append(el("b", null, "❓ House or castle?")); }
+$("#hue").oninput = $("#lig").oninput = () => { newColour(); $("#b2").textContent = "A new colour! Ask me."; };
+$("#ask2").onclick = () => {
+  if (!cH || !cC || !labA){ $("#b2").textContent = !cH || !cC ? "I can't answer yet! 🤷 In Step 1, give each building a colour, so I learn which colour is a house and which is a castle." : "I can't answer yet! 🤷 In Step 1, tell me: which building is the house?"; return; }
+  const d1 = dist(cur2, hex2(cH)), d2 = dist(cur2, hex2(cC)), is1 = d1 <= d2, nameOf = c => SW.find(x => x[1] === c)[0];
+  const close = Math.abs(d1 - d2) < .12 * Math.max(d1, d2), lab = is1 ? labA : other(labA);
+  $("#b2").textContent = (close ? "Hmm, this one is hard… I think: " : "I think: ") + lab.toUpperCase() + " " + ICON[lab] + ". You never taught me this colour, but it is closer to the " + nameOf(is1 ? cH : cC) + " one, and you told me that one is a " + lab.toLowerCase() + ".";
+  asked2++; $("#asked").textContent = "You asked " + asked2 + (asked2 === 1 ? " time." : " times.") + (asked2 < 3 ? " Try " + (3 - asked2) + " more." : " Great!");
+  if (asked2 >= 3) $("#l2").hidden = false;
+};
+drawSw();
+})();
+</script>
+<script>
+(function(){
+  const box = document.querySelector("#daily"); if (!box) return;
+  const D = [["▶️", "You watch a video to the end.", "YouTube learns what you like, and shows you more of it."],
+    ["⌨️", "You type messages on your phone.", "Your keyboard learns your words, and guesses the next one."],
+    ["🎵", "You skip a song after 5 seconds.", "The music app learns you don't like it, and plays it less."],
+    ["🔍", "You type “how to” in Google.", "It guesses the rest (“how to draw a cat”…), because it learned from what millions of people searched."],
+    ["🙂", "You unlock an iPhone with your face.", "Face ID keeps learning your face, even when you get new glasses or a new haircut."],
+    ["🗣️", "You say “Hey Siri” or “OK Google” to a phone.", "It learns YOUR voice, so it answers you and not your brother."]];
+  let n = 0;
+  D.forEach(([e, a, l]) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = '<span class="e">' + e + '</span><span class="a"></span><span class="l">❓ Tap: what does the AI learn?</span>'; b.querySelector(".a").textContent = a;
+    b.onclick = () => { if (b.classList.contains("open")) return; b.classList.add("open"); b.querySelector(".l").textContent = "🤖 " + l; if (++n === D.length) document.querySelector("#dailyEnd").hidden = false; }; box.append(b); });
+})();
+</script>
+<script>
+(function(){
+  const box = document.querySelector("#adc"); if (!box) return;
+  const ITEMS = ["🐱 A cat", "🚲 A bike", "🌳 A tree", "🎸 A guitar", "🏠 A house", "👾 A monster you invent"];
+  const res = {};
+  function draw(){
+    box.replaceChildren(...ITEMS.map((t, i) => { const r = document.createElement("div"); r.className = "r" + (res[i] === true ? " ok" : res[i] === false ? " no" : "");
+      const b = document.createElement("b"); b.textContent = t; r.append(b);
+      [["✓ It guessed", true], ["✗ It didn't", false]].map(([l, v]) => { const x = document.createElement("button"); x.type = "button"; x.className = "btn sm" + (res[i] === v ? "" : " alt"); x.textContent = l; x.onclick = () => { res[i] = v; draw(); }; r.append(x); });
+      return r; }));
+    const n = Object.keys(res).length, ok = Object.values(res).filter(Boolean).length;
+    document.querySelector("#adcScore").textContent = n < ITEMS.length ? (n ? "So far: " + ok + " of " + n + " guessed." : "") : "Google's AI guessed " + ok + " of " + ITEMS.length + ". Which one was the hardest? Why? (Hint: did people ever draw your monster in Quick, Draw!?)";
+  }
+  draw();
+})();
+</script>
+<script>
+(function(){
+  const $ = q => document.querySelector(q); if (!$("#tmLab1")) return;
+  const KEY = (window.K && K.store) ? null : null;
+  const get = () => { try { return JSON.parse(localStorage.getItem("ch2-lab")) || {}; } catch(e){ return {}; } };
+  const L = Object.assign({names:["", "", ""], n:["", "", ""], testObj:"", pred:"", pct:"", tr:{}, learn:"", done:false}, get());
+  const save = () => { try { localStorage.setItem("ch2-lab", JSON.stringify(L)); } catch(e){} check(); if (window.EVG_CERT) window.EVG_CERT(); };
+  const mk = (t, a, ...k) => { const e = document.createElement(t); for (const x in (a || {})){ if (x.startsWith("on")) e.addEventListener(x.slice(2), a[x]); else if (a[x] != null) e.setAttribute(x, a[x]); } k.flat().forEach(c => { if (c != null) e.append(c); }); return e; };
+  const PH = ["pencil", "notebook", "eraser"], EM = ["✏️", "📓", "🧽"];
+  const tot = mk("p", {class:"labtot"});
+  $("#tmLab1").replaceChildren(...[0, 1, 2].map(i => { const nm = mk("input", {type:"text", maxlength:"24", placeholder:"e.g. " + PH[i], "aria-label":"Class " + (i + 1) + " name"}), nn = mk("input", {type:"number", min:"0", max:"500", placeholder:"30", "aria-label":"Number of images"});
+    nm.value = L.names[i]; nn.value = L.n[i]; nm.oninput = () => { L.names[i] = nm.value; save(); drawPred(); }; nn.oninput = () => { L.n[i] = nn.value; save(); };
+    return mk("div", {class:"labrow"}, mk("b", null, EM[i] + " Class " + (i + 1)), nm, mk("span", null, "images:"), nn); }), tot);
+  const pred = mk("select", {"aria-label":"Prediction"}), pct = mk("input", {type:"number", min:"0", max:"100", placeholder:"96", "aria-label":"Percent"}), obj = mk("input", {type:"text", maxlength:"40", placeholder:"e.g. my friend's green pencil"});
+  function drawPred(){ const cur = L.pred; pred.replaceChildren(mk("option", {value:""}, "— choose —"), ...L.names.map(x => x.trim()).filter(Boolean).map(x => { const o = mk("option", {value:x}, x); if (x === cur) o.selected = true; return o; })); }
+  drawPred(); obj.value = L.testObj; pct.value = L.pct;
+  obj.oninput = () => { L.testObj = obj.value; save(); }; pred.onchange = () => { L.pred = pred.value; save(); }; pct.oninput = () => { L.pct = pct.value; save(); };
+  $("#tmLab3").replaceChildren(mk("label", {class:"ff"}, mk("b", null, "The new object I showed"), obj), mk("div", {class:"labrow"}, mk("b", null, "AI prediction"), pred, mk("b", null, "with"), pct, mk("span", null, "%")));
+  const TR = ["A pencil of a different colour (📁 trick-purple-pencil)", "A broken pencil (📁 trick-broken-pencil)", "A book instead of the notebook (📁 trick-book)", "Something you never trained it on (📁 trick-apple)", "A tiny pencil, far away (📁 trick-tiny-pencil)"];
+  function drawTricks(){
+    $("#tricks").replaceChildren(...TR.map((t, i) => mk("div", {class:"trick" + (L.tr[i] ? " " + L.tr[i] : "")}, mk("span", null, (i + 1) + ". " + t),
+      mk("div", {class:"row"}, ...[["fooled", "😈 I fooled it"], ["right", "🤖 It was right"]].map(([k, l]) => mk("button", {class:"btn sm" + (L.tr[i] === k ? "" : " alt"), type:"button", onclick:() => { L.tr[i] = k; save(); drawTricks(); }}, l))))));
+    const n = Object.keys(L.tr).length, f = Object.values(L.tr).filter(x => x === "fooled").length;
+    $("#trickMsg").textContent = n < 3 ? "Try at least 3 tricks." : f ? "You fooled it " + f + " time" + (f > 1 ? "s" : "") + "! The AI only knows what it saw in your photos. New or strange objects confuse it." : "Your AI was strong! Did you show it many different photos? That's the secret.";
+  }
+  drawTricks();
+  $("#labLearn").value = L.learn; $("#labLearn").oninput = () => { L.learn = $("#labLearn").value; save(); };
+  function check(){
+    const nums = L.n.map(x => +x || 0), total = nums.reduce((a, b) => a + b, 0), names = L.names.map(x => x.trim());
+    tot.textContent = "Total training images: " + total + (total && nums.some(x => x < 10) ? " · each class needs at least 10" : "");
+    const miss = [];
+    if (names.some(x => !x)) miss.push("the names of your 3 classes"); if (nums.some(x => x < 10)) miss.push("the number of images (10+ each)");
+    if (!L.testObj.trim() || !L.pred || !(+L.pct >= 0 && L.pct !== "")) miss.push("your test (step 3)"); if (Object.keys(L.tr).length < 3) miss.push("3 tricks (step 4)");
+    if ((L.learn.trim().match(/\S+/g) || []).length < 6) miss.push("what you discovered (6+ words)");
+    L.done = !miss.length; L.total = total;
+    try { localStorage.setItem("ch2-labsteps", JSON.stringify([names.every(Boolean), nums.every(x => x >= 10), !!(L.testObj.trim() && L.pred && L.pct !== ""), Object.keys(L.tr).length >= 3, L.done])); } catch(e){}
+    try { localStorage.setItem("ch2-lab", JSON.stringify(L)); } catch(e){}
+    $("#labDone").textContent = L.done ? "✅ Mission done! Your real AI is on your certificate (step 7)." : "Still to do: " + miss.join(", ") + ".";
+    $("#labDone").style.color = L.done ? "var(--green)" : "var(--muted)";
+  }
+  check();
+})();
+</script>
+<script>
+(function(){
+  const $ = q => document.querySelector(q); if (!$("#camBtn")) return;
+  /* camera check: lists devices, never turns the camera on */
+  $("#camBtn").onclick = async () => { const r = $("#camRes");
+    try { const d = await navigator.mediaDevices.enumerateDevices(); const has = d.some(x => x.kind === "videoinput");
+      r.textContent = has ? "📷 Yes! This computer has a camera. You can film your objects (never faces)." : "📁 No camera on this computer. Use the photo pack below.";
+      r.style.color = has ? "var(--green)" : "var(--gold)"; }
+    catch(e){ r.textContent = "📁 I can't check here. Use the photo pack below."; } };
+  /* photo pack: pictures drawn by the computer, all different (colour, size, angle, background) */
+  let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)], rr = (a, b) => a + rnd() * (b - a);
+  const BG = ["#F5F1E8", "#E8F0F5", "#F2F2F2", "#EAF4E6", "#F7EDE4", "#E9E7F3", "#FFFFFF", "#DCE3E8"];
+  function base(){ const c = document.createElement("canvas"); c.width = c.height = 224; const g = c.getContext("2d"); g.fillStyle = pick(BG); g.fillRect(0, 0, 224, 224);
+    g.fillStyle = "rgba(0,0,0,.05)"; for (let i = 0; i < 40; i++) g.fillRect(rr(0, 224), rr(0, 224), 2, 2); return [c, g]; }
+  function place(g, sc){ g.translate(112 + rr(-25, 25), 112 + rr(-25, 25)); g.rotate(rr(-Math.PI, Math.PI)); g.scale(sc, sc); }
+  function pencilShape(g, col, len, broken){
+    const w = 20, L = len / 2;
+    const seg = (x0, x1) => { g.fillStyle = col; g.fillRect(x0, -w / 2, x1 - x0, w); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x0, -w / 2, x1 - x0, 5); g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(x0, 2, x1 - x0, 3); };
+    if (broken){ seg(-L + 30, -6); g.save(); g.translate(14, 10); g.rotate(.35); seg(0, L - 30); g.restore(); }
+    else seg(-L + 30, L - 30);
+    g.fillStyle = "#E9C79A"; g.beginPath(); g.moveTo(-L + 30, -w / 2); g.lineTo(-L, 0); g.lineTo(-L + 30, w / 2); g.fill();
+    g.fillStyle = "#333"; g.beginPath(); g.moveTo(-L + 10, -3.5); g.lineTo(-L, 0); g.lineTo(-L + 10, 3.5); g.fill();
+    if (!broken){ g.fillStyle = "#B8BCC0"; g.fillRect(L - 30, -w / 2, 12, w); g.fillStyle = "#F29BB0"; g.fillRect(L - 18, -w / 2, 18, w); }
+  }
+  function pencil(o){ const [c, g] = base(); g.save(); place(g, o && o.tiny ? .35 : rr(.8, 1.05)); pencilShape(g, (o && o.col) || pick(["#F6C318", "#F6C318", "#F6C318", "#E2483D", "#2F7FD8", "#3BA55C", "#222"]), rr(170, 200), o && o.broken); g.restore(); return c; }
+  function notebook(){ const [c, g] = base(); g.save(); g.translate(112 + rr(-15, 15), 112 + rr(-15, 15)); g.rotate(rr(-.5, .5)); const s = rr(.8, 1.05); g.scale(s, s);
+    const w = 120, h = 160, col = pick(["#2F7FD8", "#E2483D", "#3BA55C", "#7B4BC4", "#F29B38", "#1F2D3D", "#E35D9C"]);
+    g.fillStyle = "rgba(0,0,0,.12)"; g.fillRect(-w / 2 + 5, -h / 2 + 5, w, h); g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h);
+    g.fillStyle = "#fff"; g.fillRect(-25, -45, 60, 26); g.strokeStyle = "#999"; g.lineWidth = 1.5; for (let i = 0; i < 2; i++){ g.beginPath(); g.moveTo(-20, -37 + i * 10); g.lineTo(30, -37 + i * 10); g.stroke(); }
+    g.strokeStyle = "#C9CED3"; g.lineWidth = 3; for (let y = -h / 2 + 10; y < h / 2 - 5; y += 14){ g.beginPath(); g.arc(-w / 2, y, 6, -1.2, 1.2); g.stroke(); }
+    g.restore(); return c; }
+  function eraser(){ const [c, g] = base(); g.save(); place(g, rr(.9, 1.15)); const w = 100, h = 50, body = pick(["#F7A8BC", "#FFFFFF", "#F4F1EA", "#8FD3F4", "#F7A8BC"]);
+    g.fillStyle = "rgba(0,0,0,.12)"; g.fillRect(-w / 2 + 4, -h / 2 + 4, w, h); g.fillStyle = body; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 10); g.fill(); g.strokeStyle = "rgba(0,0,0,.15)"; g.stroke();
+    g.fillStyle = pick(["#2F7FD8", "#1F2D3D", "#3BA55C", "#E2483D"]); g.fillRect(-w / 2 + 35, -h / 2, w - 35, h); g.fillStyle = "#fff"; g.font = "700 12px Arial"; g.fillText("ERASER", -w / 2 + 44, 4);
+    g.restore(); return c; }
+  function book(){ const [c, g] = base(); g.save(); g.translate(112, 112); g.rotate(rr(-.4, .4)); g.fillStyle = "#F4EEDC"; g.fillRect(-55, -75, 120, 160); g.fillStyle = "#8B2E2E"; g.fillRect(-65, -80, 115, 160); g.fillStyle = "#D9B44A"; g.fillRect(-50, -40, 85, 6); g.fillRect(-50, -28, 60, 4); g.restore(); return c; }
+  function apple(){ const [c, g] = base(); g.fillStyle = "#D7322E"; g.beginPath(); g.arc(98, 120, 48, 0, 7); g.arc(128, 120, 48, 0, 7); g.fill(); g.fillStyle = "#6B4226"; g.fillRect(110, 52, 6, 22); g.fillStyle = "#3BA55C"; g.beginPath(); g.ellipse(132, 60, 18, 8, -.5, 0, 7); g.fill(); return c; }
+  const png = c => new Promise(r => c.toBlob(r, "image/png"));
+  function loadZip(){ return window.JSZip ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; s.onload = res; s.onerror = rej; document.head.append(s); }); }
+  async function make(kind){
+    const msg = $("#packMsg"); msg.textContent = "Making the photos…";
+    try { await loadZip(); const z = new JSZip();
+      if (kind === "train"){ seed = 11; for (const [n, f] of [["pencil", pencil], ["notebook", notebook], ["eraser", eraser]]){ const d = z.folder(n); for (let i = 1; i <= 30; i++) d.file(n + "-" + String(i).padStart(2, "0") + ".png", await png(f())); } }
+      else { seed = 977; const T = [["test-1-pencil", () => pencil()], ["test-2-notebook", notebook], ["test-3-eraser", eraser], ["trick-purple-pencil", () => pencil({col:"#9B59D0"})], ["trick-broken-pencil", () => pencil({broken:true})], ["trick-book", book], ["trick-apple", apple], ["trick-tiny-pencil", () => pencil({tiny:true})]];
+        for (const [n, f] of T) z.file(n + ".png", await png(f())); }
+      const blob = await z.generateAsync({type:"blob"}), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = kind === "train" ? "training-photos.zip" : "test-photos.zip"; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      msg.textContent = "✅ Downloaded. Open the file: Windows → right-click → “Extract all”.";
+    } catch(e){ msg.textContent = "Couldn't make the photos here (no internet?). Ask your teacher."; }
+  }
+  $("#packTrain").onclick = () => make("train"); $("#packTest").onclick = () => make("test");
+  window.__labPack = {pencil, notebook, eraser, book, apple};
+})();
+</script>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script src="gate.js"></script>
+<script src="brief.js"></script>
+</body></html>

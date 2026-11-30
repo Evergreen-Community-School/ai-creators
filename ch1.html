@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<title>Meet AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a broadcast "rundown" — one segment on air at a time, channel bug + clock on top, rundown rail below */
+:root{
+  --paper:#F4F6F2; --panel:#FFFFFF; --ink:#13221C; --muted:#56665E; --line:#D7DFD9;
+  --green:#1E7A55; --green-soft:#E3F1E9; --onair:#D9412A; --onair-soft:#FBE7E3; --gold:#B7791F; --gold-soft:#FBF0DC;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1512; --panel:#16201B; --ink:#E8F0EB; --muted:#9BB0A5; --line:#2A3832;
+  --green:#4BC38B; --green-soft:#16362A; --onair:#FF6B50; --onair-soft:#3A1D17; --gold:#E9B04F; --gold-soft:#3A2C14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1512; --panel:#16201B; --ink:#E8F0EB; --muted:#9BB0A5; --line:#2A3832;
+  --green:#4BC38B; --green-soft:#16362A; --onair:#FF6B50; --onair-soft:#3A1D17; --gold:#E9B04F; --gold-soft:#3A2C14; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.bug{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;letter-spacing:.02em}
+.bug .live{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:var(--onair);color:#fff;font:700 12px/1 var(--mono);letter-spacing:.12em;padding:6px 8px;border-radius:4px}
+.bug .live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.bug small{font-family:var(--body);font-weight:400;color:var(--muted);letter-spacing:0}
+.clock{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:15px}
+.clock b{font-size:20px;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
+.clock b.late{color:var(--onair)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.ghost:hover{border-color:var(--ink)}
+
+/* stage */
+main{padding-block:26px 120px}
+.seg[hidden]{display:none!important}
+.lower{display:flex;align-items:stretch;gap:0;margin-bottom:22px;max-width:100%}
+.lower .no{background:var(--green);color:#fff;font:700 15px/1 var(--mono);padding:12px 14px;display:flex;align-items:center;border-radius:10px 0 0 10px}
+.lower .name{background:var(--panel);border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;padding:8px 16px;min-width:0}
+.lower .name h2{font-size:clamp(26px,3.6vw,40px);font-weight:800}
+.lower .name p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(24px,3vw,34px);line-height:1.2;max-width:30ch;margin:0 0 18px;text-wrap:balance}
+.lead{font-size:20px;max-width:62ch;margin:0 0 20px}
+.muted{color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.tag{display:inline-block;font:700 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.btn{background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:12px 18px;font-weight:700}
+.btn:hover{opacity:.9}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+a{color:var(--green);font-weight:700}
+
+/* 1 real or ai */
+.quote{font-family:var(--display);font-size:22px;font-weight:600;line-height:1.3;margin:10px 0 16px}
+.verdict{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:16px}
+.verdict.h{background:var(--green-soft)} .verdict.a{background:var(--onair-soft)}
+.score{font-family:var(--mono);font-weight:700}
+
+/* 1 ai or not */
+.things{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.thing{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center;display:flex;flex-direction:column;gap:8px}
+.thing .ic{font-size:54px;line-height:1.1;min-height:60px;display:grid;place-items:center}
+.thing strong{font-family:var(--display);font-size:19px;line-height:1.2}
+.thing .row{justify-content:center}
+.thing.ok{border-color:var(--green);background:var(--green-soft)}
+.thing.no{border-color:var(--onair);background:var(--onair-soft)}
+.thing .why{margin:0;font-size:15px;color:var(--ink)}
+.thing .ans{font:700 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+
+.bot{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px}
+.bot .face{font-size:34px;line-height:1}
+.bot .bub{background:var(--panel);border:2px solid var(--ink);border-radius:4px 16px 16px 16px;padding:10px 14px;font-family:var(--display);font-weight:700;font-size:20px;line-height:1.25}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700}
+.chip[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.step-t{font:700 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin:16px 0 6px}
+
+/* 2 day */
+.day{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.moment{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:150px;display:flex;flex-direction:column;gap:6px}
+.moment:hover{border-color:var(--ink)}
+.moment time{font:700 14px/1 var(--mono);color:var(--muted)}
+.moment strong{font-family:var(--display);font-size:22px}
+.moment .reveal{font-size:16px}
+.moment[aria-expanded="true"]{border-color:var(--green);background:var(--green-soft)}
+.moment .hint{margin-top:auto;font-size:13px;color:var(--muted)}
+.found{font-family:var(--mono);font-weight:700}
+
+/* 3 rules */
+.rules{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
+.rule{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:700}
+.rule[aria-pressed="true"]{border-color:var(--onair);background:var(--onair-soft);text-decoration:line-through}
+.broke{min-height:64px}
+.def{border:2px solid var(--green);background:var(--green-soft);border-radius:16px;padding:20px 22px;margin-top:18px}
+.def p{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(22px,2.8vw,30px);line-height:1.25}
+
+/* 4 loop + next word */
+.guess{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 14px}
+.guess input{font:inherit;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(100%,220px)}
+.guess input:focus{outline:none;border-color:var(--green)}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:110px 1fr 46px;gap:10px;align-items:center;font-size:16px}
+.bar span:last-child{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.track{height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--green);border-radius:8px;transition:width .8s ease}
+.bar.mine span:first-child{font-weight:700}.bar.mine .track i{background:var(--gold)}
+.sentence{font-family:var(--display);font-size:24px;font-weight:700;margin:6px 0}
+.sentence u{text-decoration:none;border-bottom:3px dashed var(--green);padding:0 18px}
+
+/* 5 jobs */
+.jobs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));margin-bottom:14px}
+.jobs button{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 8px;font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.jobs button span{font-size:34px;line-height:1}
+.jobs button[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.jobcard{display:grid;gap:14px;grid-template-columns:auto 1fr 1fr;align-items:start;margin-bottom:14px}
+.jobcard .big-ic{font-size:64px;line-height:1}
+.jobcard h3{font-size:24px;margin:4px 0 6px}
+.jobcard p{margin:0;font-size:17px}
+@media (max-width:700px){.jobcard{grid-template-columns:1fr}}
+
+/* 7 your year */
+.road2.r14::before{display:none}@media (min-width:821px){.road2.r14{grid-template-columns:repeat(7,minmax(0,1fr));row-gap:22px}}
+.road2{list-style:none;margin:6px 0 20px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;position:relative}
+.road2::before{content:"";position:absolute;left:7%;right:7%;top:30px;height:4px;background:var(--line);border-radius:2px}
+.road2 li{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.road2 .ic{width:60px;height:60px;border-radius:50%;background:var(--panel);border:3px solid var(--line);display:grid;place-items:center;font-size:28px;position:relative}
+.road2 b{font-family:var(--display);font-size:16px;line-height:1.2;margin-top:4px}
+.road2 span:not(.ic){font-size:13px;color:var(--muted);line-height:1.3}
+.road2 em{font:700 12px/1 var(--mono);color:var(--green);font-style:normal;letter-spacing:.04em}
+.road2 li.done .ic{border-color:var(--green);background:var(--green-soft)}
+.road2 li.goal .ic{border-color:var(--gold);background:var(--gold-soft)}
+.promise{border:2px solid var(--gold);background:var(--gold-soft)}
+.promise h3{font-size:26px;margin:6px 0 6px}
+.promise textarea{font-size:19px;background:#fff;color:#13221C}
+.keep{margin:10px 0 0;font-size:15px;font-weight:600}
+@media (max-width:820px){.road2{grid-template-columns:1fr;gap:6px}.road2::before{left:29px;right:auto;top:10px;bottom:10px;width:4px;height:auto}.road2 li{flex-direction:row;text-align:left;flex-wrap:wrap;gap:4px 12px}.road2 li span:not(.ic){flex-basis:calc(100% - 72px);margin-left:72px;margin-top:-6px}.road2 em{margin-left:72px}}
+
+/* 6 timeline */
+.line{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative;margin:10px 0 24px}
+.line::before{content:"";position:absolute;left:8%;right:8%;top:22px;height:3px;background:var(--line)}
+.stop{position:relative;text-align:center;padding:0 8px}
+.stop .dot{width:20px;height:20px;border-radius:50%;background:var(--panel);border:3px solid var(--green);margin:13px auto 10px}
+.stop.now .dot{background:var(--green)}
+.stop b{display:block;font:700 22px/1 var(--mono)}
+.stop span{font-size:15px;color:var(--muted)}
+.job h3{font-size:22px;margin:4px 0 6px}
+.job p{margin:0;font-size:16px}
+
+/* 7 quiz */
+.q{margin-bottom:14px}
+.q h3{font-size:21px;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:9px 14px;text-align:left}
+.opt.right{border-color:var(--green);background:var(--green-soft)}
+.opt.wrong{border-color:var(--onair);background:var(--onair-soft)}
+.why{font-size:15px;color:var(--muted);margin-top:8px}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--panel);color:var(--ink);resize:vertical}
+
+/* rundown rail */
+.rail{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.rail .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.steps{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto}
+.step{flex:1;min-width:44px;background:transparent;border:0;padding:6px 4px;text-align:left;border-top:4px solid var(--line);border-radius:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step b{font-family:var(--mono);margin-right:4px}
+.step.done{border-top-color:var(--green)}
+.step[aria-current="step"]{border-top-color:var(--onair);color:var(--ink);font-weight:700}
+@media (max-width:700px){.bug small{display:none}.step .t{display:none}.clock .lbl{display:none}body{font-size:17px}.lead{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.myproj{margin-bottom:18px;display:grid;gap:10px}
+.teamrow{display:flex;gap:8px;flex-wrap:wrap}
+.teambtn{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:16px;text-align:left}
+.teambtn:hover{border-color:var(--ink)}
+.teambtn[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.partlbl{display:grid;gap:4px;font-weight:700;font-size:15px}
+.partlbl select{font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;max-width:560px}
+.partnow{margin:0;font-size:16px}
+.road{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));margin-top:12px}
+.road div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.road b{display:block;font-family:var(--display);font-size:17px}
+.teamcard h3{font-size:26px;margin:6px 0}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bug"><span class="live"><i></i>LIVE</span><span>AI Creators <small>· EB7 · Chapter 1: Meet AI</small></span></div>
+    <div class="clock" aria-live="off">
+      <span class="lbl muted">Segment time</span><b id="clock">05:00</b>
+      <button class="ghost" id="clockBtn" type="button">Start</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="stage">
+
+<!-- 1 -->
+<section class="seg" id="seg-1" data-min="2" data-title="Your year">
+  <div class="lower"><div class="no">01</div><div class="name"><h2>Your year as an AI Creator</h2><p>2 minutes · your road</p></div></div>
+  <p class="big">This year you don't only use AI. You create with it. Here is your road.</p>
+  <ol class="road2 r14" aria-label="Your road, chapter by chapter">
+    <li class="done"><span class="ic">🤖</span><b>1 · What is AI?</b><span>What AI is and where it is</span><em>▶ Today</em></li>
+    <li><span class="ic">🛡️</span><b>2 · Safe and responsible AI</b><span>Stay safe with AI</span></li>
+    <li><span class="ic">🧠</span><b>3 · How AI learns</b><span>Teach and train a real AI</span></li>
+    <li><span class="ic">💬</span><b>4 · Prompts</b><span>Talk to AI well</span></li>
+    <li><span class="ic">🕵️</span><b>5 · AI can be wrong</b><span>Fact-check like a detective</span></li>
+    <li><span class="ic">🎬</span><b>6 · AI Media Studio</b><span>Your first AI commercial: poster, voice and video</span></li>
+    <li><span class="ic">💻</span><b>7 · Coding</b><span>Program a smart classroom with AI</span></li>
+    <li><span class="ic">🏫</span><b>8 · School problem</b><span>Find a real problem</span></li>
+    <li><span class="ic">🛠️</span><b>9 · Build your solution</b><span>A real app for your school</span></li>
+    <li><span class="ic">🌍</span><b>10 · Our planet</b><span>Decide with data</span></li>
+    <li><span class="ic">🎤</span><b>11 · Showcase</b><span>Present to everyone</span></li>
+  </ol>
+</section>
+
+<!-- 2 -->
+<section class="seg" id="seg-2" data-min="5" data-title="AI or not AI?" hidden>
+  <div class="lower"><div class="no">02</div><div class="name"><h2>AI or not AI?</h2><p>5 minutes · warm-up</p></div></div>
+  <p class="big">Some machines are AI. Most are not. For each one, tap your answer.</p>
+  <div class="things" id="things"></div>
+  <p class="lead" style="margin-top:20px"><span class="score" id="tScore">0 of 10</span> right</p>
+  <div class="def" id="tLesson" hidden>
+    <span class="tag">What did you learn?</span>
+    <p>Electricity is not AI. A robot is not always AI. AI is a machine that LEARNS.</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="seg" id="seg-3" data-min="5" data-title="Real or AI?" hidden>
+  <div class="lower"><div class="no">03</div><div class="name"><h2>Real or AI?</h2><p>5 minutes · who wrote it?</p></div></div>
+  <p class="big">Two of these lines were said by real people. Two were written by an AI. Can you tell which?</p>
+  <div class="grid g2" id="quotes"></div>
+  <p class="lead" style="margin-top:22px"><span class="score" id="qscore">0 of 4</span> right so far.</p>
+  <div class="def" id="qLesson" hidden>
+    <span class="tag">What did you learn?</span>
+    <p>AI can write like a person. You can't always tell. That's why you always check who made it.</p>
+    <div class="note" style="color:var(--ink);font-size:17px">Pictures too: try <a href="https://www.whichfaceisreal.com/" target="_blank" rel="noopener">Which Face Is Real?</a> One face is a real photo, the other was made by AI.</div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="seg" id="seg-4" data-min="7" data-title="Think like ChatGPT" hidden>
+  <div class="lower"><div class="no">04</div><div class="name"><h2>Think like ChatGPT</h2><p>7 minutes · guess the next word</p></div></div>
+  <p class="big">ChatGPT and Gemini write one word at a time. Each time, they guess the most likely next word. Can you guess like them?</p>
+  <div class="card">
+    <span class="tag" id="sentNo">Sentence 1 of 4</span>
+    <p class="sentence" id="sent"></p>
+    <div class="guess">
+      <label for="myGuess" class="step-t" style="margin:0">1 · Your guess</label>
+      <input id="myGuess" type="text" maxlength="20" autocomplete="off" placeholder="Type one word">
+      <button class="btn sm" id="revealWord" type="button">2 · Check with the AI</button>
+    </div>
+    <div class="bot" id="gVerdict" hidden><span class="face">🤖</span><span class="bub" id="gBub"></span></div>
+    <div class="bars" id="bars" aria-live="polite"></div>
+    <div class="row" style="margin-top:12px"><button class="btn sm alt" id="nextSent" type="button" hidden>Next sentence →</button></div>
+    <p class="note">Example numbers, to show the idea.</p>
+  </div>
+  <div class="def" id="gLesson" hidden>
+    <span class="tag">What did you learn?</span>
+    <p>The AI does not "know" the answer. It learned from millions of texts which word usually comes next, and it picks the most likely one, again and again.</p>
+    <div class="note" style="color:var(--ink);font-size:17px">You matched the AI <b id="gScore">0</b> times out of 4. When you guess like the AI, you are thinking in patterns, just like it does.</div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <span class="tag">Try a real AI</span>
+    <p class="lead" style="margin:6px 0 0">Play 2 rounds of <a href="https://quickdraw.withgoogle.com/" target="_blank" rel="noopener">Quick, Draw!</a> by Google. You draw, the AI guesses. It can guess because millions of people played before you and gave it examples. Next week: Safe and Responsible AI. You learn how to stay safe with AI.</p>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="seg" id="seg-5" data-min="6" data-title="Why learn it now?" hidden>
+  <div class="lower"><div class="no">05</div><div class="name"><h2>Why learn it now?</h2><p>6 minutes · your dream job</p></div></div>
+  <div class="line">
+    <div class="stop now"><div class="dot"></div><b>2026</b><span>You, in EB7, learning AI</span></div>
+    <div class="stop"><div class="dot"></div><b>2030</b><span>You finish school</span></div>
+    <div class="stop"><div class="dot"></div><b>2035</b><span>Your first job</span></div>
+  </div>
+  <p class="big">What do you want to be? Pick your dream job, and see what AI already does in it today.</p>
+  <div class="jobs" id="jobs"></div>
+  <div class="card jobcard" id="jobCard" hidden></div>
+  <div class="def" style="border-color:var(--onair);background:var(--onair-soft)"><p>AI will be inside almost every job. The people who know how to use it will lead. You start today.</p></div>
+</section>
+
+<!-- 7 -->
+<section class="seg" id="seg-6" data-min="5" data-title="Quick quiz" hidden>
+  <div class="lower"><div class="no">06</div><div class="name"><h2>Quick quiz</h2><p>5 minutes</p></div></div>
+  <div id="quiz"></div>
+  <p class="lead"><span class="score" id="quizScore">0 of 5</span></p>
+</section>
+
+<!-- 8 -->
+<section class="seg" id="seg-7" data-min="5" data-title="Your goal" hidden>
+  <div class="lower"><div class="no">07</div><div class="name"><h2>Your goal for the year</h2><p>5 minutes · one bold sentence</p></div></div>
+  <p class="big">Now you know what AI is. So: what will YOU make with it this year?</p>
+  <div class="card promise">
+    <span class="tag">Your goal for the year</span>
+    <h3>What do you want to make with AI this year?</h3>
+    <p class="muted" style="margin:0 0 8px;font-size:15px">Write one sentence. Be bold! Need an idea? Tap one:</p>
+    <div class="chips" id="ideaEx"></div>
+    <textarea id="idea" placeholder="This year, I want to make…"></textarea>
+    <p class="keep">🔒 We keep your sentence. At the Final Showcase (Chapter 11), you will see it again, and you will check: did I do it?</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="rail" aria-label="Lesson segments">
+  <div class="wrap">
+    <button class="btn sm alt" id="prev" type="button" aria-label="Previous segment">←</button>
+    <div class="steps" id="steps"></div>
+    <button class="btn sm" id="next" type="button">Next →</button>
+  </div>
+</nav>
+
+<script>
+window.P = (function(){
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => e.append(c)); return e; };
+const store = { raw(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } } };
+/* ---------- the year project: two teams, each kid owns one part ---------- */
+const TEAMS = {
+  school: {key:"school", name:"Reinvent the School", site:"School 2040", emoji:"🏫", goal:"Design the school of tomorrow",
+    world:"our school, Evergreen, in the year 2040", podcast:"the School 2040 podcast", video:"a promo video for the school of tomorrow", look:"a bright, friendly school in Lebanon in the year 2040",
+    parts:[["The classroom","Where and how we learn: desks, screens, light, sound"],["The library","Books, reading corners, quiet, research"],["The canteen","Healthy food, no waste, where we eat together"],["Playground and sports","Games, fields, breaks, team sports"],["The science lab","Experiments, robots, discovering"],["Art and music studio","Drawing, making, singing, performing"],["Getting to school","Buses, bikes, walking, safety"],["The school day","Timetable, homework, exams, breaks"],["Wellbeing corner","Feeling calm, friendship, getting help"],["The school garden","Plants, outdoor lessons, animals"]]},
+  planet: {key:"planet", name:"The Future of Our Planet", site:"Planet 2050", emoji:"🌍", goal:"Create a better world with AI",
+    world:"planet Earth, and Lebanon, in the year 2050", podcast:"the Planet 2050 awareness podcast", video:"a short environmental documentary", look:"a green, clean future Lebanon in the year 2050",
+    parts:[["Clean energy","Sun, wind and power for every home"],["Water","Clean water for everyone, saving every drop"],["Waste and recycling","Less trash, sorting, reusing"],["Clean air","No smoke, less pollution, breathing well"],["Transport","Buses, trains, bikes and clean cars"],["Cities and homes","Green buildings, parks, cool streets"],["Food and farming","Growing food, eating well, no food waste"],["Oceans and beaches","Clean sea, no plastic, sea life"],["Forests and animals","Trees, the cedars, wildlife"],["Weather and climate","Heat waves, storms, being ready"]]}
+};
+const rawSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+function me(){
+  const t = store.raw("ch1-team"), T = TEAMS[t] || null, p = store.raw("ch1-part"), P = T && T.parts.find(x => x[0] === p);
+  return {team:T ? t : null, T, part:P ? P[0] : null, about:P ? P[1] : ""};
+}
+/* a small "my team · my part" bar any chapter can show; changing it is saved for every chapter */
+function picker(box, onChange){
+  function draw(){
+    const m = me();
+    const teamBtns = Object.values(TEAMS).map(T => el("button", {class:"teambtn", type:"button", "aria-pressed":String(m.team === T.key), onclick:() => { rawSet("ch1-team", T.key); if (!TEAMS[T.key].parts.some(x => x[0] === store.raw("ch1-part"))) rawSet("ch1-part", null); draw(); if (onChange) onChange(); }}, T.emoji + " " + T.name));
+    const sel = el("select", {"aria-label":"My part of the project"}, el("option", {value:""}, m.T ? "Choose your part…" : "Choose a team first"), ...(m.T ? m.T.parts.map(([n, d]) => el("option", {value:n}, n + " · " + d)) : []));
+    sel.value = m.part || ""; sel.disabled = !m.T;
+    sel.addEventListener("change", () => { rawSet("ch1-part", sel.value || null); draw(); if (onChange) onChange(); });
+    box.replaceChildren(el("span", {class:"tag"}, "My project"), el("div", {class:"teamrow"}, ...teamBtns), el("label", {class:"partlbl"}, "My part", sel),
+      m.part ? el("p", {class:"partnow"}, "You are building ", el("b", null, m.part), " for ", el("b", null, m.T.site), ".") : el("p", {class:"partnow muted"}, "Pick your team and your part. Ask your teacher if you are not sure."));
+  }
+  draw();
+}
+/* fill {part}, {site}, {world}, {about}, {look}, {podcast}, {video}, {team} in a text */
+function fill(t){ const m = me(), T = m.T || TEAMS.school; return t.replace(/\{part\}/g, m.part || "my part").replace(/\{site\}/g, T.site).replace(/\{world\}/g, T.world).replace(/\{about\}/g, m.about || "").replace(/\{look\}/g, T.look).replace(/\{podcast\}/g, T.podcast).replace(/\{video\}/g, T.video).replace(/\{team\}/g, T.name); }
+return {TEAMS, me, picker, fill, rawSet};
+})();
+
+</script>
+<script>
+(function(){
+const $ = s => document.querySelector(s);
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else e.setAttribute(n, a[n]); } k.flat().forEach(c => e.append(c)); return e; };
+const segs = [...document.querySelectorAll(".seg")];
+let cur = 0;
+
+/* ---------- navigation ---------- */
+const stepsBox = $("#steps");
+segs.forEach((s, i) => stepsBox.append(el("button", {class:"step", type:"button", onclick:() => go(i)}, el("b", null, String(i+1).padStart(2,"0")), el("span", {class:"t"}, s.dataset.title))));
+function go(i){
+  cur = Math.max(0, Math.min(segs.length - 1, i));
+  segs.forEach((s, k) => s.hidden = k !== cur);
+  [...stepsBox.children].forEach((b, k) => { b.classList.toggle("done", k < cur); if (k === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  $("#next").textContent = cur === segs.length - 1 ? "Done" : "Next →";
+  $("#prev").disabled = cur === 0;
+  if (location.hash !== "#" + segs[cur].id) history.replaceState(null, "", "#" + segs[cur].id);
+  resetClock(); window.scrollTo(0, 0);
+}
+$("#prev").onclick = () => go(cur - 1);
+$("#next").onclick = () => go(cur + 1);
+addEventListener("keydown", e => { if (e.target.matches("textarea,input")) return; if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
+addEventListener("hashchange", () => { const i = segs.findIndex(s => "#" + s.id === location.hash); if (i >= 0 && i !== cur) go(i); });
+
+/* ---------- segment clock ---------- */
+let left = 0, tick = null;
+const fmt = s => (s < 0 ? "-" : "") + String(Math.floor(Math.abs(s)/60)).padStart(2,"0") + ":" + String(Math.abs(s)%60).padStart(2,"0");
+function resetClock(){ clearInterval(tick); tick = null; left = (+segs[cur].dataset.min) * 60; $("#clock").textContent = fmt(left); $("#clock").classList.remove("late"); $("#clockBtn").textContent = "Start"; }
+$("#clockBtn").onclick = () => {
+  if (tick){ clearInterval(tick); tick = null; $("#clockBtn").textContent = "Start"; return; }
+  $("#clockBtn").textContent = "Pause";
+  tick = setInterval(() => { left--; $("#clock").textContent = fmt(left); $("#clock").classList.toggle("late", left < 0); }, 1000);
+};
+
+/* ---------- 1 AI or not AI ---------- */
+const SVG = {
+  remote:'<svg viewBox="0 0 64 64" width="58" height="58"><rect x="21" y="4" width="22" height="56" rx="8" fill="#2B2F36"/><circle cx="32" cy="14" r="4" fill="#E53935"/><circle cx="27" cy="26" r="2.6" fill="#B0BEC5"/><circle cx="37" cy="26" r="2.6" fill="#B0BEC5"/><circle cx="27" cy="34" r="2.6" fill="#B0BEC5"/><circle cx="37" cy="34" r="2.6" fill="#B0BEC5"/><circle cx="27" cy="42" r="2.6" fill="#B0BEC5"/><circle cx="37" cy="42" r="2.6" fill="#B0BEC5"/><rect x="26" y="49" width="12" height="4" rx="2" fill="#4FC3F7"/></svg>',
+  fridge:'<svg viewBox="0 0 64 64" width="58" height="58"><rect x="14" y="3" width="36" height="58" rx="5" fill="#ECEFF1" stroke="#78909C" stroke-width="2.5"/><line x1="14" y1="24" x2="50" y2="24" stroke="#78909C" stroke-width="2.5"/><rect x="41" y="9" width="3.5" height="10" rx="1.5" fill="#78909C"/><rect x="41" y="29" width="3.5" height="16" rx="1.5" fill="#78909C"/></svg>',
+  calc:'<svg viewBox="0 0 64 64" width="58" height="58"><rect x="12" y="3" width="40" height="58" rx="6" fill="#37474F"/><rect x="17" y="8" width="30" height="12" rx="2" fill="#C5E1A5"/><g fill="#CFD8DC"><rect x="17" y="25" width="8" height="7" rx="1.5"/><rect x="28" y="25" width="8" height="7" rx="1.5"/><rect x="17" y="35" width="8" height="7" rx="1.5"/><rect x="28" y="35" width="8" height="7" rx="1.5"/><rect x="17" y="45" width="8" height="7" rx="1.5"/><rect x="28" y="45" width="8" height="7" rx="1.5"/></g><rect x="39" y="25" width="8" height="27" rx="1.5" fill="#FB8C00"/></svg>',
+  vacuum:'<svg viewBox="0 0 64 64" width="58" height="58"><circle cx="32" cy="34" r="25" fill="#455A64"/><circle cx="32" cy="34" r="19" fill="#607D8B"/><path d="M14 17a25 25 0 0 1 36 0" fill="none" stroke="#B0BEC5" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="27" r="5" fill="#26C6DA"/><circle cx="32" cy="44" r="3" fill="#B0BEC5"/></svg>'
+};
+const THINGS = [
+  ["svg:remote","TV remote",false,"It only does what the button says."],
+  ["🗣️","Siri / Google Assistant",true,"It learned to understand voices from hours of recordings."],
+  ["svg:fridge","Fridge",false,"It keeps food cold. It never learns anything."],
+  ["📱","Face unlock on a phone",true,"It learned your face from the camera."],
+  ["🖊️","Pen",false,"There is no computer inside at all."],
+  ["🦾","Factory robot arm",false,"It repeats the same move again and again. A robot is not always AI!"],
+  ["🌐","Google Translate",true,"It learned from millions of texts in two languages."],
+  ["svg:calc","Calculator",false,"It follows fixed rules that a person wrote."],
+  ["svg:vacuum","Robot vacuum",true,"It learns the map of your house as it cleans."],
+  ["🚦","Traffic light",false,"It changes on a timer. It does not learn."]
+];
+let tRight = 0, tDone = 0;
+THINGS.forEach(([ic, name, ai, why]) => {
+  const card = el("div", {class:"thing"}), act = el("div", {class:"row"});
+  const pick = g => { const ok = g === ai; tDone++; if (ok) tRight++; card.classList.add(ok ? "ok" : "no");
+    act.replaceChildren(el("span", {class:"ans"}, (ok ? "✓ Right: " : "✗ No: ") + (ai ? "🤖 AI" : "⚙️ Not AI")));
+    card.append(el("p", {class:"why"}, why)); $("#tScore").textContent = tRight + " of 10"; if (tDone === THINGS.length) $("#tLesson").hidden = false; };
+  act.append(el("button", {class:"btn sm alt", type:"button", onclick:() => pick(true)}, "🤖 AI"), el("button", {class:"btn sm alt", type:"button", onclick:() => pick(false)}, "⚙️ Not AI"));
+  const icon = el("span", {class:"ic", "aria-hidden":"true"}); if (ic.startsWith("svg:")) icon.innerHTML = SVG[ic.slice(4)]; else icon.textContent = ic;
+  card.append(icon, el("strong", null, name), act);
+  $("#things").append(card);
+});
+
+/* ---------- 2 real or AI ---------- */
+const QUOTES = [
+  {t:"“Patience is the key to relief.”", ai:false, src:"A person: an old Arabic proverb (الصبر مفتاح الفرج)."},
+  {t:"“The lunch bell rings like a tiny alarm clock for my stomach, and suddenly every maths problem looks like a sandwich.”", ai:true, src:"AI: written by an AI (Claude) for this lesson."},
+  {t:"“The more difficult the victory, the greater the happiness in winning.”", ai:false, src:"A person: Pelé, the Brazilian football legend."},
+  {t:"“Football is chess that learned how to run, with eleven kings and one very nervous goalkeeper.”", ai:true, src:"AI: written by an AI (Claude) for this lesson."}
+];
+let qRight = 0, qDone = 0;
+const qBox = $("#quotes");
+QUOTES.forEach(q => {
+  const v = el("div");
+  const pick = guessAI => { if (v.childElementCount) return; const ok = guessAI === q.ai; qDone++; if (ok) qRight++; $("#qscore").textContent = qRight + " of 4";
+    v.append(el("div", {class:"verdict " + (q.ai ? "a" : "h")}, el("b", null, ok ? "Right! " : "Not this time. "), q.src)); if (qDone === QUOTES.length) $("#qLesson").hidden = false; };
+  qBox.append(el("div", {class:"card"}, el("span", {class:"tag"}, "Who wrote it?"), el("p", {class:"quote"}, q.t),
+    el("div", {class:"row"}, el("button", {class:"btn sm alt", type:"button", onclick:() => pick(false)}, "👤 A person"), el("button", {class:"btn sm alt", type:"button", onclick:() => pick(true)}, "🤖 An AI")), v));
+});
+
+
+
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SENT = [
+  {s:["I'm so hungry, let's eat some"," ."], w:[["pizza",34],["food",22],["lunch",15],["cake",9],["shawarma",8]]},
+  {s:["The goalkeeper jumped and saved the"," !"], w:[["ball",31],["penalty",29],["shot",24],["day",8],["game",5]]},
+  {s:["After school I always do my"," ."], w:[["homework",71],["best",8],["chores",6],["work",5],["training",4]]},
+  {s:["My mom says I spend too much time on my"," ."], w:[["phone",58],["tablet",14],["PlayStation",10],["laptop",7],["games",6]]}
+];
+let si = 0, gHits = 0, checked = false;
+const norm = t => (t || "").toLowerCase().trim().replace(/^(the|a|an|some|my)\s+/, "").replace(/[^a-z]/g, "");
+function showSent(){ const x = SENT[si]; checked = false; $("#sentNo").textContent = "Sentence " + (si + 1) + " of " + SENT.length; $("#sent").replaceChildren(x.s[0] + " ", el("u", null, "?"), x.s[1]);
+  $("#bars").replaceChildren(); $("#gVerdict").hidden = true; $("#nextSent").hidden = true; $("#myGuess").value = ""; $("#myGuess").disabled = false; }
+$("#revealWord").onclick = () => {
+  if (checked) return; const g = norm($("#myGuess").value);
+  if (!g){ $("#gVerdict").hidden = false; $("#gBub").textContent = "First type your guess: one word."; $("#myGuess").focus(); return; }
+  checked = true; $("#myGuess").disabled = true; const x = SENT[si], k = x.w.findIndex(([w]) => norm(w) === g);
+  $("#bars").replaceChildren(...x.w.map(([w, p], n) => { const i = el("i"); setTimeout(() => i.style.width = p + "%", 30); return el("div", {class:"bar" + (n === k ? " mine" : "")}, el("span", null, (n === k ? "⭐ " : "") + w), el("div", {class:"track"}, i), el("span", null, p + "%")); }));
+  $("#sent u").textContent = x.w[0][0];
+  if (k === 0) gHits++;
+  $("#gBub").textContent = k === 0 ? "Same as me! \u201c" + x.w[0][0] + "\u201d is my number 1 guess. You think like an AI! 🎉"
+    : k > 0 ? "Close! \u201c" + x.w[k][0] + "\u201d is on my list (number " + (k + 1) + "). My first choice is \u201c" + x.w[0][0] + "\u201d."
+    : "I did not think of \u201c" + $("#myGuess").value.trim() + "\u201d. In the texts I learned from, \u201c" + x.w[0][0] + "\u201d comes most often.";
+  $("#gVerdict").hidden = false;
+  if (si < SENT.length - 1) $("#nextSent").hidden = false; else { $("#gScore").textContent = gHits; $("#gLesson").hidden = false; }
+};
+$("#myGuess").addEventListener("keydown", e => { if (e.key === "Enter") $("#revealWord").click(); });
+$("#nextSent").onclick = () => { si++; showSent(); };
+showSent();
+
+/* ---------- 5 dream job ---------- */
+const JOBS = [
+  ["⚽","Footballer","Tracks every run, sprint and pass in a match, and shows where you can improve.","Your skill, your teamwork, your heart on the pitch."],
+  ["🩺","Doctor","Reads X-rays and scans, and points to signs of illness so the doctor looks twice.","The decision, and caring for the patient."],
+  ["✈️","Pilot","The autopilot flies straight for hours and checks the weather ahead.","Take-off, landing, and every emergency."],
+  ["🎥","YouTuber","Suggests titles, cuts the boring parts and adds subtitles in seconds.","The ideas, the jokes and your personality."],
+  ["🏗️","Architect","Draws many building ideas in minutes and tests if they are strong.","Choosing the best idea, and designing for real people."],
+  ["👨‍🍳","Chef","Invents recipes from what is left in the fridge.","The taste. Only a person can taste!"],
+  ["👩‍🏫","Teacher","Turns a lesson into a quiz in seconds.","Explaining, encouraging and checking what the AI made."],
+  ["⚙️","Engineer","Tests a bridge or a phone on the computer before it is built.","Inventing the design and keeping people safe."],
+  ["⚖️","Lawyer","Reads thousands of pages in a minute and finds the important ones.","Defending people and speaking in court."],
+  ["🎮","Game designer","Makes characters, levels and music faster.","The fun idea that makes people want to play."],
+  ["🚜","Farmer","Drones check every plant and water only the ones that need it.","Growing the food, and knowing the land."],
+  ["🎨","Designer","Sketches 20 ideas in a minute.","Picking one idea and making it great."]
+];
+let job = null; try { job = localStorage.getItem("ch1-job"); } catch(e) {}
+function drawJobs(){
+  $("#jobs").replaceChildren(...JOBS.map(([ic, n]) => el("button", {type:"button", "aria-pressed":String(job === n), onclick:() => { job = n; try { localStorage.setItem("ch1-job", n); } catch(e) {} drawJobs(); }}, el("span", {"aria-hidden":"true"}, ic), n)));
+  const j = JOBS.find(x => x[1] === job); $("#jobCard").hidden = !j; if (!j) return;
+  $("#jobCard").replaceChildren(el("span", {class:"big-ic", "aria-hidden":"true"}, j[0]),
+    el("div", null, el("span", {class:"tag"}, "🤖 What AI already does"), el("h3", null, j[1]), el("p", null, j[2])),
+    el("div", null, el("span", {class:"tag"}, "🧑 What only YOU can do"), el("h3", null, "The human part"), el("p", null, j[3])));
+}
+drawJobs();
+
+/* ---------- 6 quiz ---------- */
+const QUIZ = [
+  ["Is a factory robot arm that repeats the same move AI?", ["Yes, all robots are AI","No, it does not learn","Only when it is switched on"], 1, "A robot is not always AI. AI is a machine that learns."],
+  ["Which one is AI?", ["A calculator","A voice assistant that understands what you say","A light switch"], 1, "A voice assistant learned to understand speech. A calculator only follows fixed rules."],
+  ["Why learn AI now?", ["Because many jobs already use AI","Because AI will do all your homework","Because it is only for scientists"], 0, "Many jobs already use AI. Knowing how to use it well is a big advantage."],
+  ["How does ChatGPT write a sentence?", ["It copies one website","It guesses the most likely next word, again and again","A person types it in secret"], 1, "It predicts the next word, then the next, then the next."],
+  ["Why should you always check who made a text or a picture?", ["Because AI can write and draw like a person","Because AI always makes mistakes","Because pictures are not allowed"], 0, "You can't always tell AI from a person. So you check."]
+];
+let qz = 0;
+QUIZ.forEach(([q, opts, ok, why]) => { const w = el("p", {class:"why"}); let done = false;
+  const bs = opts.map((o, i) => el("button", {class:"opt", type:"button", onclick:() => { if (done) return; done = true; bs[ok].classList.add("right"); if (i !== ok) bs[i].classList.add("wrong"); else { qz++; $("#quizScore").textContent = qz + " of 5"; } w.textContent = why; }}, o));
+  $("#quiz").append(el("div", {class:"card q"}, el("h3", null, q), el("div", {class:"opts"}, bs), w)); });
+try { const d = localStorage.getItem("meet-ai-idea"); if (d) $("#idea").value = d; } catch(e) {}
+["a comic where I am the hero", "a website about my football team", "a song about my family", "a game about Lebanon in 2050"].forEach(t => $("#ideaEx").append(el("button", {class:"chip", type:"button", onclick:() => { $("#idea").value = "This year, I want to make " + t + "."; $("#idea").dispatchEvent(new Event("input")); $("#idea").focus(); }}, t)));
+$("#idea").addEventListener("input", () => { try { localStorage.setItem("meet-ai-idea", $("#idea").value); } catch(e) {} });
+
+const start = segs.findIndex(s => "#" + s.id === location.hash);
+go(start >= 0 ? start : 0);
+})();
+</script>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script src="gate.js"></script>
+<script src="brief.js"></script>
+</body></html>

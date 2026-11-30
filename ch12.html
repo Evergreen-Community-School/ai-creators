@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<title>Algorithms and Coding</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a broadcast "rundown" — one segment on air at a time, channel bug + clock on top, rundown rail below */
+:root{
+  --paper:#F4F6F2; --panel:#FFFFFF; --ink:#13221C; --muted:#56665E; --line:#D7DFD9;
+  --green:#1E7A55; --green-soft:#E3F1E9; --onair:#D9412A; --onair-soft:#FBE7E3; --gold:#B7791F; --gold-soft:#FBF0DC;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1512; --panel:#16201B; --ink:#E8F0EB; --muted:#9BB0A5; --line:#2A3832;
+  --green:#4BC38B; --green-soft:#16362A; --onair:#FF6B50; --onair-soft:#3A1D17; --gold:#E9B04F; --gold-soft:#3A2C14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1512; --panel:#16201B; --ink:#E8F0EB; --muted:#9BB0A5; --line:#2A3832;
+  --green:#4BC38B; --green-soft:#16362A; --onair:#FF6B50; --onair-soft:#3A1D17; --gold:#E9B04F; --gold-soft:#3A2C14; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.bug{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;letter-spacing:.02em}
+.bug .live{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:var(--onair);color:#fff;font:700 12px/1 var(--mono);letter-spacing:.12em;padding:6px 8px;border-radius:4px}
+.bug .live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.bug small{font-family:var(--body);font-weight:400;color:var(--muted);letter-spacing:0}
+.clock{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:15px}
+.clock b{font-size:20px;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
+.clock b.late{color:var(--onair)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.ghost:hover{border-color:var(--ink)}
+
+/* stage */
+main{padding-block:26px 120px}
+.seg[hidden]{display:none!important}
+.lower{display:flex;align-items:stretch;gap:0;margin-bottom:22px;max-width:100%}
+.lower .no{background:var(--green);color:#fff;font:700 15px/1 var(--mono);padding:12px 14px;display:flex;align-items:center;border-radius:10px 0 0 10px}
+.lower .name{background:var(--panel);border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;padding:8px 16px;min-width:0}
+.lower .name h2{font-size:clamp(26px,3.6vw,40px);font-weight:800}
+.lower .name p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(24px,3vw,34px);line-height:1.2;max-width:30ch;margin:0 0 18px;text-wrap:balance}
+.lead{font-size:20px;max-width:62ch;margin:0 0 20px}
+.muted{color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.tag{display:inline-block;font:700 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.btn{background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:12px 18px;font-weight:700}
+.btn:hover{opacity:.9}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+a{color:var(--green);font-weight:700}
+
+
+/* chapter 2 */
+.def{border:2px solid var(--green);background:var(--green-soft);border-radius:16px;padding:20px 22px;margin-top:18px}
+.def p{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(22px,2.8vw,30px);line-height:1.25}
+.steps3{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center}
+.steps3 h3{font-size:26px;margin:6px 0}
+.steps3 p{margin:0;font-size:17px}
+.steps3 .arrow{font:700 28px/1 var(--mono);color:var(--muted)}
+@media (max-width:820px){.steps3{grid-template-columns:1fr}.steps3 .arrow{transform:rotate(90deg);justify-self:center}}
+.mission{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.mission{grid-template-columns:1fr}}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:st}
+.checklist li{counter-increment:st;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.checklist li.ok{border-color:var(--green);background:var(--green-soft)}
+.checklist label{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:start;padding:14px 16px;cursor:pointer}
+.checklist label::before{content:counter(st);font:700 15px/1 var(--mono);background:var(--ink);color:var(--paper);border-radius:6px;padding:6px 8px;grid-column:1;grid-row:1}
+.checklist input{grid-column:2;grid-row:1;width:22px;height:22px;margin:2px 0 0;accent-color:var(--green)}
+.checklist label>span{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.checklist b{font-family:var(--display);font-size:20px}
+.checklist .how{font-size:16px;color:var(--ink)}
+.checklist li.ok b{text-decoration:line-through;text-decoration-thickness:2px}
+.tally{display:grid;gap:14px;position:sticky;top:84px}
+.tcol{border-top:1px solid var(--line);padding-top:12px}
+.tname{margin:0;font-weight:700}
+.pct{font:800 clamp(40px,5vw,56px)/1 var(--display);font-variant-numeric:tabular-nums;margin:4px 0}
+.done-note{margin:10px 0 0;font-weight:700;color:var(--green)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.fruits{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.fruit{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;width:64px}
+.fruit .ball{width:52px;height:52px;border-radius:50% 50% 46% 46%;display:block;box-shadow:inset -6px -6px 0 rgba(0,0,0,.15)}
+.fruit .leaf{position:absolute;top:-6px;left:34px;width:14px;height:9px;background:#3E8E41;border-radius:0 80% 0 80%}
+.fruit small{font-size:13px;color:var(--muted)}
+#aiSays.bad{border-color:var(--onair);background:var(--onair-soft)}
+#aiSays.good{border-color:var(--green);background:var(--green-soft)}
+.pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.segcard{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.segcard strong{font-family:var(--display);font-size:20px}
+.segcard span{font-size:15px;color:var(--muted)}
+.segcard:hover{border-color:var(--ink)}
+.segcard[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--panel);color:var(--ink);resize:vertical;margin-top:8px}
+.pdiv{align-self:flex-start;font:700 11px/1 var(--mono);color:var(--muted);padding:10px 2px 0;border-top:4px solid transparent}
+
+/* chapter 3 */
+.prompt{white-space:pre-wrap;font:15px/1.55 var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0 12px;overflow-x:auto}
+.quote{font-family:var(--display);font-size:22px;font-weight:600;line-height:1.3;margin:10px 0 10px}
+.card.bad{border-color:var(--onair);background:var(--onair-soft)}
+.card.good{border-color:var(--green);background:var(--green-soft)}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.part{display:flex;flex-direction:column;gap:4px}
+.part b{font-family:var(--display);font-size:22px}
+.part span{color:var(--muted);font-size:16px}
+.growth{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;position:relative}
+.gstep{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gstep b{font-family:var(--display);font-size:20px}
+.gstep span:last-child{font-size:15px;color:var(--muted)}
+.gstep.now{border:2px solid var(--onair);background:var(--onair-soft)}
+.gstep.end{border:2px solid var(--green);background:var(--green-soft)}
+@media (max-width:900px){.growth{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.side{display:flex;flex-direction:column;gap:8px;position:sticky;top:84px}
+select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+#segPrompt{min-height:220px;font:14px/1.5 var(--mono)}
+.follow{display:grid;gap:8px}
+.fchip{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.fchip small{font:700 12px/1 var(--mono);color:var(--green);white-space:nowrap}
+.fchip:hover{border-color:var(--ink)}
+@media (max-width:900px){.side,.tally{position:static}}
+.def.warn{border-color:var(--onair);background:var(--onair-soft)}
+.def.warn p{font-size:clamp(19px,2.2vw,24px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:700;z-index:20;max-width:calc(100% - 32px)}
+
+/* chapter 4 */
+.chat{display:flex;flex-direction:column;gap:10px;min-height:360px}
+.msgs{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:380px;padding:4px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:17px}
+.msg.bot{background:var(--paper);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.bot.fail{border-color:var(--onair);background:var(--onair-soft)}
+.msg.me{background:var(--green);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;min-width:0}
+#botForm{flex-wrap:nowrap}
+.score{font-family:var(--mono);font-weight:700}
+.recipe{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.ing textarea{min-height:0;margin-top:0;font-size:16px}
+.ing{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.prompt.small{font-size:13px;max-height:260px;overflow:auto}
+.checklist.compact label{padding:10px 12px}
+.checklist.compact b{font-size:16px;font-family:var(--body)}
+.checklist.compact label::before{font-size:12px;padding:4px 6px}
+
+/* chapter 5 */
+.shot{width:100%;height:auto;border-radius:10px;margin-top:10px;display:block}
+canvas#noise{width:100%;max-width:360px;height:auto;border-radius:10px;display:block;margin-top:10px;image-rendering:pixelated}
+.how-list{margin:0;padding-left:22px;display:grid;gap:12px;font-size:19px}
+.g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.tabs{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}
+.tab{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stat b{display:block;font-family:var(--display);font-size:clamp(34px,4vw,48px);line-height:1.1;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+
+/* chapter extras */
+.pdiv{align-self:flex-start;font:700 11px/1 var(--mono);color:var(--muted);padding:10px 2px 0;border-top:4px solid transparent}
+.myproj{margin-bottom:18px;display:grid;gap:10px}
+.teamrow{display:flex;gap:8px;flex-wrap:wrap}
+.teambtn{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:16px;text-align:left}
+.teambtn:hover{border-color:var(--ink)}
+.teambtn[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.partlbl{display:grid;gap:4px;font-weight:700;font-size:15px}
+.partlbl select{font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;max-width:560px}
+.partnow{margin:0;font-size:16px}
+.builder{display:grid;gap:14px}
+.bsec h4{margin:0 0 8px;font-family:var(--display);font-size:19px}
+.bsec h4 small{font-family:var(--body);font-weight:400;font-size:14px;color:var(--muted);margin-left:8px}
+.bsec textarea{margin-top:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px;line-height:1.25;text-align:left}
+.chip:hover{border-color:var(--green)}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.wow{display:flex;gap:10px;align-items:center;font-weight:700}
+.wow input{width:22px;height:22px;accent-color:var(--green)}
+.power{display:grid;gap:2px;background:var(--gold-soft);border-radius:12px;padding:10px 12px}
+.power b{font-size:28px;color:var(--gold);letter-spacing:2px}
+.power .muted{font-size:14px}
+.bstep{font:700 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin:4px 0 -6px}
+#recB{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+#recB .bsec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+#recB .bsec h4{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.files2{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.files2 li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+.files2 li.ok{background:var(--green-soft);border-color:var(--green)}
+.files2 li.now{border:2px solid var(--gold)}
+.files2 li b{color:var(--green)}
+.files2 code{font:700 14px var(--mono)}
+.files2 small{color:var(--muted);font-family:var(--mono);font-size:12px}
+.howsave{margin-top:8px;font-size:15px}.howsave summary{cursor:pointer;font-weight:700;color:var(--green)}.howsave ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.bsec.need{border:2px solid var(--onair);background:var(--onair-soft);border-radius:12px;padding:10px 12px}
+.bsec .reqtag{color:var(--onair)!important;font-weight:700}
+.bsec.flash,input.flash,textarea.flash{animation:flash 1.4s}
+@keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px var(--onair)}}
+.prompt.blocked{color:var(--onair);border-color:var(--onair);background:var(--onair-soft);font-weight:700}
+.newchat{margin:6px 0 0;font-size:14px;background:var(--gold-soft);border-radius:8px;padding:6px 10px}
+.btn.locked{opacity:.35;cursor:not-allowed}
+.btn.locked::after{content:" 🔒"}
+.fslot{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;background:var(--panel)}
+.fhead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.fhead code{font:700 13px var(--mono);color:var(--muted)}
+.fprev{width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:#000}
+img.fprev{background:var(--paper)}
+.faud{width:100%}
+.fempty{border:2px dashed var(--line);border-radius:8px;padding:18px;text-align:center;color:var(--muted);font-size:15px}
+.fmsg{margin:0;font-size:14px;min-height:0}.fmsg.ok{color:var(--green);font-weight:700}.fmsg.no{color:var(--onair);font-weight:700}
+.fpage{font-weight:700}
+.files2 a{color:inherit}
+.slots{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+
+.files2 .fadd{padding:4px 10px;font-size:13px;min-height:0}
+/* AI Explorers chapters (2026-11-20): shared pieces for the new weekly chapters */
+.ar{direction:rtl;text-align:right;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;font-size:19px;line-height:1.7;background:var(--gold-soft);border-radius:14px;padding:12px 16px;margin:12px 0 0;border-right:5px solid var(--gold)}
+.ar b{font-weight:700}
+.vocab{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin-top:12px}
+.vw{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel);display:grid;gap:4px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.vw b{font-family:var(--display);font-size:20px}
+.vw span{font-size:15px;color:var(--muted)}
+.vw.open{border-color:var(--green);background:var(--green-soft)}
+.vw.open span{color:var(--ink)}
+.claimbox{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:10px}
+.aihead{display:flex;gap:10px;align-items:center;font-weight:700}
+.aihead .av{font-size:30px}
+.claim{display:block;width:100%;text-align:left;font:inherit;font-size:18px;line-height:1.45;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;background:var(--paper);color:var(--ink);cursor:pointer}
+.claim:hover{border-color:var(--ink)}
+.claim.pick{border-style:solid;border-color:var(--gold);background:var(--gold-soft)}
+.claim.ok{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+.claim.no{border-style:solid;border-color:var(--onair);background:var(--onair-soft)}
+.claim small{display:block;font-size:15px;margin-top:6px;font-weight:600}
+.srccard{border-left:5px solid var(--green);background:var(--green-soft);border-radius:12px;padding:12px 14px;font-size:17px}
+.srccard b{display:block;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--green);margin-bottom:4px}
+.sortg{display:grid;gap:10px}
+.si{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);display:grid;gap:8px}
+.si p{margin:0;font-size:18px;font-weight:600}
+.si .row{gap:6px}
+.si.ok{border-color:var(--green);background:var(--green-soft)}
+.si.no{border-color:var(--onair);background:var(--onair-soft)}
+.si .fb{font-size:15px;font-weight:700;margin:0}
+.score{font-family:var(--mono);font-weight:700}
+.ttl{font-family:var(--display);font-size:24px;margin:4px 0 8px}
+.qz{display:grid;gap:12px}
+.qq{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel)}
+.qq h4{margin:0 0 8px;font-size:19px}
+.qq .opts2{display:grid;gap:6px}
+.qq .opt2{text-align:left;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.qq .opt2.right{border-color:var(--green);background:var(--green-soft);font-weight:700}
+.qq .opt2.wrong{border-color:var(--onair);background:var(--onair-soft)}
+.qq .why2{margin:8px 0 0;font-size:15px;font-weight:600}
+.home{border:2px dashed var(--gold);border-radius:16px;padding:14px 16px;background:var(--panel)}
+.home b{font-family:var(--display);font-size:20px}
+.badgewin{display:flex;gap:14px;align-items:center;border:2px solid var(--gold);background:var(--gold-soft);border-radius:16px;padding:14px 16px;margin-top:16px}
+.badgewin .bi{font-size:52px;line-height:1}
+.badgewin b{font-family:var(--display);font-size:24px;display:block}
+.report{display:grid;gap:12px}
+.rrow{border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--panel);display:grid;gap:8px}
+.rrow .rn{font-family:var(--mono);font-weight:700;color:var(--muted);font-size:14px}
+.rrow input[type=text],.rrow textarea{font:inherit;font-size:17px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+.rrow label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.verd{display:flex;gap:6px;flex-wrap:wrap}
+.verd button{font:inherit;font-weight:700;font-size:15px;padding:8px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.verd button.on.v{border-color:var(--green);background:var(--green-soft)}
+.verd button.on.x{border-color:var(--onair);background:var(--onair-soft)}
+.verd button.on.u{border-color:var(--gold);background:var(--gold-soft)}
+.srclist{display:grid;gap:6px;margin:8px 0 0;padding-left:20px}
+.reflect textarea{font:inherit;font-size:18px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%;min-height:80px}
+.step3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.step3 .card b{font-family:var(--display);font-size:20px;display:block;margin:4px 0}
+.prompt{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.3;margin:6px 0 12px}
+.prompt.sm{font-size:19px;margin:0 0 10px}
+.chip.on,.chip.on:hover{border-color:var(--green);background:var(--green-soft);color:var(--ink)}
+.ff{display:grid;gap:4px}
+.ff b{font-size:16px}
+.ff input,.ff textarea{font:inherit;font-size:17px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%;resize:vertical}
+.forms{display:grid;gap:12px}
+.ordl{margin:10px 0 0;padding-left:24px;display:grid;gap:6px;font-size:17px;font-weight:600}
+.posterwrap{display:grid;gap:10px}
+.posterwrap canvas{width:100%;height:auto;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.12);background:#FBF7EE}
+.lesson{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.kv{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pill{display:inline-block;font:700 13px/1 var(--mono);padding:6px 10px;border-radius:999px;background:var(--green-soft);color:var(--ink);border:1.5px solid var(--green)}
+.codebox{font-family:var(--mono);font-size:16px;line-height:1.6;background:#13221C;color:#E8F0EB;border-radius:12px;padding:14px 16px;white-space:pre-wrap;overflow-x:auto}
+.codebox .k{color:#E9B04F;font-weight:700}.codebox .s{color:#7DDBA6}.codebox .n{color:#7DB4F2}
+.big2{font-family:var(--display);font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:6px 0}
+.sboard{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.scene{border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--panel);display:grid;gap:8px;align-content:start;transition:transform .2s,border-color .2s}
+.scene .sic{font-size:44px;line-height:1;height:90px;border-radius:12px;background:var(--paper);display:grid;place-items:center}
+.scene .see{margin:0;font-size:15px;color:var(--muted)}
+.scene .nar{margin:0;font-size:17px;font-weight:600}
+.scene.live{border-color:var(--gold);background:var(--gold-soft);transform:scale(1.03)}
+.robot{display:grid;gap:10px;align-content:start}
+.plant{font-size:72px;text-align:center;line-height:1.2;min-height:90px}
+.screen{margin-top:10px;background:#0E1512;color:#7DDBA6;font:700 24px/1.3 var(--mono);border-radius:12px;padding:16px;min-height:60px}
+.screen.big{font:inherit;color:#E8F0EB;font-size:17px}
+.screen.big .tag{color:#9BB0A5}
+.screen.big .big2{color:#7DDBA6}
+.sci{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sc{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px;display:grid;justify-items:center;gap:4px}
+.sc span{font-size:60px;line-height:1}
+.sc small{color:var(--muted);font-family:var(--mono)}
+@media (max-width:600px){.sci{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps5{display:grid;gap:10px}
+.st5{border:2px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--panel);animation:pop .35s ease}
+.st5 b{font-family:var(--display);font-size:20px}
+.st5 p{margin:4px 0 0;font-size:18px}
+.st5.now{border-color:var(--gold);background:var(--gold-soft)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.st5{animation:none}}
+.phone{width:min(100%,320px);min-height:460px;margin:0 auto;border:10px solid #13221C;border-radius:34px;background:#fff;color:#13221C;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.pbar{background:#13221C;color:#fff;font:700 12px/1 var(--mono);padding:8px 12px}
+.pbody{padding:16px;display:grid;gap:10px;align-content:start}
+.pbody h4{margin:0;font-family:var(--display);font-size:22px}
+.pbody p{margin:0;font-size:16px;color:#3A4A42}
+.pbtn{font:inherit;font-weight:700;font-size:16px;padding:12px;border-radius:12px;border:0;background:#1E7A55;color:#fff;cursor:pointer;text-align:left}
+.pbtn:hover{filter:brightness(1.1)}
+.loop3{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.loop3 .card{flex:1 1 200px}
+.loop3 .farrow{align-self:center}
+@media (max-width:600px){.loop3 .farrow{display:none}}
+.beach{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));background:linear-gradient(#F6E7C1,#EED9A6);border-radius:18px;padding:14px}
+.bcell{background:rgba(255,255,255,.85);color:#13221C;border:2px solid transparent;border-radius:14px;padding:12px;display:grid;gap:8px;justify-items:center;text-align:center}
+.bcell .bic{font-size:52px;line-height:1}
+.bcell b{font-size:15px}
+.bcell small{font-size:14px;font-weight:700}
+.bcell.ok{border-color:#1E7A55}.bcell.no{border-color:#D9412A}
+.chart{display:flex;align-items:flex-end;gap:6px;height:220px;margin-top:10px;padding-bottom:22px;position:relative}
+.cb{flex:1;height:100%;position:relative;display:flex;align-items:flex-end;justify-content:center}
+.cb i{position:absolute;bottom:0;left:15%;right:15%;background:var(--green);border-radius:6px 6px 0 0;transition:height .4s}
+.cb i.ghost2{background:var(--line)}
+.cb small{position:absolute;bottom:-20px;font:12px var(--mono);color:var(--muted)}
+.themes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.theme{display:grid;gap:4px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.theme .tic{font-size:36px;line-height:1}
+.theme b{font-family:var(--display);font-size:19px}
+.theme .muted{font-size:14px}
+.theme.on{border-color:var(--green);background:var(--green-soft)}
+.exr{background:var(--paper);border-radius:12px;padding:10px 12px;border-left:4px solid var(--onair)}
+.exr p{margin:4px 0;font-weight:700;font-size:17px}
+.exr s{color:var(--onair);text-decoration-thickness:2px}
+.exr small{font-size:15px;color:var(--ink)}
+.step3 .card .exr b{display:inline;font-size:inherit;font-family:inherit;margin:0}
+.howto{display:grid;gap:10px;margin-bottom:12px}
+.how4{margin:0;padding-left:24px;display:grid;gap:4px;font-size:17px}
+.stp2{margin:4px 0 0;font-weight:700;font-size:16px}.stp2 b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:13px;margin-right:4px}
+.srcbook{border:2px solid var(--green);background:var(--green-soft);border-radius:16px;padding:16px 18px;align-self:start;position:sticky;top:84px}
+.srcbook p{margin:8px 0 0;font-size:19px;line-height:1.6}
+.case .claim{cursor:default}
+@media (max-width:900px){.srcbook{position:static}}
+.ordq{margin:0 0 8px;font-weight:700;font-size:17px}
+.ordl li.run{background:var(--gold-soft);border-radius:8px;outline:2px solid var(--gold);padding:2px 6px}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion: reduce){.shake{animation:none}}
+.vplayer{position:relative;aspect-ratio:16/9;width:100%;max-width:860px;border-radius:18px;overflow:hidden;background:#1d2b36;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.vbg{position:absolute;inset:0}
+.vart{position:absolute;transform:translate(-50%,-50%);font-size:clamp(34px,6vw,64px);line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.vart.big2x{font-size:clamp(50px,9vw,96px)}
+.vart.big3x{font-size:clamp(64px,13vw,140px)}
+.vart.txt{font:800 clamp(24px,4vw,44px)/1 var(--display);color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap}
+.vchip{position:absolute;left:14px;top:12px;font:700 13px/1 var(--mono);color:#fff;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:999px}
+.vtime{position:absolute;right:14px;top:12px;font:700 13px/1 var(--mono);color:#fff;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:999px}
+.vcap{position:absolute;left:50%;top:13%;transform:translateX(-50%);font-size:clamp(13px,1.6vw,16px);color:#fff;background:rgba(0,0,0,.28);padding:6px 12px;border-radius:10px;max-width:80%;text-align:center}
+.vsub{position:absolute;left:5%;right:5%;bottom:22px;margin:0;text-align:center;color:#fff;font:700 clamp(15px,2.2vw,22px)/1.35 var(--display);background:rgba(0,0,0,.55);padding:8px 14px;border-radius:12px}
+.vprog{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.25)}
+.vprog i{display:block;height:100%;width:0;background:#FFD27F}
+.vart.drop{animation:vdrop 1.2s linear infinite}
+.vart.bob{animation:vbob 1.4s ease-in-out infinite}
+.vart.wig{animation:vwig .5s ease-in-out infinite}
+.vart.pop{animation:vpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.vart.grow{animation:vgrow 2.2s ease-out both}
+.vart.spin{animation:vspin 9s linear infinite}
+@keyframes vdrop{0%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,180%);opacity:0}}
+@keyframes vbob{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-62%)}}
+@keyframes vwig{0%,100%{transform:translate(-50%,-50%) rotate(-12deg)}50%{transform:translate(-50%,-50%) rotate(12deg)}}
+@keyframes vpop{0%{transform:translate(-50%,-50%) scale(0)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes vgrow{0%{transform:translate(-50%,-50%) scale(.3)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes vspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.vart{animation:none!important}}
+.icpick{display:flex;flex-wrap:wrap;gap:4px}
+.icpick button{font-size:20px;line-height:1;padding:4px 6px;border-radius:8px;border:2px solid transparent;background:var(--paper);cursor:pointer}
+.icpick button.on{border-color:var(--green);background:var(--green-soft)}
+.vart.shrink{animation:vshrink 2.5s ease-in both}@keyframes vshrink{0%{transform:translate(-50%,-50%) scale(1.4)}100%{transform:translate(-50%,-50%) scale(.4);opacity:.3}}
+.layers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:stretch}
+.lmap{background:var(--paper);border:2px dashed var(--line);border-radius:14px;padding:12px 14px}
+.lmap p{margin:6px 0 0;font-size:17px}
+.lbtns{display:grid;gap:8px}
+.layer{display:grid;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer}
+.layer b{font-size:18px}
+.layer small{color:var(--muted);font-size:14px}
+.layer.on{border-color:var(--green);background:var(--green-soft)}
+@media (max-width:760px){.layers{grid-template-columns:1fr}}
+.factory{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.fst{flex:1 1 150px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel);display:grid;gap:3px;align-content:start;transition:border-color .2s,background .2s,transform .2s}
+.fst .fic{font-size:30px;line-height:1}
+.fst b{font-size:16px}
+.fst small{font-size:13px;color:var(--muted);line-height:1.3}
+.fst .fout{font:700 13px/1.3 var(--mono);color:var(--muted);margin-top:4px}
+.fst.work{border-color:var(--gold);background:var(--gold-soft);transform:translateY(-3px)}
+.fst.work .fout{color:var(--gold)}
+.fst.done{border-color:var(--green);background:var(--green-soft)}
+.fst.done .fout{color:var(--green)}
+.farr{align-self:center;font-weight:800;color:var(--muted);font-size:22px}
+.factory.sm .fst{flex-basis:120px;padding:8px}
+.factory.sm .fst small{display:none}
+@media (max-width:760px){.farr{display:none}.fst{flex-basis:45%}}
+.sboard.edit{grid-template-columns:1fr}@media(min-width:760px){.sboard.edit{grid-template-columns:1fr 1fr}}
+.icpick.lab button{font-size:15px;display:flex;align-items:center;gap:6px;padding:6px 10px;font-weight:600;color:var(--ink)}.icpick.lab .e{font-size:22px}
+.scene .sic{display:flex;justify-content:center;align-items:center;gap:14px}.scene .sic .sx{font-size:36px;animation:vpop .5s cubic-bezier(.2,1.6,.4,1) both}.aisees{margin:-4px 0 0;font-size:14px;font-weight:700;color:var(--green)}
+.chatsim{display:grid;gap:8px;max-width:640px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px}
+.bub{max-width:85%;padding:10px 14px;border-radius:16px;font-size:18px;line-height:1.35}
+.bub b{display:block;font-size:13px;margin-bottom:2px;color:var(--muted)}
+.bub.bot{background:var(--paper);border:1.5px solid var(--line);border-bottom-left-radius:4px;justify-self:start}
+.bub.me{justify-self:end;border-bottom-right-radius:4px;color:#fff;background:var(--green)}
+.bub.me.no{background:var(--onair)}
+.chatsim .fb{margin:0;justify-self:end;font-weight:700;font-size:15px}
+.chatsim .fb.good{color:var(--green)}.chatsim .fb.bad{color:var(--onair)}
+/* rundown rail */
+.rail{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.rail .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.steps{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto}
+.step{flex:1;min-width:44px;background:transparent;border:0;padding:6px 4px;text-align:left;border-top:4px solid var(--line);border-radius:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step b{font-family:var(--mono);margin-right:4px}
+.step.done{border-top-color:var(--green)}
+.step[aria-current="step"]{border-top-color:var(--onair);color:var(--ink);font-weight:700}
+@media (max-width:700px){.bug small{display:none}.step .t{display:none}.clock .lbl{display:none}body{font-size:17px}.lead{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- Chapter 7 · smart classroom ---- */
+.def.sm p{font-size:19px;line-height:1.45;font-weight:600}
+ol.how{margin:8px 0 4px;padding-left:24px;display:grid;gap:6px;font-size:17px;line-height:1.45}
+.idea{display:grid;gap:8px;align-content:start}.idea .ih{font-size:18px}
+.flow{width:100%;max-width:260px;height:auto;justify-self:center}
+.flow .fb1{fill:#E3EDFF;stroke:#3B82F6;stroke-width:3}.flow .fb2{fill:#FBEBDD;stroke:#D97706;stroke-width:3}.flow .fb3{fill:#E0F3E7;stroke:#16A34A;stroke-width:3}
+.flow .ft{font:600 19px Arial,sans-serif;fill:#13221C;text-anchor:middle}.flow .ft.s{font-size:16px}.flow .fy{font:700 15px Arial,sans-serif;fill:#13221C;text-anchor:middle}
+.flow .fl{stroke:#13221C;stroke-width:3;fill:none}.flow .fa{fill:none;stroke:#13221C;stroke-width:3;stroke-linejoin:round}
+.scgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}@media (max-width:900px){.scgrid{grid-template-columns:1fr}}
+.room{width:100%;height:auto;display:block}
+#scFan{transform-origin:0px 0px}#scFan.spin{animation:fanspin .6s linear infinite}@keyframes fanspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){#scFan.spin{animation-duration:2.4s}}
+#scKids{transition:opacity .4s}
+.outs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.out{border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:17px;background:var(--paper)}
+.out.on{border-color:var(--green);background:var(--green-soft);color:var(--green)}.out.pw{margin-left:auto;border-style:dashed}
+.pedit{display:grid;gap:8px;margin-top:8px;font-size:16px}.pedit label{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pedit input[type=number],.pedit select{font:inherit;font-size:16px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.pedit input[type=checkbox]{width:18px;height:18px}
+.codebox .run{background:rgba(233,176,79,.22);border-radius:4px;box-shadow:-6px 0 0 rgba(233,176,79,.22),6px 0 0 rgba(233,176,79,.22)}
+.tests{display:grid;gap:8px}.test{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--panel)}
+.test b{display:block;font-size:17px}.test small{color:var(--muted);font-size:14px}.test.ok{border-color:var(--green);background:var(--green-soft)}.test.no{border-color:var(--onair)}
+.tmsg{grid-column:1/-1;margin:0;color:var(--onair);font-weight:700;font-size:15px}
+.codein{width:100%;box-sizing:border-box;font:14px/1.5 var(--mono);padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);margin-top:8px}
+.runbox{width:100%;height:520px;border:2px solid var(--line);border-radius:14px;background:#fff;margin-top:12px}
+.ltests{display:grid;gap:8px}.ltest{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:16px;background:var(--panel)}
+.pdone{font-weight:700;display:flex;gap:6px;align-items:center}.pdone input{width:20px;height:20px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="bug"><span class="live"><i></i>LIVE</span><span>AI Creators <small>· EB7 · Chapter 7: Algorithms and Coding</small></span></div>
+    <div class="clock" aria-live="off">
+      <span class="lbl muted">Segment time</span><b id="clock">05:00</b>
+      <button class="ghost" id="clockBtn" type="button">Start</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="stage">
+<!-- 1 discover -->
+<section class="seg" id="seg-1" data-min="7" data-title="Program a robot" data-period="1">
+  <div class="lower"><div class="no">01</div><div class="name"><h2>Program a robot</h2><p>Period 1 · 7 minutes · discover</p></div></div>
+  <p class="big">This robot waters plants. It does exactly what you tell it, in the order you tell it. Give it the right steps.</p>
+  <div class="grid g2">
+    <div class="card"><span class="tag">1 · Your instructions</span><div id="robotOrder" style="margin-top:8px"></div></div>
+    <div class="card robot">
+      <span class="tag">2 · Test the robot</span>
+      <div class="plant" id="plant">🪴</div>
+      <div class="row" style="justify-content:center"><button class="btn sm alt" id="soilBtn" type="button">Soil: dry 🏜️</button><button class="btn sm" id="runRobot" type="button" disabled>▶ Run</button></div>
+      <p class="muted" id="robotSays" style="text-align:center;margin:10px 0 0">Put the steps in order first.</p>
+    </div>
+  </div>
+  <div class="def" id="l1" hidden><span class="tag">Remember</span><p>An algorithm is a list of steps in the right order. A computer follows them exactly, even if they are wrong.</p></div>
+</section>
+
+<!-- 2 learn -->
+<section class="seg" id="seg-2" data-min="10" data-title="Think like a programmer" data-period="1" hidden>
+  <div class="lower"><div class="no">02</div><div class="name"><h2>Think like a programmer</h2><p>Period 1 · 10 minutes · learn</p></div></div>
+  <p class="big">Every program, from a robot to a game, is built from 3 ideas.</p>
+  <div class="lesson">
+    <div class="card idea"><span class="tag">1 · Sequence</span><b class="ih">Do things in order.</b>
+      <svg class="flow" viewBox="0 0 240 230" role="img" aria-label="Sequence: wake up, then get dressed, then go to school">
+        <rect x="40" y="8" width="160" height="50" rx="12" class="fb1"/><text x="120" y="39" class="ft">Wake up</text>
+        <line x1="120" y1="58" x2="120" y2="88" class="fl"/><path d="M114 82 L120 90 L126 82" class="fa"/>
+        <rect x="40" y="90" width="160" height="50" rx="12" class="fb1"/><text x="120" y="121" class="ft">Get dressed</text>
+        <line x1="120" y1="140" x2="120" y2="170" class="fl"/><path d="M114 164 L120 172 L126 164" class="fa"/>
+        <rect x="40" y="172" width="160" height="50" rx="12" class="fb1"/><text x="120" y="203" class="ft">Go to school</text>
+      </svg>
+      <div class="codebox">wake up
+get dressed
+go to school</div></div>
+    <div class="card idea"><span class="tag">2 · Condition (if / else)</span><b class="ih">Make a decision.</b>
+      <svg class="flow" viewBox="0 0 240 230" role="img" aria-label="Condition: is it raining? Yes: take an umbrella. No: take sunglasses">
+        <path d="M120 8 L210 70 L120 132 L30 70 Z" class="fb2"/><text x="120" y="76" class="ft">Raining?</text>
+        <path d="M60 91 L45 172" class="fl"/><path d="M180 91 L195 172" class="fl"/>
+        <text x="38" y="128" class="fy">Yes</text><text x="202" y="128" class="fy">No</text>
+        <rect x="2" y="172" width="104" height="50" rx="12" class="fb2"/><text x="54" y="203" class="ft s">Umbrella</text>
+        <rect x="134" y="172" width="104" height="50" rx="12" class="fb2"/><text x="186" y="203" class="ft s">Sunglasses</text>
+      </svg>
+      <div class="codebox"><span class="k">IF</span> it is raining:
+   take an umbrella
+<span class="k">ELSE</span>:
+   take sunglasses</div></div>
+    <div class="card idea"><span class="tag">3 · Loop</span><b class="ih">Repeat an action.</b>
+      <svg class="flow" viewBox="0 0 240 230" role="img" aria-label="Loop: repeat 10 times: jump">
+        <rect x="50" y="30" width="160" height="50" rx="12" class="fb3"/><text x="130" y="61" class="ft">Repeat 10×</text>
+        <line x1="130" y1="80" x2="130" y2="140" class="fl"/><path d="M124 134 L130 142 L136 134" class="fa"/>
+        <rect x="50" y="142" width="160" height="50" rx="12" class="fb3"/><text x="130" y="173" class="ft">Jump</text>
+        <path d="M50 167 L22 167 L22 55 L44 55" class="fl"/><path d="M38 49 L46 55 L38 61" class="fa"/>
+      </svg>
+      <div class="codebox"><span class="k">REPEAT</span> <span class="n">10</span> times:
+   jump</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">🤖 AI and coding</span><p style="margin:6px 0 0;font-size:18px">AI can help write code, and explain errors. But AI code can have bugs too. <b>A coder always tests the code and understands it.</b> Copying code you don't understand is not coding.</p></div>
+  <p class="lead" style="margin:20px 0 0"><b>Key words.</b> Tap each one.</p>
+  <div class="vocab" id="vocab"></div>
+</section>
+
+<!-- 3 watch -->
+<section class="seg" id="seg-3" data-min="8" data-title="Predict, then run" data-period="1" hidden>
+  <div class="lower"><div class="no">03</div><div class="name"><h2>Predict, then run</h2><p>Period 1 · 8 minutes · if / else in action</p></div></div>
+  <div class="grid g2">
+    <div class="card">
+      <span class="tag">The program</span>
+      <div class="codebox" id="ifCode" style="margin-top:8px"></div>
+      <label class="kv" style="margin-top:12px;font-weight:700">temperature = <b id="tval" class="pill">25</b><input type="range" id="temp" min="0" max="45" value="25" style="flex:1;min-width:160px"></label>
+    </div>
+    <div class="card">
+      <span class="tag">1 · Predict first</span>
+      <div class="row" id="pred" style="margin-top:8px"></div>
+      <span class="tag" style="margin-top:14px;display:block">2 · Run it</span>
+      <div class="row" style="margin-top:8px"><button class="btn" id="runIf" type="button">▶ Run</button></div>
+      <div class="screen" id="ifOut">…</div>
+      <p class="fb" id="ifFb" style="font-weight:700;margin:8px 0 0"></p>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:10px">Try 30 exactly. Is 30 “greater than 30”? Predict carefully!</p>
+</section>
+
+<!-- 4 brain -->
+<section class="seg" id="seg-4" data-min="10" data-title="Debug like a pro" data-period="1" hidden>
+  <div class="lower"><div class="no">04</div><div class="name"><h2>Debug like a pro</h2><p>Period 1 · 10 minutes · spot, predict, fix</p></div></div>
+  <div class="card"><span class="tag">1 · Sequence, condition or loop?</span><p style="margin:6px 0 10px;font-size:17px">These are the steps of a smart classroom. Which idea is each one?</p><div id="sortBox"></div><p class="fb" id="sortScore" style="font-weight:700;margin:8px 0 0"></p></div>
+  <div class="card" style="margin-top:14px"><span class="tag">2 · Predict</span><div class="qz" id="pq" style="margin-top:8px"></div></div>
+  <div class="card" style="margin-top:14px">
+    <span class="tag">3 · Bug report: “The fan stays ON after everyone goes home.”</span>
+    <div class="codebox" style="margin-top:8px">1  <span class="k">IF</span> temperature &gt; <span class="n">28</span>:
+2     fan = <span class="s">ON</span>
+3  <span class="k">ELSE</span>:
+4     fan = <span class="s">OFF</span></div>
+    <div class="qz" id="dq1" style="margin-top:12px"></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <span class="tag">4 · Bug report: “The light turns ON in the middle of a sunny day.”</span>
+    <div class="codebox" style="margin-top:8px">1  <span class="k">IF</span> room_dark <span class="k">OR</span> room_occupied:
+2     light = <span class="s">ON</span>
+3  <span class="k">ELSE</span>:
+4     light = <span class="s">OFF</span></div>
+    <div class="qz" id="dq2" style="margin-top:12px"></div>
+  </div>
+  <div class="def sm" style="margin-top:14px"><span class="tag">Remember</span><p><b>AND</b>: both must be true. <b>OR</b>: one is enough. One small word can make a whole program wrong.</p></div>
+</section>
+
+<!-- 5 smart classroom -->
+<section class="seg" id="seg-5" data-min="11" data-title="Smart Classroom" data-period="1" hidden>
+  <div class="lower"><div class="no">05</div><div class="name"><h2>Mission: Build a Smart Classroom</h2><p>Period 1 · 11 minutes · program, test, fix</p></div></div>
+  <p class="big">You are the programmer of a smart classroom. Your program controls the fan and the light, and saves energy.</p>
+  <div class="def sm warn" style="margin-top:0"><p>⚠️ This program has <b>2 bugs</b>. Run the 4 tests, find the bugs, and fix your program.</p></div>
+  <div class="scgrid" style="margin-top:14px">
+    <div class="card sclass">
+      <svg class="room" id="room" viewBox="0 0 600 340" role="img" aria-label="The classroom: board with the temperature, a light, a fan, a window and students">
+        <rect width="600" height="340" rx="18" fill="#FCEFC6"/>
+        <rect id="scDark" width="600" height="340" rx="18" fill="#0E1433" opacity="0"/>
+        <polygon id="scBeam" points="270,62 330,62 380,200 220,200" fill="#FFE680" opacity="0"/>
+        <rect x="40" y="40" width="200" height="120" rx="8" fill="#17503E"/>
+        <text x="140" y="80" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="17">SMART CLASSROOM</text>
+        <text id="scTemp" x="140" y="132" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="40">32°C</text>
+        <line x1="300" y1="0" x2="300" y2="34" stroke="#555" stroke-width="3"/>
+        <circle id="scBulb" cx="300" cy="48" r="16" fill="#C9C2A8"/>
+        <g transform="translate(410 80)"><g id="scFan"><ellipse cx="0" cy="-30" rx="13" ry="30" fill="#0EA5E9"/><ellipse cx="26" cy="15" rx="13" ry="30" fill="#0EA5E9" transform="rotate(120 26 15)"/><ellipse cx="-26" cy="15" rx="13" ry="30" fill="#0EA5E9" transform="rotate(240 -26 15)"/><circle r="10" fill="#475569"/></g></g>
+        <rect x="480" y="30" width="100" height="130" fill="#64748B"/>
+        <rect id="scSky1" x="488" y="38" width="38" height="54" fill="#1B2557"/><rect id="scSky2" x="534" y="38" width="38" height="54" fill="#1B2557"/><rect id="scSky3" x="488" y="98" width="38" height="54" fill="#1B2557"/><rect id="scSky4" x="534" y="98" width="38" height="54" fill="#1B2557"/>
+        <g id="scKids">
+          <circle cx="110" cy="232" r="22" fill="#EAB08A"/><rect x="82" y="254" width="56" height="32" rx="9" fill="#2563EB"/>
+          <circle cx="300" cy="232" r="22" fill="#C98B62"/><rect x="272" y="254" width="56" height="32" rx="9" fill="#16A34A"/>
+          <circle cx="490" cy="232" r="22" fill="#EAB08A"/><rect x="462" y="254" width="56" height="32" rx="9" fill="#9333EA"/>
+        </g>
+        <g fill="#B98A5F"><rect x="50" y="276" width="120" height="34" rx="6"/><rect x="240" y="276" width="120" height="34" rx="6"/><rect x="430" y="276" width="120" height="34" rx="6"/></g>
+        <g fill="#64748B"><rect x="58" y="310" width="8" height="26"/><rect x="154" y="310" width="8" height="26"/><rect x="248" y="310" width="8" height="26"/><rect x="344" y="310" width="8" height="26"/><rect x="438" y="310" width="8" height="26"/><rect x="534" y="310" width="8" height="26"/></g>
+        <text id="scWarn" x="300" y="210" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#B91C1C" opacity="0"></text>
+      </svg>
+      <div class="outs" id="outs"></div>
+    </div>
+    <div class="card">
+      <span class="tag">Sensors (the inputs)</span>
+      <label class="kv" style="margin-top:10px;font-weight:700">Temperature <b id="tIn" class="pill">32°C</b><input type="range" id="tRange" min="15" max="40" value="32" style="flex:1;min-width:140px"></label>
+      <div class="row" style="margin-top:10px"><button class="btn sm" id="occBtn" type="button"></button><button class="btn sm" id="darkBtn" type="button"></button></div>
+      <span class="tag" style="display:block;margin-top:16px">Edit your program</span>
+      <div class="pedit">
+        <label>Turn the fan on above <input type="number" id="thIn" min="15" max="40" step="1" style="width:64px"> °C</label>
+        <label><input type="checkbox" id="occIn"> …only when students are inside (<code>AND room_occupied</code>)</label>
+        <label>Light: <code>IF room_dark</code> <select id="opIn"><option>AND</option><option>OR</option></select> <code>room_occupied</code></label>
+      </div>
+      <div class="codebox" id="scCode" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">Test your program</span><p style="margin:6px 0 10px;font-size:17px">A programmer tests every situation. Run each test: if it fails, fix your program and run it again.</p><div class="tests" id="tests"></div></div>
+  <div id="scBadge" style="margin-top:14px"></div>
+</section>
+
+<!-- 6 creation lab -->
+<section class="seg" id="seg-6" data-min="35" data-title="Creation Lab" data-period="2" hidden>
+  <div class="lower"><div class="no">06</div><div class="name"><h2>Creation Lab: build your first program with AI</h2><p>Period 2 · 35 minutes · final deliverable: My First Smart System</p></div></div>
+  <p class="big">Now you know the logic. Ask Gemini to help you turn it into a real program that runs in a browser.</p>
+  <div class="card"><span class="tag">Step 1 · Ask Gemini</span>
+    <p class="prompt" id="labPrompt" style="margin-top:8px"></p>
+    <div class="row"><button class="btn" id="labCopy" type="button">📋 Copy the prompt</button><a class="btn alt" href="https://gemini.google.com/app" target="gemini" rel="noopener">↗ Open Gemini</a></div>
+    <ol class="how">
+      <li>In Gemini, paste the prompt (<b>Ctrl+V</b>) and press <b>Enter</b>.</li>
+      <li>Gemini writes HTML code. Click <b>Copy code</b> at the top of the code box.</li>
+      <li>Come back here and paste it in Step 2.</li>
+    </ol>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">Step 2 · Run your program</span>
+    <textarea id="codeIn" class="codein" rows="8" spellcheck="false" placeholder="Paste Gemini's code here (Ctrl+V). It starts with &lt;!DOCTYPE html&gt; or &lt;html&gt;."></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="runCode" type="button">▶ Run my program</button><span class="muted" id="codeInfo" style="font-size:15px"></span></div>
+    <iframe id="runBox" class="runbox" title="Your program" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" hidden></iframe>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">Step 3 · Test it like a programmer</span>
+    <p style="margin:6px 0 10px;font-size:17px">Try each situation in YOUR program. Does it work, or did you find a bug?</p>
+    <div class="ltests" id="ltests"></div>
+    <div id="bugBox" hidden style="margin-top:12px"><label class="ff"><b>Describe the bug in one sentence</b><input id="bugIn" type="text" maxlength="140" placeholder="e.g. The fan stays on when nobody is in the room."></label>
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="bugCopy" type="button">📋 Copy “fix my bug” for Gemini</button></div>
+      <p class="muted" style="font-size:15px;margin:6px 0 0">Paste it in the same Gemini chat, copy the new code, paste it in Step 2 and run it again.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">Step 4 · Add a new feature</span>
+    <p style="margin:6px 0 10px;font-size:17px">Pick a feature, ask Gemini to add it, then paste the new code in Step 2 and run it.</p>
+    <div class="chips" id="featChips"></div>
+    <label class="ff" style="margin-top:10px"><b>Or write your own feature</b><input id="featOwn" type="text" maxlength="140" placeholder="e.g. Show a smiley face when the room uses no energy."></label>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="featCopy" type="button">📋 Copy “add my feature” for Gemini</button><label class="pdone"><input type="checkbox" id="featOk"> My new feature works</label></div>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">Step 5 · Understand your code</span>
+    <label class="ff" style="margin-top:8px"><b>Find one <code>if</code> line in your code and copy it here</b><input id="ifLine" type="text" maxlength="200" placeholder="e.g. if (temp > 28 &amp;&amp; occupied) {"></label>
+    <label class="ff"><b>What does it do? Say it in your own words</b><input id="ifWhy" type="text" maxlength="200" placeholder="If it is hotter than 28 and students are inside, the fan…"></label>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">Step 6 · Save My First Smart System</span>
+    <p style="margin:6px 0 10px;font-size:17px">Save the code from Step 2 in your folder. You can open it as a real page and show your family.</p>
+    <div class="row"><button class="btn" id="saveCode" type="button">💾 Save it in my folder</button><button class="btn alt" id="dlCode" type="button">⬇ Download my program (.html)</button></div>
+    <p class="fmsg" id="saveMsg"></p>
+    <div id="smartSlot" style="margin-top:10px"></div>
+  </div>
+  <div id="labBadge" style="margin-top:14px"></div>
+</section>
+
+<!-- 7 reflect -->
+<section class="seg" id="seg-7" data-min="10" data-title="Reflect" data-period="2" hidden>
+  <div class="lower"><div class="no">07</div><div class="name"><h2>Quiz and reflect</h2><p>Period 2 · 10 minutes</p></div></div>
+  <div class="qz" id="quiz"></div>
+  <div class="card reflect" style="margin-top:14px"><span class="tag">Exit ticket</span><label class="ttl" for="exit" style="display:block">Why must you test code that an AI wrote for you?</label><textarea id="exit" placeholder="Because…"></textarea></div>
+  <div class="home" style="margin-top:14px"><b>🏠 Home challenge (optional)</b><p style="margin:6px 0 0">Open My First Smart System at home. Ask someone in your family to test it: can they find a bug? Then think: which other room could be smart, and what would its IF rules be?</p></div>
+  <p class="note">Next week: Reinvent the School. You find a real problem to solve.</p>
+</section>
+
+</main>
+<nav class="rail" aria-label="Lesson segments">
+  <div class="wrap">
+    <button class="btn sm alt" id="prev" type="button" aria-label="Previous segment">←</button>
+    <div class="steps" id="steps"></div>
+    <button class="btn sm" id="next" type="button">Next →</button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+window.P = (function(){
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => e.append(c)); return e; };
+const store = { raw(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } } };
+/* ---------- the year project: two teams, each kid owns one part ---------- */
+const TEAMS = {
+  school: {key:"school", name:"Reinvent the School", site:"School 2040", emoji:"🏫", goal:"Design the school of tomorrow",
+    world:"our school, Evergreen, in the year 2040", podcast:"the School 2040 podcast", video:"a promo video for the school of tomorrow", look:"a bright, friendly school in Lebanon in the year 2040",
+    parts:[["The classroom","Where and how we learn: desks, screens, light, sound"],["The library","Books, reading corners, quiet, research"],["The canteen","Healthy food, no waste, where we eat together"],["Playground and sports","Games, fields, breaks, team sports"],["The science lab","Experiments, robots, discovering"],["Art and music studio","Drawing, making, singing, performing"],["Getting to school","Buses, bikes, walking, safety"],["The school day","Timetable, homework, exams, breaks"],["Wellbeing corner","Feeling calm, friendship, getting help"],["The school garden","Plants, outdoor lessons, animals"]]},
+  planet: {key:"planet", name:"The Future of Our Planet", site:"Planet 2050", emoji:"🌍", goal:"Create a better world with AI",
+    world:"Lebanon, on planet Earth, in the year 2050", podcast:"the Planet 2050 awareness podcast", video:"a short environmental documentary", look:"a green, clean future Lebanon in the year 2050",
+    parts:[["Clean energy","Sun, wind and power for every home"],["Water","Clean water for everyone, saving every drop"],["Waste and recycling","Less trash, sorting, reusing"],["Clean air","No smoke, less pollution, breathing well"],["Transport","Buses, trains, bikes and clean cars"],["Cities and homes","Green buildings, parks, cool streets"],["Food and farming","Growing food, eating well, no food waste"],["Oceans and beaches","Clean sea, no plastic, sea life"],["Forests and animals","Trees, the cedars, wildlife"],["Weather and climate","Heat waves, storms, being ready"]]}
+};
+const rawSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+function me(){
+  const t = store.raw("ch1-team"), T = TEAMS[t] || null, p = store.raw("ch1-part"), P = T && T.parts.find(x => x[0] === p);
+  return {team:T ? t : null, T, part:P ? P[0] : null, about:P ? P[1] : ""};
+}
+/* a small "my team · my part" bar any chapter can show; changing it is saved for every chapter */
+function picker(box, onChange){
+  function draw(){
+    const m = me();
+    const teamBtns = Object.values(TEAMS).map(T => el("button", {class:"teambtn", type:"button", "aria-pressed":String(m.team === T.key), onclick:() => { rawSet("ch1-team", T.key); if (!TEAMS[T.key].parts.some(x => x[0] === store.raw("ch1-part"))) rawSet("ch1-part", null); draw(); if (onChange) onChange(); }}, T.emoji + " " + T.name));
+    const sel = el("select", {"aria-label":"My part of the project"}, el("option", {value:""}, m.T ? "Choose your part…" : "Choose a team first"), ...(m.T ? m.T.parts.map(([n, d]) => el("option", {value:n}, n + " · " + d)) : []));
+    sel.value = m.part || ""; sel.disabled = !m.T;
+    sel.addEventListener("change", () => { rawSet("ch1-part", sel.value || null); draw(); if (onChange) onChange(); });
+    box.replaceChildren(el("span", {class:"tag"}, "My project"), el("div", {class:"teamrow"}, ...teamBtns), el("label", {class:"partlbl"}, "My part", sel),
+      m.part ? el("p", {class:"partnow"}, "You are building ", el("b", null, m.part), " for ", el("b", null, m.T.site), ".") : el("p", {class:"partnow muted"}, "Pick your team and your part. Ask your teacher if you are not sure."));
+  }
+  draw();
+}
+/* fill {part}, {site}, {world}, {about}, {look}, {podcast}, {video}, {team} in a text */
+function fill(t){ const m = me(), T = m.T || TEAMS.school; return t.replace(/\{part\}/g, m.part ? m.part.replace(/^The /, "the ") : "my part").replace(/\{site\}/g, T.site).replace(/\{world\}/g, T.world).replace(/\{about\}/g, m.about || "").replace(/\{look\}/g, T.look).replace(/\{podcast\}/g, T.podcast).replace(/\{video\}/g, T.video).replace(/\{team\}/g, T.name); }
+return {TEAMS, me, picker, fill, rawSet};
+})();
+
+/* options that fit each part: places, things and looks */
+window.PARTKIT = {
+  "The classroom": {icon:"🏫", places:["a futuristic classroom","a classroom in the clouds","a glass classroom in a forest","a classroom under the sea"], things:["glowing glass desks with holograms","giant interactive screens on the walls","a holographic robot teacher","desks that float","VR headsets on every desk","walls that turn into any place in the world","plants growing from the ceiling","a robot that hands out snacks"], looks:["blue and glowing","white and clean","full of plants","colourful and fun"]},
+  "The library": {icon:"📚", places:["a giant library of the future","a library inside a huge tree","a floating library","a library in a cave of crystals"], things:["books that glow and talk","flying bookshelves","glowing reading pods","a robot librarian","holograms that act out stories","a slide between the floors","floating bean bags"], looks:["warm and cosy","magical and glowing","wood and plants","space-themed"]},
+  "The canteen": {icon:"🍽️", places:["a futuristic school canteen","a canteen on the roof","a canteen inside a greenhouse"], things:["robot chefs","food printers making healthy meals","vegetables growing on the walls","plates you can eat","a smoothie robot","tables that clean themselves","a conveyor belt of fruit"], looks:["bright and fresh","green and natural","shiny and modern","colourful and fun"]},
+  "Playground and sports": {icon:"⚽", places:["a playground of the future","a floating sports field","a sky playground on the roof","a giant dome stadium"], things:["anti-gravity football","robot goalkeepers","trampolines that bounce you high","climbing walls that move","a giant slide from the roof","hoverboards","a glowing football pitch","fountains to cool down"], looks:["bright colours","glowing neon","green and natural","shiny and modern"]},
+  "The science lab": {icon:"🔬", places:["a futuristic science lab","a lab on a space station","an underwater lab"], things:["robot arms helping students","hologram planets and atoms","glowing test tubes","a 3D printer making inventions","microscopes that project on the wall","a robot dinosaur skeleton","a tiny weather machine"], looks:["blue and glowing","white and clean","colourful and fun"]},
+  "Art and music studio": {icon:"🎨", places:["an art and music studio of the future","a studio full of light","an open-air stage in the sky"], things:["walls you can paint with light","instruments that glow when played","a hologram orchestra","a dancing robot","3D-pen sculptures","a recording booth in a bubble"], looks:["rainbow colours","glowing neon","warm and cosy"]},
+  "Getting to school": {icon:"🚌", places:["a school bus stop of the future","the road to school in 2040","the sky above the school"], things:["flying school buses","solar bikes","moving walkways","a cable car to school","self-driving pods","glowing safe crossings","robot crossing guards"], looks:["bright yellow","glass and white","glowing neon"]},
+  "The school day": {icon:"🕒", places:["a school morning in 2040","a learning garden","a school with no walls"], things:["a hologram timetable in the air","lessons on virtual trips around the world","nap pods","a friendly AI study coach","long breaks outside","robots that help with homework (but don't cheat!)"], looks:["calm and bright","colourful and fun","full of plants"]},
+  "Wellbeing corner": {icon:"💚", places:["a calm wellbeing corner","a quiet garden room","a room with a view of the sea"], things:["lights that change colour with your mood","a robot friend to talk to","soft floating chairs","a little waterfall","plants and fish tanks","music bubbles"], looks:["soft and calm","green and natural","pastel colours"]},
+  "The school garden": {icon:"🌱", places:["a school garden of the future","a garden tower","a garden on the roof"], things:["gardening drones","robot bees","giant vegetables","a greenhouse dome","a pond with fish","an outdoor classroom under the trees","flowers that catch the rain"], looks:["green and natural","colourful flowers","glowing at night"]},
+  "Clean energy": {icon:"⚡", places:["a city powered by the sun","wind farms on the mountains","solar islands in the sea"], things:["solar panels on every roof","giant wind turbines","glowing energy towers","streets that make electricity when you walk","solar trees","energy from ocean waves","a battery as big as a building"], looks:["shiny and modern","glowing blue","green and natural"]},
+  "Water": {icon:"💧", places:["a city that saves every drop","a clean lake in the mountains","a city that catches the rain"], things:["rain-catching roofs","machines that make water from the air","clean fountains everywhere","smart taps","a robot that cleans rivers","floating water gardens"], looks:["blue and sparkling","glass and white","green and natural"]},
+  "Waste and recycling": {icon:"♻️", places:["a recycling city","a zero-waste market","a beach with no rubbish"], things:["recycling robots","bins that sort by themselves","buildings made of recycled plastic","a machine that turns rubbish into energy","repair shops for everything","compost gardens"], looks:["colourful recycled materials","shiny and new","green and natural"]},
+  "Clean air": {icon:"🌬️", places:["a city with clean air","a mountain town","a city full of trees"], things:["air-cleaning towers","trees on every building","electric buses","flowers that clean the air","a sky full of birds","no smoke anywhere"], looks:["fresh blue sky","green and natural","white and clean"]},
+  "Transport": {icon:"🚆", places:["a transport station of the future","a city with flying traffic","a road in the sky","a train crossing Lebanon"], things:["flying cars","a magnetic floating train","solar buses","hover bikes","self-driving pods","cable cars over the city","a tube train under the sea","sky bridges for bikes"], looks:["glass and white","bright colours","shaped like animals","glowing neon"]},
+  "Cities and homes": {icon:"🏙️", places:["a green city of the future","a neighbourhood of eco-houses","a city of floating buildings"], things:["towers covered in gardens","round eco-houses","floating buildings","parks on every roof","homes that grow their own food","streets with no cars"], looks:["white and green","rainbow coloured","shiny glass","made of wood"]},
+  "Food and farming": {icon:"🌾", places:["a smart farm","a farm tower in the city","a farm under a glass dome"], things:["farming robots","vegetables growing in towers","gardening drones","fish and plant gardens","a robot that picks fruit","a market with no plastic"], looks:["green and fresh","colourful fruit","shiny and modern"]},
+  "Oceans and beaches": {icon:"🌊", places:["a clean beach on the Mediterranean","an underwater city","a coral reef"], things:["ocean-cleaning boats","robot fish that eat plastic","glowing coral","dolphins and sea turtles","underwater gardens","a floating beach park"], looks:["turquoise and sparkling","glowing at night","colourful sea life"]},
+  "Forests and animals": {icon:"🌲", places:["a forest of cedar trees","the mountains with cedar trees","a wildlife park"], things:["cedar trees","forest-guard drones","bridges for animals over the roads","birds and butterflies","a hospital for trees","eagles in the sky"], looks:["green and natural","misty and magical","sunny and golden"]},
+  "Weather and climate": {icon:"🌦️", places:["a city ready for storms","a cool city in a heat wave","a weather station on the mountain"], things:["weather robots","shade trees on every street","cooling mist towers","storm shields","a giant weather screen","rainbows after the rain"], looks:["dramatic sky","bright and safe","glowing blue"]}
+};
+
+/* ---------- My folder: every picture and video is saved in the app (Supabase storage) ---------- */
+window.PICKINDS = {
+  big:{label:"Big picture of my world", help:"Your whole future world, seen from far. It goes at the top of your web page.", camera:"wide view"},
+  close:{label:"Close-up of my best idea", help:"Zoom in on your best idea: pick only 1 or 2 things.", camera:"close-up"},
+  char:{label:"My character", help:"The hero of your story in your future world. A cartoon, never a real person.", camera:"from a student's eyes", who:true},
+  robot:{label:"A robot or invention", help:"One amazing robot or machine from your future, shown up close.", camera:"close-up", extra:"one amazing robot or invention in the middle of the picture"},
+  poster:{label:"A poster", help:"A bold poster picture for your design. Leave empty space: you add the words later.", camera:"wide view", extra:"bold poster style with empty space at the top for a title"},
+  before:{label:"Before and after", help:"One picture in two halves: today on the left, the future on the right.", camera:"wide view", extra:"split in two halves: on the left the same place today, on the right the same place in the future"},
+  map:{label:"A map from above", help:"Your future place seen from the sky, like a game map.", camera:"from the sky, like a drone", extra:"seen from straight above, like a colourful game map"},
+  inside:{label:"Inside view", help:"Step inside your design and look around.", camera:"from inside, looking out of a window", extra:"seen from inside, with lots of detail"}
+};
+window.F = (function(){
+const DN = n => ({1:1, 13:2, 2:3, 3:4, 10:5, 11:6, 12:7, 18:8, 17:9, 19:10})[n] || n; /* file number → chapter number (AI Creators, 10 chapters) */
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
+const raw = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+const ready = () => new Promise(r => document.readyState === "complete" ? r() : addEventListener("load", () => r(), {once:true}));
+const cfg = () => window.EVG_CLOUD || {};
+const on = () => !!(cfg().url && cfg().key);
+const acc = () => raw("ai-lab-session");
+const base = () => cfg().url.replace(/\/+$/, "");
+const hdr = (extra) => Object.assign({"apikey": cfg().key}, /^eyJ/.test(cfg().key) ? {"Authorization": "Bearer " + cfg().key} : {}, extra || {});
+async function rpc(fn, args){
+  const r = await fetch(base() + "/rest/v1/rpc/" + fn, {method:"POST", headers:hdr({"Content-Type":"application/json"}), body:JSON.stringify(args || {})});
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+  if (!r.ok) throw {code:(j && j.message) || ("http_" + r.status)};
+  return j;
+}
+const url = path => base() + "/storage/v1/object/public/creations/" + path.split("/").map(encodeURIComponent).join("/");
+const view = path => new URL("view.html?p=" + encodeURIComponent(path).replace(/%2F/g, "/"), location.href).href; /* a page opens as a real website */
+const link = f => /html/.test(f.mime || "") || /\.html?$/.test(f.path) ? view(f.path) : url(f.path);
+const EXT = {"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","audio/mpeg":"mp3","audio/mp4":"m4a","audio/wav":"wav","audio/webm":"weba","text/html":"html"};
+const extOf = (mime, name) => EXT[mime] || ((name || "").split(".").pop() || "bin").toLowerCase().slice(0, 5);
+let cache = null;
+async function list(force){
+  if (!on() || !acc()) return [];
+  if (cache && !force) return cache;
+  cache = await rpc("ailab_my_files", {p_token:acc().token}); return cache;
+}
+async function upload(file, slot, label){
+  if (!on() || !acc()) throw {code:"offline"};
+  if (file.size > 30 * 1024 * 1024) throw {code:"too_big"};
+  let mime = file.type || ""; if (!mime && /\.html?$/i.test(file.name)) mime = "text/html";
+  const ticket = await rpc("ailab_upload_ticket", {p_token:acc().token, p_slot:slot});
+  const path = ticket + "/" + slot + "." + extOf(mime, file.name);
+  const r = await fetch(base() + "/storage/v1/object/creations/" + path, {method:"POST", headers:hdr({"Content-Type":mime || "application/octet-stream", "x-upsert":"false"}), body:file});
+  if (!r.ok){ let m = ""; try { m = (await r.json()).message || ""; } catch(e){} throw {code:/mime|type/i.test(m) ? "bad_type" : /size|large/i.test(m) ? "too_big" : "upload_failed", detail:m}; }
+  await rpc("ailab_file_add", {p_token:acc().token, p_ticket:ticket, p_path:path, p_label:label || slot, p_mime:mime, p_size:file.size});
+  cache = null; return list(true);
+}
+async function remove(slot){ await rpc("ailab_file_remove", {p_token:acc().token, p_slot:slot}); cache = null; return list(true); }
+const MSG = {offline:"Saving files needs the class login. Open the course from the class link and log in.", too_big:"This file is bigger than 30 MB. Download it again from Adobe in a smaller size.", bad_type:"This kind of file is not allowed. Use a picture (png, jpg) or your page (html).", not_logged_in:"Please log in again on the home page.", upload_failed:"The upload did not work. Check the internet and try again.", too_many_tries:"Too many uploads in one hour. Wait a bit."};
+const fileName = f => f.slot + "." + extOf(f.mime, f.path);
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+function preview(f){
+  const u = url(f.path);
+  if (/^image\//.test(f.mime)) return el("img", {src:u, alt:f.label, class:"fprev", loading:"lazy"});
+  if (/^video\//.test(f.mime)) return el("video", {src:u, controls:"", preload:"metadata", class:"fprev"});
+  if (/^audio\//.test(f.mime)) return el("audio", {src:u, controls:"", class:"faud"});
+  return el("a", {href:view(f.path), target:"_blank", rel:"noopener", class:"fpage"}, "🌐 Open my page");
+}
+/* one upload box for one slot: [{slot, label, accept}] */
+function slotBox(box, s, onDone){
+  const inp = el("input", {type:"file", accept:s.accept || "image/*,video/*", hidden:""});
+  const msg = el("p", {class:"fmsg"});
+  async function draw(){
+    let files = []; try { files = await list(); } catch(e){}
+    const f = files.find(x => x.slot === s.slot);
+    box.replaceChildren(el("div", {class:"fhead"}, el("b", null, s.label), el("code", null, f ? fileName(f) : s.slot + (s.accept && s.accept.includes("html") ? ".html" : s.accept && s.accept.startsWith("video") ? ".mp4" : ".png"))),
+      f ? preview(f) : el("div", {class:"fempty"}, on() ? "Not saved yet" : "Log in to save files"),
+      el("div", {class:"row"}, el("button", {class:"btn sm" + (f ? " alt" : ""), type:"button", disabled: on() ? null : "", onclick:() => inp.click()}, f ? "Replace" : "⬆ Upload"), f ? el("span", {class:"muted", style:"font-size:13px"}, "Saved · " + kb(f.size)) : null),
+      msg, inp);
+  }
+  inp.addEventListener("change", async () => {
+    const file = inp.files[0]; if (!file) return;
+    msg.textContent = "Saving " + file.name + "…"; msg.className = "fmsg";
+    try { await upload(file, s.slot, s.label); msg.textContent = "✓ Saved in your folder!"; msg.className = "fmsg ok"; await draw(); if (onDone) onDone(s.slot); document.dispatchEvent(new CustomEvent("evg-files", {detail:"slot"})); }
+    catch(e){ msg.textContent = MSG[e.code] || ("Problem: " + (e.code || "unknown")); msg.className = "fmsg no"; }
+  });
+  box.classList.add("fslot"); box.dataset.slot = s.slot;
+  ready().then(draw);
+  document.addEventListener("evg-files", e => { if (e.detail !== "slot") draw(); });
+  return {draw};
+}
+/* the kid's whole folder: what should be in it, and what is saved */
+function plan(){
+  const kinds = ["big"], K = window.PICKINDS || {};
+  return kinds.map(k => ({slot:k, label:k === "big" ? "My Advertisement Poster" : (K[k] && K[k].label) || k, ch:11, accept:"image/*"})).concat([
+    {slot:"license", label:"My AI Driving License", ch:13, accept:"image/png"}, {slot:"video", label:"My AI Commercial", ch:11, accept:"video/*"}, {slot:"smart", label:"My First Smart System", ch:12, accept:".html,text/html"}, {slot:"site", label:"My page", ch:18, accept:".html,text/html"}, {slot:"app1", label:"My app · Version 1", ch:17, accept:".html,text/html"}, {slot:"page", label:"My app · Version 2", ch:19, accept:".html,text/html"}]);
+}
+function folder(box, now){
+  async function draw(){
+    let files = []; let err = ""; try { files = await list(true); } catch(e){ err = MSG[e.code] || ""; }
+    const P = plan(), have = s => files.find(f => f.slot === s.slot), n = P.filter(have).length;
+    box.replaceChildren(...[el("span", {class:"tag"}, "📁 My folder · saved in the app"),
+      el("ul", {class:"files2"}, ...P.map(s => { const f = have(s); return el("li", {class:(f ? "ok" : "") + (s.ch === now ? " now" : "")}, el("b", null, f ? "✓" : s.ch === now ? "→" : "○"), el("span", null, f ? el("a", {href:link(f), target:"_blank", rel:"noopener"}, el("code", null, fileName(f))) : el("code", null, s.slot), " ", s.label), (!f && on() && acc() && (!now || s.ch <= now) && !(box.closest("dialog") == null && document.querySelector('.fslot[data-slot="' + s.slot + '"]'))) ? addBtn(s) : el("small", null, f || !now || s.ch <= now ? (!f && document.querySelector('.fslot[data-slot="' + s.slot + '"]') ? "↑ Upload above" : "Ch " + DN(s.ch)) : "later · Ch " + DN(s.ch))); })),
+      el("p", {class:"muted", style:"margin:4px 0 0;font-size:14px"}, on() ? n + " of " + P.length + " saved. Your teacher can see your folder." : "Log in from the class link to save your files in the app."),
+      err ? el("p", {class:"fmsg no"}, err) : null,
+      on() && files.length ? el("div", {class:"row", style:"margin-top:6px"}, el("button", {class:"btn sm alt", type:"button", onclick:() => zip(files, (acc() && acc().username) || "my-folder")}, "⬇ Download my whole folder")) : null].filter(Boolean));
+  }
+  function addBtn(s){
+    const inp = el("input", {type:"file", accept:s.accept, hidden:""});
+    const b = el("button", {class:"btn sm alt fadd", type:"button", title:"Add your " + s.label.toLowerCase() + " here (from Chapter " + DN(s.ch) + ")", onclick:() => inp.click()}, "⬆ Add");
+    inp.addEventListener("change", async () => { const file = inp.files[0]; if (!file) return; b.disabled = true; b.textContent = "Saving…";
+      try { await upload(file, s.slot, s.label); await draw(); document.dispatchEvent(new CustomEvent("evg-files")); }
+      catch(e){ b.disabled = false; b.textContent = "⬆ Add"; box.querySelector(".fmsg.no")?.remove(); box.append(el("p", {class:"fmsg no"}, MSG[e.code] || ("Problem: " + (e.code || "unknown")))); } });
+    return el("span", {class:"fadds"}, b, inp);
+  }
+  ready().then(draw);
+  document.addEventListener("evg-files", () => draw());
+  return {draw};
+}
+/* zip: same file names as the web page uses */
+function loadZip(){ return window.JSZip ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function zip(files, name, groups){
+  await loadZip(); const z = new JSZip();
+  const sets = groups || [[name, files]];
+  for (const [folderName, fs] of sets){ const d = z.folder(folderName); for (const f of fs){ const r = await fetch(url(f.path)); d.file(fileName(f), await r.blob()); } }
+  const blob = await z.generateAsync({type:"blob"}); const a = el("a", {href:URL.createObjectURL(blob), download:name + ".zip"}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+return {on, list, upload, remove, url, view, link, slotBox, folder, plan, zip, fileName, kb, preview, ready, rpc, MSG};
+})();
+
+/* ---------- chip prompt builder: kids choose, the prompt builds itself ---------- */
+window.B = (function(){
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
+const join = a => { a = (a || []).filter(Boolean); return a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
+/* spec: [{id, title, hint, one:true | max:n, opts:[..] or () => [..], icon}, {id, title, text:true, ph}, {id, label, toggle:true}] */
+const empty = (s, S) => { const v = S[s.id]; return s.text ? !(v || "").trim() : s.one ? !v : !(v || []).length; };
+const nm = s => s.name || (s.title.includes("·") ? s.title.split("·")[0] : s.title).replace(/[?…]/g, "").trim();
+const isReq = s => !s.text && !s.toggle && s.optional !== true;
+function missing(spec, S){ return spec.filter(s => isReq(s) && (!s.when || s.when(S)) && empty(s, S)); }
+function make(box, spec, S, onChange){
+  const opts = s => typeof s.opts === "function" ? s.opts() : s.opts;
+  function draw(){
+    box.replaceChildren(...spec.filter(s => !s.when || s.when(S)).map(s => {
+      if (s.text){ const i = el(s.long ? "textarea" : "input", {placeholder:s.ph || "", rows:s.long ? "3" : null, "aria-label":s.title}); i.value = S[s.id] || ""; i.addEventListener("input", () => { S[s.id] = i.value; onChange(false); });
+        return el("div", {class:"bsec"}, el("h4", null, s.title, s.hint ? el("small", null, s.hint) : null), i); }
+      if (s.toggle){ const c = el("input", {type:"checkbox"}); c.checked = !!S[s.id]; c.addEventListener("change", () => { S[s.id] = c.checked; onChange(true); });
+        return el("label", {class:"wow"}, c, el("span", null, s.label)); }
+      const list = opts(s), cur = S[s.id];
+      if (s.one && cur && !list.includes(cur) && !s.keep) S[s.id] = "";
+      if (!s.one && Array.isArray(cur)) S[s.id] = cur.filter(x => list.includes(x));
+      const on = x => s.one ? S[s.id] === x : (S[s.id] || []).includes(x);
+      const need = isReq(s) && empty(s, S);
+      return el("div", {class:"bsec" + (need ? " need" : ""), "data-id":s.id}, el("h4", null, (s.icon ? s.icon + " " : "") + s.title, need ? el("small", {class:"reqtag"}, "⬅ choose" + (s.one ? " one" : "")) : s.hint || s.max ? el("small", null, s.hint || ("pick up to " + s.max)) : null),
+        el("div", {class:"chips"}, ...list.map(x => el("button", {class:"chip", type:"button", "aria-pressed":String(on(x)), onclick:() => {
+          if (s.one) S[s.id] = S[s.id] === x ? "" : x;
+          else { const a = S[s.id] || []; S[s.id] = a.includes(x) ? a.filter(y => y !== x) : (s.max && a.length >= s.max ? a.slice(1) : a).concat(x); }
+          onChange(true); }}, x))));
+    }));
+  }
+  draw();
+  return {draw};
+}
+/* how complete is the prompt: 0..5 stars */
+function power(spec, S){
+  let n = 0, t = 0;
+  spec.forEach(s => { if (s.toggle) return; t++; const v = S[s.id]; if (s.text ? (v || "").trim().length > 3 : s.one ? !!v : (v || []).length) n++; });
+  const p = t ? Math.round(n / t * 5) : 0;
+  return missing(spec, S).length ? Math.min(p, 2) : p;
+}
+function meter(box, spec, S){
+  const p = power(spec, S);
+  const miss = missing(spec, S);
+  box.replaceChildren(el("span", {class:"tag"}, "Prompt power"), el("b", null, "★".repeat(p) + "☆".repeat(5 - p)), el("span", {class:"muted"}, miss.length ? "Missing: " + miss.map(nm).join(", ") + ". Choose it to unlock your prompt." : p >= 5 ? "Super prompt!" : p >= 3 ? "Good. Choose a bit more." : "Choose more options to make it strong."));
+}
+function guard(spec, S, box, toast){
+  const miss = missing(spec, S); if (!miss.length) return true;
+  const t = "First choose: " + miss.map(nm).join(", ") + ".";
+  if (toast) toast(t);
+  const sec = box && box.querySelector('[data-id="' + miss[0].id + '"]'); if (sec){ sec.scrollIntoView({behavior:"smooth", block:"center"}); sec.classList.add("flash"); setTimeout(() => sec.classList.remove("flash"), 1500); }
+  return false;
+}
+/* the prompt box: shows a clear warning instead of a prompt with gaps */
+function show(pre, spec, S, text){ const miss = missing(spec, S); pre.classList.toggle("blocked", miss.length > 0); pre.textContent = miss.length ? "⚠ Your prompt is not ready yet.\nChoose: " + miss.map(nm).join(", ") + "." : text; }
+/* lock a copy button until every box is chosen */
+function lock(btn, spec, S, extra){ const miss = missing(spec, S), ok = !miss.length && (extra === undefined || extra);
+  btn.disabled = !ok; btn.title = ok ? "" : "Choose everything first"; btn.classList.toggle("locked", !ok); return ok; }
+return {make, power, meter, join, missing, guard, show, lock};
+})();
+
+window.K = (function(){
+const $ = s => document.querySelector(s);
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => { if (c != null && c !== false) e.append(c); }); return e; };
+let PFX = "k";
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(PFX + "-" + k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(PFX + "-" + k, JSON.stringify(v)); } catch(e){} }, raw(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } } };
+let segs = [], cur = 0, stepBtns = [], left = 0, tick = null, tt;
+const fmt = s => (s < 0 ? "-" : "") + String(Math.floor(Math.abs(s)/60)).padStart(2,"0") + ":" + String(Math.abs(s)%60).padStart(2,"0");
+function resetClock(){ clearInterval(tick); tick = null; left = (+segs[cur].dataset.min) * 60; $("#clock").textContent = fmt(left); $("#clock").classList.remove("late"); $("#clockBtn").textContent = "Start"; }
+function go(i){
+  cur = Math.max(0, Math.min(segs.length - 1, i));
+  segs.forEach((s, k) => s.hidden = k !== cur);
+  stepBtns.forEach((b, k) => { b.classList.toggle("done", k < cur); if (k === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  $("#next").textContent = cur === segs.length - 1 ? "Done" : "Next →";
+  $("#prev").disabled = cur === 0;
+  if (location.hash !== "#" + segs[cur].id) history.replaceState(null, "", "#" + segs[cur].id);
+  resetClock(); window.scrollTo(0, 0);
+}
+function init(prefix, p2){
+  PFX = prefix; segs = [...document.querySelectorAll(".seg")];
+  const box = $("#steps");
+  segs.forEach((s, i) => { if (i && s.dataset.period !== segs[i - 1].dataset.period) box.append(el("span", {class:"pdiv", "aria-hidden":"true"}, "P" + s.dataset.period)); box.append(el("button", {class:"step", type:"button", onclick:() => go(i)}, el("b", null, String(i+1).padStart(2,"0")), el("span", {class:"t"}, s.dataset.title))); });
+  stepBtns = [...box.querySelectorAll(".step")];
+  $("#prev").onclick = () => go(cur - 1); $("#next").onclick = () => go(cur + 1);
+  addEventListener("keydown", e => { if (e.target.matches("textarea,input,select")) return; if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
+  addEventListener("hashchange", () => { const i = segs.findIndex(s => "#" + s.id === location.hash); if (i >= 0 && i !== cur) go(i); });
+  $("#clockBtn").onclick = () => { if (tick){ clearInterval(tick); tick = null; $("#clockBtn").textContent = "Start"; return; } $("#clockBtn").textContent = "Pause"; tick = setInterval(() => { left--; $("#clock").textContent = fmt(left); $("#clock").classList.toggle("late", left < 0); }, 1000); };
+}
+function start(){ const s = segs.findIndex(x => "#" + x.id === location.hash); go(s >= 0 ? s : 0); }
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2400); }
+async function copy(text, selectEl, where){
+  try { await navigator.clipboard.writeText(text); toast("Copied. Now paste it into " + (where || "the AI") + "."); }
+  catch(e){ if (selectEl){ if (selectEl.select) { selectEl.focus(); selectEl.select(); } else { const r = document.createRange(); r.selectNodeContents(selectEl); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } } toast("Press Ctrl+C to copy the selected text."); }
+}
+function checklist(id, items, compact){
+  const saved = store.get(id) || [];
+  $("#" + id).replaceChildren(...items.map(([title, body], i) => {
+    const cb = el("input", {type:"checkbox", id: id + "-" + i}); cb.checked = !!saved[i];
+    const li = el("li", {class: cb.checked ? "ok" : ""}, el("label", {for: id + "-" + i}, cb, el("span", null, el("b", null, title), body ? el("span", {class:"how"}, body) : "")));
+    cb.addEventListener("change", () => { saved[i] = cb.checked; store.set(id, saved); li.classList.toggle("ok", cb.checked); $("#" + id).dispatchEvent(new Event("change")); });
+    return li; }));
+  return { tick(i){ if (saved[i]) return; const cb = document.getElementById(id + "-" + i); if (!cb) return; cb.checked = true; saved[i] = true; store.set(id, saved); cb.closest("li").classList.add("ok"); $("#" + id).dispatchEvent(new Event("change")); } };
+}
+const {TEAMS, me, picker, fill, rawSet} = window.P;
+return {$, el, store, init, start, toast, copy, checklist, TEAMS, me, picker, fill, rawSet};
+})();
+
+</script>
+<script>
+/* AI Explorers: small shared helpers for the weekly chapters (call X.setup() after K.init) */
+window.X = (function(){
+  let el, store, $;
+  function setup(){ ({el, store, $} = K); }
+  /* progress record for the home page: store "prog" = [true, false, ...] */
+  function prog(n){ const p = store.get("prog") || Array(n).fill(false); return i => { if (p[i]) return; p[i] = true; store.set("prog", p); }; }
+  /* tap a word to see its meaning */
+  function vocab(box, words){ box.replaceChildren(...words.map(([w, m]) => { const b = el("button", {class:"vw", type:"button"}, el("b", null, w), el("span", null, "Tap to see")); b.onclick = () => { b.classList.add("open"); b.querySelector("span").textContent = m; }; return b; })); }
+  /* sort each item into one category; instant feedback */
+  function sort(box, items, cats, scoreEl, onAll){
+    let ok = 0, n = 0;
+    box.replaceChildren(...items.map(([t, a, why]) => { const fb = el("p", {class:"fb"}), c = el("div", {class:"si"}); let d = false;
+      c.append(el("p", null, t), el("div", {class:"row"}, ...cats.map(([k, l]) => el("button", {class:"btn sm alt", type:"button", onclick:() => { if (d) return; d = true; n++; const g = k === a; if (g) ok++;
+        c.classList.add(g ? "ok" : "no"); fb.textContent = (g ? "✓ Right. " : "✗ Not quite: " + cats.find(x => x[0] === a)[1] + ". ") + (why || ""); if (scoreEl) scoreEl.textContent = ok + " of " + items.length; if (n === items.length && onAll) onAll(ok); }}, l))), fb);
+      return c; }));
+  }
+  /* multiple-choice quiz */
+  function quiz(box, qs, onAll){
+    let n = 0;
+    box.replaceChildren(...qs.map(([q, opts, a, why]) => { const w = el("p", {class:"why2"}); let d = false;
+      const bs = opts.map((o, i) => el("button", {class:"opt2", type:"button", onclick:() => { if (d) return; d = true; n++; bs[a].classList.add("right"); if (i !== a) bs[i].classList.add("wrong"); w.textContent = (i === a ? "✓ " : "✗ ") + why; if (n === qs.length && onAll) onAll(); }}, o));
+      return el("div", {class:"qq"}, el("h4", null, q), el("div", {class:"opts2"}, bs), w); }));
+  }
+  /* a text box saved in the student's work */
+  function keep(input, key, on){ const v = store.get(key); if (v != null) input.value = v; input.addEventListener("input", () => { store.set(key, input.value); if (on) on(input.value); }); return input; }
+  /* a form: fields [[id, label, placeholder, rows]] saved under one key */
+  function form(box, key, fields, on){
+    const S = Object.assign({}, store.get(key) || {});
+    box.replaceChildren(...fields.map(([id, label, ph, rows, hint]) => { const x = el(rows ? "textarea" : "input", Object.assign({placeholder:ph || "", "aria-label":label}, rows ? {rows:String(rows)} : {type:"text"})); x.value = S[id] || "";
+      x.addEventListener("input", () => { S[id] = x.value; store.set(key, S); if (on) on(S); });
+      return el("label", {class:"ff"}, el("b", null, label), ...(hint ? [el("span", {class:"muted", style:"font-weight:400;font-size:14px"}, hint)] : []), x); }));
+    if (on) on(S); return S;
+  }
+  /* tap the items in the right order */
+  /* tap the items in the right order: a wrong tap is refused at once, with a hint */
+  function order(box, items, onDone, hints){
+    const shuffled = items.map((t, i) => [t, i]).sort((a, b) => ((a[1] * 7 + 3) % items.length) - ((b[1] * 7 + 3) % items.length));
+    let got = [];
+    const fb = el("p", {class:"fb", style:"margin:8px 0 0;font-weight:700"}), list = el("ol", {class:"ordl"}), pool = el("div", {class:"row"}), q = el("p", {class:"ordq"});
+    function draw(){
+      const n = got.length;
+      q.textContent = n < items.length ? "Step " + (n + 1) + " of " + items.length + ": which one comes " + (n === 0 ? "FIRST" : "next") + "?" : "";
+      pool.replaceChildren(...shuffled.filter(([, i]) => !got.includes(i)).map(([t, i]) => el("button", {class:"btn sm alt", type:"button", onclick:e => {
+        if (i === got.length){ got.push(i); fb.textContent = got.length === items.length ? "✓ Perfect order!" : "✓ Yes!"; fb.style.color = "var(--green)"; draw(); if (got.length === items.length && onDone) onDone(); }
+        else { fb.textContent = "✗ Not yet. " + ((hints && hints[got.length]) || "Think: what must happen before that?"); fb.style.color = "var(--onair)"; const b = e.currentTarget; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); } }}, t)));
+      list.replaceChildren(...got.map(i => el("li", null, items[i])));
+    }
+    box.replaceChildren(q, pool, list, fb); draw();
+    return {list};
+  }
+  /* a badge */
+  function badge(box, ic, name, text){ box.replaceChildren(el("div", {class:"badgewin"}, el("span", {class:"bi"}, ic), el("div", null, el("b", null, "Badge: " + name), el("span", null, text)))); try { const b = store.raw ? null : null; } catch(e){} }
+  /* a one-page poster on a canvas, downloadable as PNG */
+  function poster(canvas, link, o){
+    const g = canvas.getContext("2d"), W = canvas.width, H = canvas.height, C = o.color || "#1E7A55";
+    g.fillStyle = "#FBF7EE"; g.fillRect(0, 0, W, H); g.fillStyle = C; g.fillRect(0, 0, W, 150);
+    g.fillStyle = "#fff"; g.font = "700 22px Arial, sans-serif"; g.textAlign = "left"; g.fillText((o.kicker || "AI EXPLORERS · EB7").toUpperCase(), 50, 52);
+    g.font = "800 50px Georgia, serif"; g.fillText(o.title || "", 50, 115);
+    let y = 200;
+    const wrap = (t, x, maxW, lh, font, color) => { g.font = font; g.fillStyle = color; const words = String(t || "").split(/\s+/); let line = ""; for (const w of words){ const test = line ? line + " " + w : w; if (g.measureText(test).width > maxW && line){ g.fillText(line, x, y); y += lh; line = w; } else line = test; } if (line){ g.fillText(line, x, y); y += lh; } };
+    (o.sections || []).forEach(([label, text]) => { if (!String(text || "").trim()) return; if (y > H - 120) return; g.fillStyle = C; g.font = "700 26px Arial, sans-serif"; g.fillText(label.toUpperCase(), 50, y); y += 42; wrap(text, 50, W - 100, 44, "32px Arial, sans-serif", "#13221C"); y += 30; });
+    g.fillStyle = "#56665E"; g.font = "20px Arial, sans-serif"; g.fillText(o.footer || ("Evergreen School · " + new Date().toLocaleDateString("en-GB")), 50, H - 40);
+    try { if (link) link.href = canvas.toDataURL("image/png"); } catch(e){}
+  }
+  /* text-to-speech with the browser's own voice (nothing is recorded or uploaded) */
+  function speak(text, opt){ try { if (!("speechSynthesis" in window)) return false; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = (opt && opt.rate) || 1; u.pitch = (opt && opt.pitch) || 1; if (opt && opt.onend) u.onend = opt.onend; if (opt && opt.onboundary) u.onboundary = opt.onboundary; speechSynthesis.speak(u); return true; } catch(e){ return false; } }
+  const words = t => (t || "").trim().split(/\s+/).filter(Boolean).length;
+  return {setup, prog, vocab, sort, quiz, keep, form, order, badge, poster, speak, words};
+})();
+
+</script>
+<script>
+(function(){
+const {$, el, store, copy} = K;
+K.init("ch12"); X.setup();
+const done = X.prog(5);
+
+/* 1 robot */
+let dry = true, ordered = false;
+const ROB = X.order($("#robotOrder"), ["Read the soil sensor", "IF the soil is dry: turn on the pump for 5 seconds", "ELSE: keep the pump off", "Wait one hour, then start again"], () => { ordered = true; $("#runRobot").disabled = false; $("#robotSays").textContent = "Now choose the soil (dry or wet) and press ▶ Run."; },
+  ["The robot must first FIND OUT if the soil is dry. How?", "Now it knows the soil. What does it do IF the soil is dry?", "And if the soil is NOT dry (ELSE)?", ""]);
+$("#soilBtn").onclick = () => { dry = !dry; $("#soilBtn").textContent = dry ? "Soil: dry 🏜️" : "Soil: wet 💧"; };
+/* run: the robot follows the steps one by one, and each step lights up */
+$("#runRobot").onclick = () => { if (!ordered) return; const lis = [...ROB.list.querySelectorAll("li")]; $("#runRobot").disabled = true; $("#plant").textContent = "🪴";
+  const say = [["🤖 Step 1: reading the soil sensor… the soil is " + (dry ? "DRY 🏜️" : "WET 💧") + "."], [dry ? "🤖 Step 2: the soil is dry, so: pump ON for 5 seconds 💦" : "🤖 Step 2: IF the soil is dry… it is NOT dry, so I skip this step."], [dry ? "🤖 Step 3: ELSE… not needed, I already watered." : "🤖 Step 3: ELSE: the pump stays OFF. No flood!"], ["🤖 Step 4: waiting one hour… then I start again from step 1."]];
+  let k = 0; const step = () => { lis.forEach((l, j) => l.classList.toggle("run", j === k)); $("#robotSays").textContent = say[k][0]; if (k === 1 && dry) $("#plant").textContent = "🪴💦"; k++;
+    if (k < 4) setTimeout(step, 1300); else setTimeout(() => { lis.forEach(l => l.classList.remove("run")); $("#runRobot").disabled = false; $("#robotSays").textContent += "  Now change the soil and run again!"; $("#l1").hidden = false; done(0); }, 1500); };
+  step(); };
+
+/* 2 */
+X.vocab($("#vocab"), [["Algorithm", "Steps, in order, to solve a problem."], ["Sequence", "Steps that happen one after another."], ["Condition", "A question with yes or no: IF this is true…"], ["If / else", "IF yes, do this. ELSE, do that."], ["Loop", "Repeat some steps many times."], ["Bug", "A mistake in a program."], ["Debug", "Finding and fixing the bug."]]);
+
+/* 3 if/else */
+let guess = null;
+const code = t => '<span class="k">IF</span> temperature &gt; <span class="n">30</span>:\n   <span class="k">SAY</span> <span class="s">"Hot day"</span>\n<span class="k">ELSE</span>:\n   <span class="k">SAY</span> <span class="s">"Cool day"</span>';
+$("#ifCode").innerHTML = code();
+$("#temp").oninput = () => { $("#tval").textContent = $("#temp").value; $("#ifOut").textContent = "…"; $("#ifFb").textContent = ""; guess = null; drawPred(); };
+function drawPred(){ $("#pred").replaceChildren(...["Hot day", "Cool day"].map(o => el("button", {class:"btn sm" + (guess === o ? "" : " alt"), type:"button", onclick:() => { guess = o; drawPred(); }}, "I think: " + o))); }
+drawPred();
+$("#runIf").onclick = () => { if (!guess){ K.toast("Predict first!"); return; } const t = +$("#temp").value, out = t > 30 ? "Hot day" : "Cool day"; $("#ifOut").textContent = out; $("#ifFb").textContent = guess === out ? "✓ You predicted right!" : "✗ Not this time: " + t + (t > 30 ? " is greater than 30." : " is NOT greater than 30."); $("#ifFb").style.color = guess === out ? "var(--green)" : "var(--onair)"; if (guess === out) done(1); };
+
+/* 4 debug like a pro */
+X.sort($("#sortBox"), [
+  ["Read the temperature, then decide, then switch the fan.", "seq", "First, then, then: steps in order."],
+  ["IF the room is dark: turn the light ON.", "cond", "IF: a decision."],
+  ["Every 10 seconds, check the sensors again.", "loop", "Again and again: a loop."],
+  ["IF nobody is inside: switch everything OFF.", "cond", "IF: a decision."],
+  ["All day long: repeat the checks.", "loop", "Repeat: a loop."]
+], [["seq", "Sequence"], ["cond", "Condition"], ["loop", "Loop"]], $("#sortScore"));
+X.quiz($("#pq"), [
+  ["temperature = 32.  IF temperature > 28: fan = ON  ELSE: fan = OFF.  What is the fan?", ["ON", "OFF"], 0, "32 is greater than 28, so the IF path runs: ON."],
+  ["temperature = 28.  IF temperature > 28: fan = ON  ELSE: fan = OFF.  What is the fan?", ["ON", "OFF"], 1, "28 is not GREATER than 28. So the ELSE path runs: OFF."],
+  ["REPEAT 3 times: SAY “Hip hip hooray!”.  How many times do you hear it?", ["1", "3", "Forever"], 1, "The loop repeats exactly 3 times."]
+]);
+X.quiz($("#dq1"), [
+  ["Why does the fan stay ON after everyone goes home?", ["Line 1 never checks if students are inside", "Line 2 should say OFF", "28 is too low"], 0, "The program only looks at the temperature. It forgot the people!"],
+  ["How do you fix line 1?", ["IF temperature > 28 AND room_occupied:", "IF temperature > 50:", "Delete the ELSE"], 0, "Now BOTH must be true: hot AND students inside."]
+]);
+X.quiz($("#dq2"), [
+  ["Which word is the bug?", ["IF", "OR", "ON"], 1, "With OR, one is enough: students inside → light ON, even in the sun."],
+  ["What should it be?", ["IF room_dark AND room_occupied:", "IF room_dark OR room_occupied OR sunny:", "IF room_occupied:"], 0, "AND: the light turns on only when it is dark AND students are inside."]
+]);
+
+/* 5 the smart classroom simulator */
+const SCD = {t:32, occ:true, dark:true, th:28, need:false, op:"OR", ran:{}};
+const SC = Object.assign({}, SCD, store.get("sc") || {}); SC.ran = SC.ran || {};
+const saveSC = () => store.set("sc", SC);
+const fanOn = (s, i) => i.t > s.th && (!s.need || i.occ);
+const lightOn = (s, i) => s.op === "AND" ? (i.dark && i.occ) : (i.dark || i.occ);
+const TESTS = [
+  ["🌙 Hot class, at night", {t:32, occ:true, dark:true}, true, true, "It is 32°C and students are inside: the fan must be ON. It is dark: the light must be ON."],
+  ["🏠 Everyone goes home", {t:32, occ:false, dark:true}, false, false, "Nobody is inside: the fan AND the light must be OFF, to save energy."],
+  ["☀️ Cool sunny morning", {t:22, occ:true, dark:false}, false, false, "It is cool and sunny: no fan, no light."],
+  ["🌡️ Exactly 28°C, daytime", {t:28, occ:true, dark:false}, false, false, "28 is not MORE than 28: the fan stays OFF. Sunny: the light stays OFF."]
+];
+const testOk = k => { const [, i, f, l] = TESTS[k]; return fanOn(SC, i) === f && lightOn(SC, i) === l; };
+function drawSC(){
+  const i = SC, f = fanOn(SC, i), l = lightOn(SC, i);
+  $("#tIn").textContent = i.t + "°C"; $("#tRange").value = i.t; $("#scTemp").textContent = i.t + "°C";
+  $("#occBtn").textContent = i.occ ? "🧑‍🎓 Students are inside" : "🚪 The classroom is empty"; $("#occBtn").className = "btn sm" + (i.occ ? "" : " alt");
+  $("#darkBtn").textContent = i.dark ? "🌙 The classroom is dark" : "☀️ It is sunny"; $("#darkBtn").className = "btn sm" + (i.dark ? "" : " alt");
+  $("#thIn").value = SC.th; $("#occIn").checked = SC.need; $("#opIn").value = SC.op;
+  $("#scKids").style.opacity = i.occ ? 1 : 0;
+  ["#scSky1", "#scSky2", "#scSky3", "#scSky4"].forEach(s => $(s).setAttribute("fill", i.dark ? "#1B2557" : "#9ED8FF"));
+  $("#scDark").setAttribute("opacity", i.dark ? (l ? .12 : .55) : 0);
+  $("#scBeam").setAttribute("opacity", l ? .55 : 0); $("#scBulb").setAttribute("fill", l ? "#FFD43B" : "#C9C2A8");
+  $("#scFan").classList.toggle("spin", f);
+  const w = (f ? 60 : 0) + (l ? 40 : 0);
+  $("#outs").replaceChildren(el("span", {class:"out" + (f ? " on" : "")}, "🌀 Fan: " + (f ? "ON" : "OFF")), el("span", {class:"out" + (l ? " on" : "")}, "💡 Light: " + (l ? "ON" : "OFF")), el("span", {class:"out pw"}, "⚡ Power: " + w + " W"));
+  const k = t => '<span class="k">' + t + '</span>', on = (b, x) => '<span class="' + (b ? "run" : "") + '">' + x + '</span>';
+  $("#scCode").innerHTML = [(k("IF") + " temperature &gt; " + '<span class="n">' + SC.th + '</span>' + (SC.need ? " " + k("AND") + " room_occupied" : "") + ":"),
+    on(f, "   fan = " + '<span class="s">ON</span>'), k("ELSE") + ":", on(!f, "   fan = " + '<span class="s">OFF</span>'), "",
+    (k("IF") + " room_dark " + k(SC.op) + " room_occupied:"), on(l, "   light = " + '<span class="s">ON</span>'), k("ELSE") + ":", on(!l, "   light = " + '<span class="s">OFF</span>')].join("\n");
+  drawTests();
+}
+function drawTests(){
+  $("#tests").replaceChildren(...TESTS.map(([n, inp, fe, le, why], k) => { const ran = !!SC.ran[k], ok = ran && testOk(k);
+    let msg = ""; if (ran && !ok){ const f = fanOn(SC, inp), l = lightOn(SC, inp); msg = "✗ Failed. " + (f !== fe ? "The fan is " + (f ? "ON" : "OFF") + ", it should be " + (fe ? "ON" : "OFF") + ". " : "") + (l !== le ? "The light is " + (l ? "ON" : "OFF") + ", it should be " + (le ? "ON" : "OFF") + ". " : ""); }
+    return el("div", {class:"test" + (ran ? (ok ? " ok" : " no") : "")}, el("div", null, el("b", null, n), el("small", null, why)),
+      el("button", {class:"btn sm" + (ran && ok ? " alt" : ""), type:"button", onclick:() => { Object.assign(SC, inp); SC.ran[k] = true; saveSC(); drawSC(); }}, ran ? (ok ? "✓ Passed" : "↻ Run again") : "▶ Run test"),
+      msg ? el("p", {class:"tmsg"}, msg) : null); }));
+  const all = TESTS.every((x, k) => SC.ran[k] && testOk(k));
+  if (all){ X.badge($("#scBadge"), "🏫", "Smart Classroom Programmer", "4 of 4 tests passed. Your classroom saves energy!"); done(2); } else $("#scBadge").replaceChildren();
+}
+$("#tRange").oninput = () => { SC.t = +$("#tRange").value; saveSC(); drawSC(); };
+$("#occBtn").onclick = () => { SC.occ = !SC.occ; saveSC(); drawSC(); };
+$("#darkBtn").onclick = () => { SC.dark = !SC.dark; saveSC(); drawSC(); };
+$("#thIn").oninput = () => { const v = Math.round(+$("#thIn").value); if (v >= 15 && v <= 40){ SC.th = v; saveSC(); drawSC(); } };
+$("#occIn").onchange = () => { SC.need = $("#occIn").checked; saveSC(); drawSC(); };
+$("#opIn").onchange = () => { SC.op = $("#opIn").value; saveSC(); drawSC(); };
+drawSC();
+
+/* 6 creation lab: Gemini writes the program, the kid runs it, tests it, improves it and keeps it */
+const LAB_PROMPT = "Act as a coding teacher for a Grade 7 student. Help me create a simple HTML smart classroom simulator. Include temperature, room occupancy and lighting controls. Use if/else conditions to control a fan and a light. Explain the code in simple English.";
+$("#labPrompt").textContent = "“" + LAB_PROMPT + "”";
+$("#labCopy").onclick = () => copy(LAB_PROMPT, $("#labPrompt"), "Gemini");
+const LB = Object.assign({code:"", tests:{}, bug:"", feat:"", own:"", featOk:false, ifLine:"", ifWhy:""}, store.get("lab") || {}); LB.tests = LB.tests || {};
+const saveLB = () => { store.set("lab", LB); labDone(); };
+const clean = t => { t = String(t || "").trim(); const m = t.match(/```(?:html)?\s*([\s\S]*?)```/i); return m ? m[1].trim() : t; };
+const isHtml = t => /<(!doctype|html|body|button|input|script|div)/i.test(t);
+$("#codeIn").value = LB.code;
+$("#codeIn").addEventListener("input", () => { LB.code = $("#codeIn").value; saveLB(); info(); });
+function info(){ const c = clean(LB.code); $("#codeInfo").textContent = !c ? "" : isHtml(c) ? (n => n + (n === 1 ? " line" : " lines") + " of code")(c.split("\n").length) : "⚠️ This doesn't look like HTML code. Copy the code box from Gemini."; }
+info();
+$("#runCode").onclick = () => { const c = clean(LB.code); if (!c){ K.toast("Paste Gemini's code first."); return; } if (!isHtml(c)){ K.toast("This is not HTML code. In Gemini, click Copy code."); return; }
+  const f = $("#runBox"); f.hidden = false; f.srcdoc = c; LB.ran = true; saveLB(); };
+const LT = ["It is hot and students are inside → the fan turns ON", "Everyone leaves → the fan and the light turn OFF", "It is daytime → the light stays OFF"];
+function drawLT(){
+  $("#ltests").replaceChildren(...LT.map((t, k) => el("div", {class:"ltest"}, el("span", null, t),
+    el("div", {class:"row"}, ...[["ok", "✓ Works"], ["bug", "🐞 Bug"]].map(([v, l]) => el("button", {class:"btn sm" + (LB.tests[k] === v ? "" : " alt"), type:"button", onclick:() => { LB.tests[k] = v; saveLB(); drawLT(); }}, l))))));
+  $("#bugBox").hidden = !Object.values(LB.tests).includes("bug");
+}
+drawLT();
+$("#bugIn").value = LB.bug; $("#bugIn").addEventListener("input", () => { LB.bug = $("#bugIn").value; saveLB(); });
+$("#bugCopy").onclick = () => { if (X.words(LB.bug) < 4){ K.toast("Describe the bug first (4+ words)."); return; } copy("My smart classroom program has a bug: " + LB.bug.trim() + " Please fix it, explain the fix in simple English for a Grade 7 student, and give me the full code again.", null, "Gemini"); };
+const FEATS = [["warn", "⚠️ Warning above 35°C", "If the temperature is above 35°C, show a red warning message: “Too hot! Open the windows.”"], ["energy", "⚡ Energy meter", "Show how much power the room uses: the fan uses 60 watts and the light uses 40 watts."], ["night", "🌙 Night mode button", "Add a Night mode button that turns everything OFF, whatever the sensors say."], ["window", "🪟 Window sensor", "Add a window sensor: if the window is open, the fan stays OFF."]];
+function drawFeat(){ $("#featChips").replaceChildren(...FEATS.map(([k, l]) => el("button", {class:"chip", type:"button", "aria-pressed":String(LB.feat === k), onclick:() => { LB.feat = LB.feat === k ? "" : k; saveLB(); drawFeat(); }}, l))); }
+drawFeat();
+$("#featOwn").value = LB.own; $("#featOwn").addEventListener("input", () => { LB.own = $("#featOwn").value; saveLB(); });
+$("#featCopy").onclick = () => { const f = X.words(LB.own) >= 4 ? LB.own.trim() : (FEATS.find(x => x[0] === LB.feat) || [])[2]; if (!f){ K.toast("Pick a feature or write your own first."); return; }
+  copy("Add a new feature to my smart classroom program: " + f + " Explain what you changed in simple English, and give me the full code again.", null, "Gemini"); };
+$("#featOk").checked = LB.featOk; $("#featOk").onchange = () => { LB.featOk = $("#featOk").checked; saveLB(); };
+$("#ifLine").value = LB.ifLine; $("#ifLine").addEventListener("input", () => { LB.ifLine = $("#ifLine").value; saveLB(); });
+$("#ifWhy").value = LB.ifWhy; $("#ifWhy").addEventListener("input", () => { LB.ifWhy = $("#ifWhy").value; saveLB(); });
+/* save: the pasted code becomes smart.html in the kid's folder */
+const codeFile = () => new File([clean(LB.code)], "smart.html", {type:"text/html"});
+F.slotBox($("#smartSlot"), {slot:"smart", label:"My First Smart System", accept:".html,text/html"}, () => { LB.saved = true; saveLB(); });
+$("#saveCode").onclick = async () => { const c = clean(LB.code), m = $("#saveMsg");
+  if (!isHtml(c)){ m.textContent = "Paste your program's code in Step 2 first."; m.className = "fmsg no"; return; }
+  m.textContent = "Saving…"; m.className = "fmsg";
+  try { await F.upload(codeFile(), "smart", "My First Smart System"); LB.saved = true; saveLB(); m.textContent = "✓ Saved in your folder!"; m.className = "fmsg ok"; document.dispatchEvent(new CustomEvent("evg-files")); }
+  catch(e){ m.textContent = F.MSG[e.code] || ("Problem: " + (e.code || "unknown")); m.className = "fmsg no"; } };
+$("#dlCode").onclick = () => { const c = clean(LB.code); if (!isHtml(c)){ K.toast("Paste your program's code in Step 2 first."); return; }
+  const a = el("a", {href:URL.createObjectURL(codeFile()), download:"my-smart-system.html"}); document.body.append(a); a.click(); a.remove(); LB.dl = true; saveLB(); };
+function labDone(){
+  const ok = isHtml(clean(LB.code)) && LB.ran && LT.every((t, k) => LB.tests[k] === "ok") && LB.featOk && /\bif\b/i.test(LB.ifLine) && X.words(LB.ifWhy) >= 6 && (LB.saved || LB.dl);
+  if (ok){ X.badge($("#labBadge"), "💻", "Smart System Creator", "Your first program works: you tested it, improved it and understood it."); done(3); } else $("#labBadge").replaceChildren();
+}
+labDone();
+
+/* 7 reflect */
+X.quiz($("#quiz"), [
+  ["What is an algorithm?", ["A sequence of steps to solve a problem", "A picture made by AI", "A computer virus"], 0, "Steps, in order."],
+  ["“Every 10 seconds, check the temperature.” Which idea is it?", ["Sequence", "Condition", "Loop"], 2, "It repeats: a loop."],
+  ["IF room_dark AND room_occupied: light = ON. The room is dark but empty. The light is…", ["ON", "OFF"], 1, "AND: both must be true. Empty → OFF."],
+  ["Gemini gives you code. What do you do?", ["Copy it without reading", "Run it, test it and make sure you understand it", "Delete it"], 1, "AI code can have bugs. Test it, understand it."],
+  ["Your program has a bug. What is the best next step?", ["Give up", "Describe the bug clearly and fix it", "Hide it"], 1, "Debugging: find it, describe it, fix it, test again."]
+], () => done(4));
+X.keep($("#exit"), "exit");
+K.start();
+})();
+</script>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script src="gate.js"></script>
+<script src="brief.js"></script>
+</body></html>

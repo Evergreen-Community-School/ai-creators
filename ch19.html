@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<title>Test, Improve & Present</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a broadcast "rundown" — one segment on air at a time, channel bug + clock on top, rundown rail below */
+:root{
+  --paper:#F4F6F2; --panel:#FFFFFF; --ink:#13221C; --muted:#56665E; --line:#D7DFD9;
+  --green:#1E7A55; --green-soft:#E3F1E9; --onair:#D9412A; --onair-soft:#FBE7E3; --gold:#B7791F; --gold-soft:#FBF0DC;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1512; --panel:#16201B; --ink:#E8F0EB; --muted:#9BB0A5; --line:#2A3832;
+  --green:#4BC38B; --green-soft:#16362A; --onair:#FF6B50; --onair-soft:#3A1D17; --gold:#E9B04F; --gold-soft:#3A2C14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1512; --panel:#16201B; --ink:#E8F0EB; --muted:#9BB0A5; --line:#2A3832;
+  --green:#4BC38B; --green-soft:#16362A; --onair:#FF6B50; --onair-soft:#3A1D17; --gold:#E9B04F; --gold-soft:#3A2C14; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.bug{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;letter-spacing:.02em}
+.bug .live{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:var(--onair);color:#fff;font:700 12px/1 var(--mono);letter-spacing:.12em;padding:6px 8px;border-radius:4px}
+.bug .live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.bug small{font-family:var(--body);font-weight:400;color:var(--muted);letter-spacing:0}
+.clock{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:15px}
+.clock b{font-size:20px;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
+.clock b.late{color:var(--onair)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.ghost:hover{border-color:var(--ink)}
+
+/* stage */
+main{padding-block:26px 120px}
+.seg[hidden]{display:none!important}
+.lower{display:flex;align-items:stretch;gap:0;margin-bottom:22px;max-width:100%}
+.lower .no{background:var(--green);color:#fff;font:700 15px/1 var(--mono);padding:12px 14px;display:flex;align-items:center;border-radius:10px 0 0 10px}
+.lower .name{background:var(--panel);border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;padding:8px 16px;min-width:0}
+.lower .name h2{font-size:clamp(26px,3.6vw,40px);font-weight:800}
+.lower .name p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(24px,3vw,34px);line-height:1.2;max-width:30ch;margin:0 0 18px;text-wrap:balance}
+.lead{font-size:20px;max-width:62ch;margin:0 0 20px}
+.muted{color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.tag{display:inline-block;font:700 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.btn{background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:12px 18px;font-weight:700}
+.btn:hover{opacity:.9}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+a{color:var(--green);font-weight:700}
+
+
+/* chapter 2 */
+.def{border:2px solid var(--green);background:var(--green-soft);border-radius:16px;padding:20px 22px;margin-top:18px}
+.def p{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(22px,2.8vw,30px);line-height:1.25}
+.steps3{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center}
+.steps3 h3{font-size:26px;margin:6px 0}
+.steps3 p{margin:0;font-size:17px}
+.steps3 .arrow{font:700 28px/1 var(--mono);color:var(--muted)}
+@media (max-width:820px){.steps3{grid-template-columns:1fr}.steps3 .arrow{transform:rotate(90deg);justify-self:center}}
+.mission{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.mission{grid-template-columns:1fr}}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:st}
+.checklist li{counter-increment:st;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.checklist li.ok{border-color:var(--green);background:var(--green-soft)}
+.checklist label{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:start;padding:14px 16px;cursor:pointer}
+.checklist label::before{content:counter(st);font:700 15px/1 var(--mono);background:var(--ink);color:var(--paper);border-radius:6px;padding:6px 8px;grid-column:1;grid-row:1}
+.checklist input{grid-column:2;grid-row:1;width:22px;height:22px;margin:2px 0 0;accent-color:var(--green)}
+.checklist label>span{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.checklist b{font-family:var(--display);font-size:20px}
+.checklist .how{font-size:16px;color:var(--ink)}
+.checklist li.ok b{text-decoration:line-through;text-decoration-thickness:2px}
+.tally{display:grid;gap:14px;position:sticky;top:84px}
+.tcol{border-top:1px solid var(--line);padding-top:12px}
+.tname{margin:0;font-weight:700}
+.pct{font:800 clamp(40px,5vw,56px)/1 var(--display);font-variant-numeric:tabular-nums;margin:4px 0}
+.done-note{margin:10px 0 0;font-weight:700;color:var(--green)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.fruits{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.fruit{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;width:64px}
+.fruit .ball{width:52px;height:52px;border-radius:50% 50% 46% 46%;display:block;box-shadow:inset -6px -6px 0 rgba(0,0,0,.15)}
+.fruit .leaf{position:absolute;top:-6px;left:34px;width:14px;height:9px;background:#3E8E41;border-radius:0 80% 0 80%}
+.fruit small{font-size:13px;color:var(--muted)}
+#aiSays.bad{border-color:var(--onair);background:var(--onair-soft)}
+#aiSays.good{border-color:var(--green);background:var(--green-soft)}
+.pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.segcard{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.segcard strong{font-family:var(--display);font-size:20px}
+.segcard span{font-size:15px;color:var(--muted)}
+.segcard:hover{border-color:var(--ink)}
+.segcard[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--panel);color:var(--ink);resize:vertical;margin-top:8px}
+.pdiv{align-self:flex-start;font:700 11px/1 var(--mono);color:var(--muted);padding:10px 2px 0;border-top:4px solid transparent}
+
+/* chapter 3 */
+.prompt{white-space:pre-wrap;font:15px/1.55 var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0 12px;overflow-x:auto}
+.quote{font-family:var(--display);font-size:22px;font-weight:600;line-height:1.3;margin:10px 0 10px}
+.card.bad{border-color:var(--onair);background:var(--onair-soft)}
+.card.good{border-color:var(--green);background:var(--green-soft)}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.part{display:flex;flex-direction:column;gap:4px}
+.part b{font-family:var(--display);font-size:22px}
+.part span{color:var(--muted);font-size:16px}
+.growth{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;position:relative}
+.gstep{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gstep b{font-family:var(--display);font-size:20px}
+.gstep span:last-child{font-size:15px;color:var(--muted)}
+.gstep.now{border:2px solid var(--onair);background:var(--onair-soft)}
+.gstep.end{border:2px solid var(--green);background:var(--green-soft)}
+@media (max-width:900px){.growth{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.side{display:flex;flex-direction:column;gap:8px;position:sticky;top:84px}
+select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+#segPrompt{min-height:220px;font:14px/1.5 var(--mono)}
+.follow{display:grid;gap:8px}
+.fchip{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.fchip small{font:700 12px/1 var(--mono);color:var(--green);white-space:nowrap}
+.fchip:hover{border-color:var(--ink)}
+@media (max-width:900px){.side,.tally{position:static}}
+.def.warn{border-color:var(--onair);background:var(--onair-soft)}
+.def.warn p{font-size:clamp(19px,2.2vw,24px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:700;z-index:20;max-width:calc(100% - 32px)}
+
+/* chapter 4 */
+.chat{display:flex;flex-direction:column;gap:10px;min-height:360px}
+.msgs{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:380px;padding:4px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:17px}
+.msg.bot{background:var(--paper);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.bot.fail{border-color:var(--onair);background:var(--onair-soft)}
+.msg.me{background:var(--green);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;min-width:0}
+#botForm{flex-wrap:nowrap}
+.score{font-family:var(--mono);font-weight:700}
+.recipe{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.ing textarea{min-height:0;margin-top:0;font-size:16px}
+.ing{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.prompt.small{font-size:13px;max-height:260px;overflow:auto}
+.checklist.compact label{padding:10px 12px}
+.checklist.compact b{font-size:16px;font-family:var(--body)}
+.checklist.compact label::before{font-size:12px;padding:4px 6px}
+
+/* chapter 5 */
+.shot{width:100%;height:auto;border-radius:10px;margin-top:10px;display:block}
+canvas#noise{width:100%;max-width:360px;height:auto;border-radius:10px;display:block;margin-top:10px;image-rendering:pixelated}
+.how-list{margin:0;padding-left:22px;display:grid;gap:12px;font-size:19px}
+.g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.tabs{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}
+.tab{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stat b{display:block;font-family:var(--display);font-size:clamp(34px,4vw,48px);line-height:1.1;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+
+/* chapter extras */
+.pdiv{align-self:flex-start;font:700 11px/1 var(--mono);color:var(--muted);padding:10px 2px 0;border-top:4px solid transparent}
+.myproj{margin-bottom:18px;display:grid;gap:10px}
+.teamrow{display:flex;gap:8px;flex-wrap:wrap}
+.teambtn{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:16px;text-align:left}
+.teambtn:hover{border-color:var(--ink)}
+.teambtn[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.partlbl{display:grid;gap:4px;font-weight:700;font-size:15px}
+.partlbl select{font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;max-width:560px}
+.partnow{margin:0;font-size:16px}
+.builder{display:grid;gap:14px}
+.bsec h4{margin:0 0 8px;font-family:var(--display);font-size:19px}
+.bsec h4 small{font-family:var(--body);font-weight:400;font-size:14px;color:var(--muted);margin-left:8px}
+.bsec textarea{margin-top:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px;line-height:1.25;text-align:left}
+.chip:hover{border-color:var(--green)}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.wow{display:flex;gap:10px;align-items:center;font-weight:700}
+.wow input{width:22px;height:22px;accent-color:var(--green)}
+.power{display:grid;gap:2px;background:var(--gold-soft);border-radius:12px;padding:10px 12px}
+.power b{font-size:28px;color:var(--gold);letter-spacing:2px}
+.power .muted{font-size:14px}
+.bstep{font:700 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin:4px 0 -6px}
+#recB{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+#recB .bsec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+#recB .bsec h4{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.files2{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.files2 li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+.files2 li.ok{background:var(--green-soft);border-color:var(--green)}
+.files2 li.now{border:2px solid var(--gold)}
+.files2 li b{color:var(--green)}
+.files2 code{font:700 14px var(--mono)}
+.files2 small{color:var(--muted);font-family:var(--mono);font-size:12px}
+.howsave{margin-top:8px;font-size:15px}.howsave summary{cursor:pointer;font-weight:700;color:var(--green)}.howsave ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.bsec.need{border:2px solid var(--onair);background:var(--onair-soft);border-radius:12px;padding:10px 12px}
+.bsec .reqtag{color:var(--onair)!important;font-weight:700}
+.bsec.flash,input.flash,textarea.flash{animation:flash 1.4s}
+@keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px var(--onair)}}
+.prompt.blocked{color:var(--onair);border-color:var(--onair);background:var(--onair-soft);font-weight:700}
+.newchat{margin:6px 0 0;font-size:14px;background:var(--gold-soft);border-radius:8px;padding:6px 10px}
+.btn.locked{opacity:.35;cursor:not-allowed}
+.btn.locked::after{content:" 🔒"}
+.fslot{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;background:var(--panel)}
+.fhead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.fhead code{font:700 13px var(--mono);color:var(--muted)}
+.fprev{width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:#000}
+img.fprev{background:var(--paper)}
+.faud{width:100%}
+.fempty{border:2px dashed var(--line);border-radius:8px;padding:18px;text-align:center;color:var(--muted);font-size:15px}
+.fmsg{margin:0;font-size:14px;min-height:0}.fmsg.ok{color:var(--green);font-weight:700}.fmsg.no{color:var(--onair);font-weight:700}
+.fpage{font-weight:700}
+.files2 a{color:inherit}
+.slots{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+
+.files2 .fadd{padding:4px 10px;font-size:13px;min-height:0}
+/* AI Explorers chapters (2026-11-20): shared pieces for the new weekly chapters */
+.ar{direction:rtl;text-align:right;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;font-size:19px;line-height:1.7;background:var(--gold-soft);border-radius:14px;padding:12px 16px;margin:12px 0 0;border-right:5px solid var(--gold)}
+.ar b{font-weight:700}
+.vocab{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin-top:12px}
+.vw{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel);display:grid;gap:4px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.vw b{font-family:var(--display);font-size:20px}
+.vw span{font-size:15px;color:var(--muted)}
+.vw.open{border-color:var(--green);background:var(--green-soft)}
+.vw.open span{color:var(--ink)}
+.claimbox{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:10px}
+.aihead{display:flex;gap:10px;align-items:center;font-weight:700}
+.aihead .av{font-size:30px}
+.claim{display:block;width:100%;text-align:left;font:inherit;font-size:18px;line-height:1.45;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;background:var(--paper);color:var(--ink);cursor:pointer}
+.claim:hover{border-color:var(--ink)}
+.claim.pick{border-style:solid;border-color:var(--gold);background:var(--gold-soft)}
+.claim.ok{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+.claim.no{border-style:solid;border-color:var(--onair);background:var(--onair-soft)}
+.claim small{display:block;font-size:15px;margin-top:6px;font-weight:600}
+.srccard{border-left:5px solid var(--green);background:var(--green-soft);border-radius:12px;padding:12px 14px;font-size:17px}
+.srccard b{display:block;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--green);margin-bottom:4px}
+.sortg{display:grid;gap:10px}
+.si{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);display:grid;gap:8px}
+.si p{margin:0;font-size:18px;font-weight:600}
+.si .row{gap:6px}
+.si.ok{border-color:var(--green);background:var(--green-soft)}
+.si.no{border-color:var(--onair);background:var(--onair-soft)}
+.si .fb{font-size:15px;font-weight:700;margin:0}
+.score{font-family:var(--mono);font-weight:700}
+.ttl{font-family:var(--display);font-size:24px;margin:4px 0 8px}
+.qz{display:grid;gap:12px}
+.qq{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel)}
+.qq h4{margin:0 0 8px;font-size:19px}
+.qq .opts2{display:grid;gap:6px}
+.qq .opt2{text-align:left;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.qq .opt2.right{border-color:var(--green);background:var(--green-soft);font-weight:700}
+.qq .opt2.wrong{border-color:var(--onair);background:var(--onair-soft)}
+.qq .why2{margin:8px 0 0;font-size:15px;font-weight:600}
+.home{border:2px dashed var(--gold);border-radius:16px;padding:14px 16px;background:var(--panel)}
+.home b{font-family:var(--display);font-size:20px}
+.badgewin{display:flex;gap:14px;align-items:center;border:2px solid var(--gold);background:var(--gold-soft);border-radius:16px;padding:14px 16px;margin-top:16px}
+.badgewin .bi{font-size:52px;line-height:1}
+.badgewin b{font-family:var(--display);font-size:24px;display:block}
+.report{display:grid;gap:12px}
+.rrow{border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--panel);display:grid;gap:8px}
+.rrow .rn{font-family:var(--mono);font-weight:700;color:var(--muted);font-size:14px}
+.rrow input[type=text],.rrow textarea{font:inherit;font-size:17px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+.rrow label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.verd{display:flex;gap:6px;flex-wrap:wrap}
+.verd button{font:inherit;font-weight:700;font-size:15px;padding:8px 12px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.verd button.on.v{border-color:var(--green);background:var(--green-soft)}
+.verd button.on.x{border-color:var(--onair);background:var(--onair-soft)}
+.verd button.on.u{border-color:var(--gold);background:var(--gold-soft)}
+.srclist{display:grid;gap:6px;margin:8px 0 0;padding-left:20px}
+.reflect textarea{font:inherit;font-size:18px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%;min-height:80px}
+.step3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.step3 .card b{font-family:var(--display);font-size:20px;display:block;margin:4px 0}
+.prompt{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.3;margin:6px 0 12px}
+.prompt.sm{font-size:19px;margin:0 0 10px}
+.chip.on,.chip.on:hover{border-color:var(--green);background:var(--green-soft);color:var(--ink)}
+.ff{display:grid;gap:4px}
+.ff b{font-size:16px}
+.ff input,.ff textarea{font:inherit;font-size:17px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%;resize:vertical}
+.forms{display:grid;gap:12px}
+.ordl{margin:10px 0 0;padding-left:24px;display:grid;gap:6px;font-size:17px;font-weight:600}
+.posterwrap{display:grid;gap:10px}
+.posterwrap canvas{width:100%;height:auto;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.12);background:#FBF7EE}
+.lesson{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.kv{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pill{display:inline-block;font:700 13px/1 var(--mono);padding:6px 10px;border-radius:999px;background:var(--green-soft);color:var(--ink);border:1.5px solid var(--green)}
+.codebox{font-family:var(--mono);font-size:16px;line-height:1.6;background:#13221C;color:#E8F0EB;border-radius:12px;padding:14px 16px;white-space:pre-wrap;overflow-x:auto}
+.codebox .k{color:#E9B04F;font-weight:700}.codebox .s{color:#7DDBA6}.codebox .n{color:#7DB4F2}
+.big2{font-family:var(--display);font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:6px 0}
+.sboard{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.scene{border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--panel);display:grid;gap:8px;align-content:start;transition:transform .2s,border-color .2s}
+.scene .sic{font-size:44px;line-height:1;height:90px;border-radius:12px;background:var(--paper);display:grid;place-items:center}
+.scene .see{margin:0;font-size:15px;color:var(--muted)}
+.scene .nar{margin:0;font-size:17px;font-weight:600}
+.scene.live{border-color:var(--gold);background:var(--gold-soft);transform:scale(1.03)}
+.robot{display:grid;gap:10px;align-content:start}
+.plant{font-size:72px;text-align:center;line-height:1.2;min-height:90px}
+.screen{margin-top:10px;background:#0E1512;color:#7DDBA6;font:700 24px/1.3 var(--mono);border-radius:12px;padding:16px;min-height:60px}
+.screen.big{font:inherit;color:#E8F0EB;font-size:17px}
+.screen.big .tag{color:#9BB0A5}
+.screen.big .big2{color:#7DDBA6}
+.sci{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sc{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px;display:grid;justify-items:center;gap:4px}
+.sc span{font-size:60px;line-height:1}
+.sc small{color:var(--muted);font-family:var(--mono)}
+@media (max-width:600px){.sci{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps5{display:grid;gap:10px}
+.st5{border:2px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--panel);animation:pop .35s ease}
+.st5 b{font-family:var(--display);font-size:20px}
+.st5 p{margin:4px 0 0;font-size:18px}
+.st5.now{border-color:var(--gold);background:var(--gold-soft)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.st5{animation:none}}
+.phone{width:min(100%,320px);min-height:460px;margin:0 auto;border:10px solid #13221C;border-radius:34px;background:#fff;color:#13221C;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.pbar{background:#13221C;color:#fff;font:700 12px/1 var(--mono);padding:8px 12px}
+.pbody{padding:16px;display:grid;gap:10px;align-content:start}
+.pbody h4{margin:0;font-family:var(--display);font-size:22px}
+.pbody p{margin:0;font-size:16px;color:#3A4A42}
+.pbtn{font:inherit;font-weight:700;font-size:16px;padding:12px;border-radius:12px;border:0;background:#1E7A55;color:#fff;cursor:pointer;text-align:left}
+.pbtn:hover{filter:brightness(1.1)}
+.loop3{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.loop3 .card{flex:1 1 200px}
+.loop3 .farrow{align-self:center}
+@media (max-width:600px){.loop3 .farrow{display:none}}
+.beach{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));background:linear-gradient(#F6E7C1,#EED9A6);border-radius:18px;padding:14px}
+.bcell{background:rgba(255,255,255,.85);color:#13221C;border:2px solid transparent;border-radius:14px;padding:12px;display:grid;gap:8px;justify-items:center;text-align:center}
+.bcell .bic{font-size:52px;line-height:1}
+.bcell b{font-size:15px}
+.bcell small{font-size:14px;font-weight:700}
+.bcell.ok{border-color:#1E7A55}.bcell.no{border-color:#D9412A}
+.chart{display:flex;align-items:flex-end;gap:6px;height:220px;margin-top:10px;padding-bottom:22px;position:relative}
+.cb{flex:1;height:100%;position:relative;display:flex;align-items:flex-end;justify-content:center}
+.cb i{position:absolute;bottom:0;left:15%;right:15%;background:var(--green);border-radius:6px 6px 0 0;transition:height .4s}
+.cb i.ghost2{background:var(--line)}
+.cb small{position:absolute;bottom:-20px;font:12px var(--mono);color:var(--muted)}
+.themes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.theme{display:grid;gap:4px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.theme .tic{font-size:36px;line-height:1}
+.theme b{font-family:var(--display);font-size:19px}
+.theme .muted{font-size:14px}
+.theme.on{border-color:var(--green);background:var(--green-soft)}
+.exr{background:var(--paper);border-radius:12px;padding:10px 12px;border-left:4px solid var(--onair)}
+.exr p{margin:4px 0;font-weight:700;font-size:17px}
+.exr s{color:var(--onair);text-decoration-thickness:2px}
+.exr small{font-size:15px;color:var(--ink)}
+.step3 .card .exr b{display:inline;font-size:inherit;font-family:inherit;margin:0}
+.howto{display:grid;gap:10px;margin-bottom:12px}
+.how4{margin:0;padding-left:24px;display:grid;gap:4px;font-size:17px}
+.stp2{margin:4px 0 0;font-weight:700;font-size:16px}.stp2 b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:13px;margin-right:4px}
+.srcbook{border:2px solid var(--green);background:var(--green-soft);border-radius:16px;padding:16px 18px;align-self:start;position:sticky;top:84px}
+.srcbook p{margin:8px 0 0;font-size:19px;line-height:1.6}
+.case .claim{cursor:default}
+@media (max-width:900px){.srcbook{position:static}}
+.ordq{margin:0 0 8px;font-weight:700;font-size:17px}
+.ordl li.run{background:var(--gold-soft);border-radius:8px;outline:2px solid var(--gold);padding:2px 6px}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion: reduce){.shake{animation:none}}
+.vplayer{position:relative;aspect-ratio:16/9;width:100%;max-width:860px;border-radius:18px;overflow:hidden;background:#1d2b36;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.vbg{position:absolute;inset:0}
+.vart{position:absolute;transform:translate(-50%,-50%);font-size:clamp(34px,6vw,64px);line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.vart.big2x{font-size:clamp(50px,9vw,96px)}
+.vart.big3x{font-size:clamp(64px,13vw,140px)}
+.vart.txt{font:800 clamp(24px,4vw,44px)/1 var(--display);color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap}
+.vchip{position:absolute;left:14px;top:12px;font:700 13px/1 var(--mono);color:#fff;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:999px}
+.vtime{position:absolute;right:14px;top:12px;font:700 13px/1 var(--mono);color:#fff;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:999px}
+.vcap{position:absolute;left:50%;top:13%;transform:translateX(-50%);font-size:clamp(13px,1.6vw,16px);color:#fff;background:rgba(0,0,0,.28);padding:6px 12px;border-radius:10px;max-width:80%;text-align:center}
+.vsub{position:absolute;left:5%;right:5%;bottom:22px;margin:0;text-align:center;color:#fff;font:700 clamp(15px,2.2vw,22px)/1.35 var(--display);background:rgba(0,0,0,.55);padding:8px 14px;border-radius:12px}
+.vprog{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.25)}
+.vprog i{display:block;height:100%;width:0;background:#FFD27F}
+.vart.drop{animation:vdrop 1.2s linear infinite}
+.vart.bob{animation:vbob 1.4s ease-in-out infinite}
+.vart.wig{animation:vwig .5s ease-in-out infinite}
+.vart.pop{animation:vpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.vart.grow{animation:vgrow 2.2s ease-out both}
+.vart.spin{animation:vspin 9s linear infinite}
+@keyframes vdrop{0%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,180%);opacity:0}}
+@keyframes vbob{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-62%)}}
+@keyframes vwig{0%,100%{transform:translate(-50%,-50%) rotate(-12deg)}50%{transform:translate(-50%,-50%) rotate(12deg)}}
+@keyframes vpop{0%{transform:translate(-50%,-50%) scale(0)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes vgrow{0%{transform:translate(-50%,-50%) scale(.3)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes vspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.vart{animation:none!important}}
+.icpick{display:flex;flex-wrap:wrap;gap:4px}
+.icpick button{font-size:20px;line-height:1;padding:4px 6px;border-radius:8px;border:2px solid transparent;background:var(--paper);cursor:pointer}
+.icpick button.on{border-color:var(--green);background:var(--green-soft)}
+.vart.shrink{animation:vshrink 2.5s ease-in both}@keyframes vshrink{0%{transform:translate(-50%,-50%) scale(1.4)}100%{transform:translate(-50%,-50%) scale(.4);opacity:.3}}
+.layers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:stretch}
+.lmap{background:var(--paper);border:2px dashed var(--line);border-radius:14px;padding:12px 14px}
+.lmap p{margin:6px 0 0;font-size:17px}
+.lbtns{display:grid;gap:8px}
+.layer{display:grid;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer}
+.layer b{font-size:18px}
+.layer small{color:var(--muted);font-size:14px}
+.layer.on{border-color:var(--green);background:var(--green-soft)}
+@media (max-width:760px){.layers{grid-template-columns:1fr}}
+.factory{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.fst{flex:1 1 150px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel);display:grid;gap:3px;align-content:start;transition:border-color .2s,background .2s,transform .2s}
+.fst .fic{font-size:30px;line-height:1}
+.fst b{font-size:16px}
+.fst small{font-size:13px;color:var(--muted);line-height:1.3}
+.fst .fout{font:700 13px/1.3 var(--mono);color:var(--muted);margin-top:4px}
+.fst.work{border-color:var(--gold);background:var(--gold-soft);transform:translateY(-3px)}
+.fst.work .fout{color:var(--gold)}
+.fst.done{border-color:var(--green);background:var(--green-soft)}
+.fst.done .fout{color:var(--green)}
+.farr{align-self:center;font-weight:800;color:var(--muted);font-size:22px}
+.factory.sm .fst{flex-basis:120px;padding:8px}
+.factory.sm .fst small{display:none}
+@media (max-width:760px){.farr{display:none}.fst{flex-basis:45%}}
+.sboard.edit{grid-template-columns:1fr}@media(min-width:760px){.sboard.edit{grid-template-columns:1fr 1fr}}
+.icpick.lab button{font-size:15px;display:flex;align-items:center;gap:6px;padding:6px 10px;font-weight:600;color:var(--ink)}.icpick.lab .e{font-size:22px}
+.scene .sic{display:flex;justify-content:center;align-items:center;gap:14px}.scene .sic .sx{font-size:36px;animation:vpop .5s cubic-bezier(.2,1.6,.4,1) both}.aisees{margin:-4px 0 0;font-size:14px;font-weight:700;color:var(--green)}
+.chatsim{display:grid;gap:8px;max-width:640px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:14px}
+.bub{max-width:85%;padding:10px 14px;border-radius:16px;font-size:18px;line-height:1.35}
+.bub b{display:block;font-size:13px;margin-bottom:2px;color:var(--muted)}
+.bub.bot{background:var(--paper);border:1.5px solid var(--line);border-bottom-left-radius:4px;justify-self:start}
+.bub.me{justify-self:end;border-bottom-right-radius:4px;color:#fff;background:var(--green)}
+.bub.me.no{background:var(--onair)}
+.chatsim .fb{margin:0;justify-self:end;font-weight:700;font-size:15px}
+.chatsim .fb.good{color:var(--green)}.chatsim .fb.bad{color:var(--onair)}
+/* rundown rail */
+.rail{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.rail .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.steps{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto}
+.step{flex:1;min-width:44px;background:transparent;border:0;padding:6px 4px;text-align:left;border-top:4px solid var(--line);border-radius:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step b{font-family:var(--mono);margin-right:4px}
+.step.done{border-top-color:var(--green)}
+.step[aria-current="step"]{border-top-color:var(--onair);color:var(--ink);font-weight:700}
+@media (max-width:700px){.bug small{display:none}.step .t{display:none}.clock .lbl{display:none}body{font-size:17px}.lead{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- Chapter 10 · test, improve and present ---- */
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.mis{border:2px solid var(--line);border-radius:16px;background:var(--panel);padding:16px;display:grid;gap:4px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.mis .mic{font-size:38px}.mis b{font-size:19px}.mis small{color:var(--muted);font-size:15px}
+.mis[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.dtab{border-collapse:collapse;width:100%;font-size:17px}.dtab th,.dtab td{padding:6px 8px;border-bottom:1.5px solid var(--line);text-align:left}.dtab th{font:700 12px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.dtab input{font:inherit;font-size:17px;width:120px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.bars{width:100%;height:auto;display:block}.bars .grid{stroke:var(--line);stroke-width:1}.bars .ax{font:13px Arial,sans-serif;fill:var(--muted)}.bars .val{font:700 14px Arial,sans-serif;fill:var(--ink)}
+.anq{display:grid;gap:12px;margin-top:8px}.anq input{font:inherit;font-size:17px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:160px}
+.fit{font-size:13px;font-weight:700}.fit.ok{color:var(--green)}.fit.no{color:var(--onair)}
+.chkai{display:grid;gap:8px}.aiq{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel);font-size:16px}
+.aiwarn{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:var(--onair-soft);color:var(--onair);font-weight:700}
+#dash{width:100%;height:auto;border-radius:12px;border:1.5px solid var(--line);display:block}
+#cause{font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%;box-sizing:border-box}
+.simrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1.5px solid var(--line);font-size:16px}.simrow b{font-size:18px;min-width:60px;text-align:right}
+.simrow input[type=number]{font:inherit;font-size:16px;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.simout{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.simout div{border-radius:12px;background:var(--paper);padding:12px;display:grid;gap:4px}.simout small{color:var(--muted);font-size:14px}.simout b{font-size:26px}.simout .good{background:var(--green-soft)}.simout .good b{color:var(--green)}
+.ba{display:grid;gap:4px;margin:10px 0 14px}.ba span{font-size:15px;color:var(--muted)}.ba b{font-size:18px}.bt{height:30px;border-radius:8px;background:var(--paper);overflow:hidden}.bt i{display:block;height:100%;border-radius:8px;transition:width .4s}
+.sols{display:grid;gap:8px}.srow{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px 96px 52px;gap:8px;align-items:center}.srow.sh span{font:700 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.srow input,.srow select{font:inherit;font-size:15px;padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-width:0}.srow b{font-size:16px;text-align:center}
+@media (max-width:720px){.srow{grid-template-columns:1fr 1fr 1fr}.srow input{grid-column:1/-1}.srow.sh{display:none}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="bug"><span class="live"><i></i>LIVE</span><span>AI Creators <small>· EB7 · Chapter 10: Test, Improve & Present</small></span></div>
+    <div class="clock" aria-live="off">
+      <span class="lbl muted">Segment time</span><b id="clock">05:00</b>
+      <button class="ghost" id="clockBtn" type="button">Start</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="stage">
+
+<!-- 1 classmate test -->
+<section class="seg" id="seg-1" data-min="25" data-title="Classmate test" data-period="1">
+  <div class="lower"><div class="no">01</div><div class="name"><h2>Test and improve</h2><p>Period 1 · 25 minutes · a classmate tries your app</p></div></div>
+  <p class="big">Open your website from Chapter 8. Ask a classmate to find and try the app you built in Chapter 9. Watch without helping. Where do they hesitate?</p>
+  <div class="grid g2" style="align-items:start">
+    <div class="card"><span class="tag">My website and my app · Version 1</span>
+      <div id="mine" style="margin-top:8px"></div>
+      <iframe id="v1box" class="runbox" title="My app · Version 1" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" hidden></iframe>
+    </div>
+    <div class="card"><span class="tag">What I saw</span><div id="obs"></div></div>
+  </div>
+  <div class="card idea" style="margin-top:14px"><span class="tag">Rules of a good test</span><ol class="hw"><li>The tester does the task alone. You only watch.</li><li>Write what they <i>did</i>, not what they said.</li><li>Change <b>one thing</b>. Then the same tester repeats the same test on Version 2.</li></ol></div>
+</section>
+
+<!-- 2 version 2 -->
+<section class="seg" id="seg-2" data-min="30" data-title="Version 2" data-period="1">
+  <div class="lower"><div class="no">02</div><div class="name"><h2>Version 2: one change</h2><p>Period 1 · 30 minutes · did the change work?</p></div></div>
+  <p class="big">Change one thing, the one your tester stumbled on. Then the same classmate repeats the same test. That is how you know if the change helped.</p>
+  <div class="card"><span class="tag">Step 1 · Ask the AI for one change</span>
+    <pre class="codebox" id="iPrompt" style="margin-top:8px;white-space:pre-wrap"></pre>
+    <div class="row" style="margin-top:10px"><button class="btn" id="iCopy" type="button">📋 Copy the prompt + my Version 1 code</button><span class="muted" id="iMsg" style="font-size:15px"></span></div>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">Step 2 · Run Version 2</span>
+    <textarea id="code2" class="codein" rows="6" spellcheck="false" placeholder="Paste the new code here"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="run2" type="button">▶ Run Version 2</button><button class="btn alt sm" id="seeV1" type="button">👀 Show Version 1 again</button></div>
+    <iframe id="box2" class="runbox" title="Version 2" sandbox="allow-scripts allow-forms allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">Step 3 · Same tester, same test</span>
+    <div class="row" id="retest" style="gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+    <p class="fb" id="retestMsg" style="margin:8px 0 0"></p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="saveV2" type="button">💾 Save Version 2 to my folder</button></div>
+    <p class="fmsg" id="v2Msg"></p>
+  </div>
+</section>
+
+<!-- 3 will your colour still be here -->
+<section class="seg" id="seg-3" data-min="20" data-title="Will it still be here?" data-period="2">
+  <div class="lower"><div class="no">03</div><div class="name"><h2>Will your colour still be here?</h2><p>Period 2 · 20 minutes · the visitor's choice vs the published file</p></div></div>
+  <p class="big">A visitor changes the colour of your page. Then they refresh. Will their colour still be there? Predict first, then try.</p>
+  <div class="grid g2" style="align-items:start">
+    <div class="card"><span class="tag">The experiment</span>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><label class="tog"><input type="checkbox" id="remember"> Remember my colour</label><button class="btn sm alt" id="refresh" type="button">↻ Refresh</button><button class="btn sm alt" id="newVisitor" type="button">👤 Open as a new visitor (another browser)</button></div>
+      <iframe id="exp" class="runbox sm" title="Experiment" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      <p class="muted" id="expNote" style="font-size:15px;margin:8px 0 0"></p>
+    </div>
+    <div>
+      <div class="card"><span class="tag">Predict, then check</span><div class="steps3" id="steps3"></div></div>
+      <div class="card" style="margin-top:12px"><span class="tag">The line that remembers</span><pre class="codebox sm">localStorage.setItem("colour", c);</pre><p class="muted" style="font-size:15px;margin:6px 0 0">This saves the choice <b>in the visitor's browser</b>, on their device. The published file on the server did not change: another browser still gets the original page.</p></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">So, where is it?</span><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:8px">
+    <div class="place"><b>📄 The published file</b><span>index.html on the server. Same for every visitor. Changes only when you save a new version.</span></div>
+    <div class="place"><b>📱 The visitor's browser</b><span>localStorage: their colour, their draft, their score. Only on their device, only in that browser.</span></div>
+    <div class="place"><b>☁️ Your folder in the cloud</b><span>Your files, your progress. Any device, after you log in.</span></div></div></div>
+</section>
+
+<!-- 4 present -->
+<section class="seg" id="seg-4" data-min="25" data-title="Present" data-period="2">
+  <div class="lower"><div class="no">04</div><div class="name"><h2>Present: 2 minutes</h2><p>Period 2 · 25 minutes · website, app, and what you changed</p></div></div>
+  <p class="big">Open your website, run your app, and complete the four sentences. Two minutes, out loud, with a timer.</p>
+  <div class="grid g2" style="align-items:start">
+    <div class="card"><span class="tag">My link</span>
+      <p id="urlNone" class="muted" style="margin:6px 0 0">Your website is not in your folder yet. Save it in chapter 8.</p>
+      <div id="urlBox" hidden><p class="url" id="url"></p><div class="row"><button class="btn sm" id="copyUrl" type="button">Copy my link</button><a class="btn sm alt" id="openUrl" target="_blank" rel="noopener">Open it ↗</a></div><p class="muted" style="font-size:15px;margin:10px 0 0">Open it on a phone: that is the proof it lives on a server, not on this computer.</p></div>
+    </div>
+    <div class="card"><span class="tag">My four sentences</span><div id="pitch"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">Showcase checklist</span><ul class="check" id="show"></ul></div>
+  <div id="badge" style="margin-top:14px"></div>
+</section>
+
+</main>
+<style>
+.hw{margin:8px 0 0 20px;padding:0;line-height:1.5}.hw li{margin:4px 0}
+code{font-family:var(--mono);font-size:.92em;background:var(--green-soft);padding:1px 5px;border-radius:5px}.codebox code{background:none;padding:0}.codebox.sm{font-size:15px;padding:10px 12px;margin:8px 0 0}
+.codein{width:100%;font:14px/1.5 var(--mono);background:#13221C;color:#E8F0EB;border:0;border-radius:12px;padding:12px 14px;margin-top:8px}
+.runbox{width:100%;height:400px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px}.runbox.sm{height:300px}
+.ff{display:grid;gap:4px;margin-top:10px}.ff b{font-size:14px}.ff input,.ff textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+.pbtn{font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}.pbtn[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tog{display:inline-flex;align-items:center;gap:8px;font-weight:700;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.steps3{display:grid;grid-template-columns:1fr;grid-auto-flow:row;gap:8px;margin-top:8px}.st{padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}.st b{display:block;margin-bottom:6px}.st .row{gap:6px;flex-wrap:wrap}.st.ok{background:var(--green-soft);border-color:var(--green)}.st .why{display:block;margin-top:6px;color:var(--muted);font-size:14px}
+.place{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}.place span{font-size:15px;color:var(--muted)}
+.url{font:700 18px/1.4 var(--mono);word-break:break-all;background:var(--green-soft);padding:10px 12px;border-radius:10px;margin:8px 0 10px}
+.check{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.check li{padding:8px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}.check li.ok{background:var(--green-soft);border-color:var(--green)}.check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.check .how{display:block;color:var(--muted);font-size:14px}
+.fmsg{margin:8px 0 0;font-weight:700}.fmsg.ok{color:var(--green)}.fmsg.bad{color:var(--onair)}
+.badgewin{display:flex;gap:14px;align-items:center;background:var(--gold-soft);border-radius:14px;padding:14px 18px}.badgewin .bi{font-size:40px}.badgewin b{display:block;font-family:var(--display)}
+.mine{display:grid;gap:6px}.mine a{display:inline-block}
+</style>
+<nav class="rail" aria-label="Lesson segments">
+  <div class="wrap">
+    <button class="btn sm alt" id="prev" type="button" aria-label="Previous segment">←</button>
+    <div class="steps" id="steps"></div>
+    <button class="btn sm" id="next" type="button">Next →</button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+window.P = (function(){
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => e.append(c)); return e; };
+const store = { raw(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } } };
+/* ---------- the year project: two teams, each kid owns one part ---------- */
+const TEAMS = {
+  school: {key:"school", name:"Reinvent the School", site:"School 2040", emoji:"🏫", goal:"Design the school of tomorrow",
+    world:"our school, Evergreen, in the year 2040", podcast:"the School 2040 podcast", video:"a promo video for the school of tomorrow", look:"a bright, friendly school in Lebanon in the year 2040",
+    parts:[["The classroom","Where and how we learn: desks, screens, light, sound"],["The library","Books, reading corners, quiet, research"],["The canteen","Healthy food, no waste, where we eat together"],["Playground and sports","Games, fields, breaks, team sports"],["The science lab","Experiments, robots, discovering"],["Art and music studio","Drawing, making, singing, performing"],["Getting to school","Buses, bikes, walking, safety"],["The school day","Timetable, homework, exams, breaks"],["Wellbeing corner","Feeling calm, friendship, getting help"],["The school garden","Plants, outdoor lessons, animals"]]},
+  planet: {key:"planet", name:"The Future of Our Planet", site:"Planet 2050", emoji:"🌍", goal:"Create a better world with AI",
+    world:"Lebanon, on planet Earth, in the year 2050", podcast:"the Planet 2050 awareness podcast", video:"a short environmental documentary", look:"a green, clean future Lebanon in the year 2050",
+    parts:[["Clean energy","Sun, wind and power for every home"],["Water","Clean water for everyone, saving every drop"],["Waste and recycling","Less trash, sorting, reusing"],["Clean air","No smoke, less pollution, breathing well"],["Transport","Buses, trains, bikes and clean cars"],["Cities and homes","Green buildings, parks, cool streets"],["Food and farming","Growing food, eating well, no food waste"],["Oceans and beaches","Clean sea, no plastic, sea life"],["Forests and animals","Trees, the cedars, wildlife"],["Weather and climate","Heat waves, storms, being ready"]]}
+};
+const rawSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+function me(){
+  const t = store.raw("ch1-team"), T = TEAMS[t] || null, p = store.raw("ch1-part"), P = T && T.parts.find(x => x[0] === p);
+  return {team:T ? t : null, T, part:P ? P[0] : null, about:P ? P[1] : ""};
+}
+/* a small "my team · my part" bar any chapter can show; changing it is saved for every chapter */
+function picker(box, onChange){
+  function draw(){
+    const m = me();
+    const teamBtns = Object.values(TEAMS).map(T => el("button", {class:"teambtn", type:"button", "aria-pressed":String(m.team === T.key), onclick:() => { rawSet("ch1-team", T.key); if (!TEAMS[T.key].parts.some(x => x[0] === store.raw("ch1-part"))) rawSet("ch1-part", null); draw(); if (onChange) onChange(); }}, T.emoji + " " + T.name));
+    const sel = el("select", {"aria-label":"My part of the project"}, el("option", {value:""}, m.T ? "Choose your part…" : "Choose a team first"), ...(m.T ? m.T.parts.map(([n, d]) => el("option", {value:n}, n + " · " + d)) : []));
+    sel.value = m.part || ""; sel.disabled = !m.T;
+    sel.addEventListener("change", () => { rawSet("ch1-part", sel.value || null); draw(); if (onChange) onChange(); });
+    box.replaceChildren(el("span", {class:"tag"}, "My project"), el("div", {class:"teamrow"}, ...teamBtns), el("label", {class:"partlbl"}, "My part", sel),
+      m.part ? el("p", {class:"partnow"}, "You are building ", el("b", null, m.part), " for ", el("b", null, m.T.site), ".") : el("p", {class:"partnow muted"}, "Pick your team and your part. Ask your teacher if you are not sure."));
+  }
+  draw();
+}
+/* fill {part}, {site}, {world}, {about}, {look}, {podcast}, {video}, {team} in a text */
+function fill(t){ const m = me(), T = m.T || TEAMS.school; return t.replace(/\{part\}/g, m.part ? m.part.replace(/^The /, "the ") : "my part").replace(/\{site\}/g, T.site).replace(/\{world\}/g, T.world).replace(/\{about\}/g, m.about || "").replace(/\{look\}/g, T.look).replace(/\{podcast\}/g, T.podcast).replace(/\{video\}/g, T.video).replace(/\{team\}/g, T.name); }
+return {TEAMS, me, picker, fill, rawSet};
+})();
+
+/* options that fit each part: places, things and looks */
+window.PARTKIT = {
+  "The classroom": {icon:"🏫", places:["a futuristic classroom","a classroom in the clouds","a glass classroom in a forest","a classroom under the sea"], things:["glowing glass desks with holograms","giant interactive screens on the walls","a holographic robot teacher","desks that float","VR headsets on every desk","walls that turn into any place in the world","plants growing from the ceiling","a robot that hands out snacks"], looks:["blue and glowing","white and clean","full of plants","colourful and fun"]},
+  "The library": {icon:"📚", places:["a giant library of the future","a library inside a huge tree","a floating library","a library in a cave of crystals"], things:["books that glow and talk","flying bookshelves","glowing reading pods","a robot librarian","holograms that act out stories","a slide between the floors","floating bean bags"], looks:["warm and cosy","magical and glowing","wood and plants","space-themed"]},
+  "The canteen": {icon:"🍽️", places:["a futuristic school canteen","a canteen on the roof","a canteen inside a greenhouse"], things:["robot chefs","food printers making healthy meals","vegetables growing on the walls","plates you can eat","a smoothie robot","tables that clean themselves","a conveyor belt of fruit"], looks:["bright and fresh","green and natural","shiny and modern","colourful and fun"]},
+  "Playground and sports": {icon:"⚽", places:["a playground of the future","a floating sports field","a sky playground on the roof","a giant dome stadium"], things:["anti-gravity football","robot goalkeepers","trampolines that bounce you high","climbing walls that move","a giant slide from the roof","hoverboards","a glowing football pitch","fountains to cool down"], looks:["bright colours","glowing neon","green and natural","shiny and modern"]},
+  "The science lab": {icon:"🔬", places:["a futuristic science lab","a lab on a space station","an underwater lab"], things:["robot arms helping students","hologram planets and atoms","glowing test tubes","a 3D printer making inventions","microscopes that project on the wall","a robot dinosaur skeleton","a tiny weather machine"], looks:["blue and glowing","white and clean","colourful and fun"]},
+  "Art and music studio": {icon:"🎨", places:["an art and music studio of the future","a studio full of light","an open-air stage in the sky"], things:["walls you can paint with light","instruments that glow when played","a hologram orchestra","a dancing robot","3D-pen sculptures","a recording booth in a bubble"], looks:["rainbow colours","glowing neon","warm and cosy"]},
+  "Getting to school": {icon:"🚌", places:["a school bus stop of the future","the road to school in 2040","the sky above the school"], things:["flying school buses","solar bikes","moving walkways","a cable car to school","self-driving pods","glowing safe crossings","robot crossing guards"], looks:["bright yellow","glass and white","glowing neon"]},
+  "The school day": {icon:"🕒", places:["a school morning in 2040","a learning garden","a school with no walls"], things:["a hologram timetable in the air","lessons on virtual trips around the world","nap pods","a friendly AI study coach","long breaks outside","robots that help with homework (but don't cheat!)"], looks:["calm and bright","colourful and fun","full of plants"]},
+  "Wellbeing corner": {icon:"💚", places:["a calm wellbeing corner","a quiet garden room","a room with a view of the sea"], things:["lights that change colour with your mood","a robot friend to talk to","soft floating chairs","a little waterfall","plants and fish tanks","music bubbles"], looks:["soft and calm","green and natural","pastel colours"]},
+  "The school garden": {icon:"🌱", places:["a school garden of the future","a garden tower","a garden on the roof"], things:["gardening drones","robot bees","giant vegetables","a greenhouse dome","a pond with fish","an outdoor classroom under the trees","flowers that catch the rain"], looks:["green and natural","colourful flowers","glowing at night"]},
+  "Clean energy": {icon:"⚡", places:["a city powered by the sun","wind farms on the mountains","solar islands in the sea"], things:["solar panels on every roof","giant wind turbines","glowing energy towers","streets that make electricity when you walk","solar trees","energy from ocean waves","a battery as big as a building"], looks:["shiny and modern","glowing blue","green and natural"]},
+  "Water": {icon:"💧", places:["a city that saves every drop","a clean lake in the mountains","a city that catches the rain"], things:["rain-catching roofs","machines that make water from the air","clean fountains everywhere","smart taps","a robot that cleans rivers","floating water gardens"], looks:["blue and sparkling","glass and white","green and natural"]},
+  "Waste and recycling": {icon:"♻️", places:["a recycling city","a zero-waste market","a beach with no rubbish"], things:["recycling robots","bins that sort by themselves","buildings made of recycled plastic","a machine that turns rubbish into energy","repair shops for everything","compost gardens"], looks:["colourful recycled materials","shiny and new","green and natural"]},
+  "Clean air": {icon:"🌬️", places:["a city with clean air","a mountain town","a city full of trees"], things:["air-cleaning towers","trees on every building","electric buses","flowers that clean the air","a sky full of birds","no smoke anywhere"], looks:["fresh blue sky","green and natural","white and clean"]},
+  "Transport": {icon:"🚆", places:["a transport station of the future","a city with flying traffic","a road in the sky","a train crossing Lebanon"], things:["flying cars","a magnetic floating train","solar buses","hover bikes","self-driving pods","cable cars over the city","a tube train under the sea","sky bridges for bikes"], looks:["glass and white","bright colours","shaped like animals","glowing neon"]},
+  "Cities and homes": {icon:"🏙️", places:["a green city of the future","a neighbourhood of eco-houses","a city of floating buildings"], things:["towers covered in gardens","round eco-houses","floating buildings","parks on every roof","homes that grow their own food","streets with no cars"], looks:["white and green","rainbow coloured","shiny glass","made of wood"]},
+  "Food and farming": {icon:"🌾", places:["a smart farm","a farm tower in the city","a farm under a glass dome"], things:["farming robots","vegetables growing in towers","gardening drones","fish and plant gardens","a robot that picks fruit","a market with no plastic"], looks:["green and fresh","colourful fruit","shiny and modern"]},
+  "Oceans and beaches": {icon:"🌊", places:["a clean beach on the Mediterranean","an underwater city","a coral reef"], things:["ocean-cleaning boats","robot fish that eat plastic","glowing coral","dolphins and sea turtles","underwater gardens","a floating beach park"], looks:["turquoise and sparkling","glowing at night","colourful sea life"]},
+  "Forests and animals": {icon:"🌲", places:["a forest of cedar trees","the mountains with cedar trees","a wildlife park"], things:["cedar trees","forest-guard drones","bridges for animals over the roads","birds and butterflies","a hospital for trees","eagles in the sky"], looks:["green and natural","misty and magical","sunny and golden"]},
+  "Weather and climate": {icon:"🌦️", places:["a city ready for storms","a cool city in a heat wave","a weather station on the mountain"], things:["weather robots","shade trees on every street","cooling mist towers","storm shields","a giant weather screen","rainbows after the rain"], looks:["dramatic sky","bright and safe","glowing blue"]}
+};
+
+/* ---------- My folder: every picture and video is saved in the app (Supabase storage) ---------- */
+window.PICKINDS = {
+  big:{label:"Big picture of my world", help:"Your whole future world, seen from far. It goes at the top of your web page.", camera:"wide view"},
+  close:{label:"Close-up of my best idea", help:"Zoom in on your best idea: pick only 1 or 2 things.", camera:"close-up"},
+  char:{label:"My character", help:"The hero of your story in your future world. A cartoon, never a real person.", camera:"from a student's eyes", who:true},
+  robot:{label:"A robot or invention", help:"One amazing robot or machine from your future, shown up close.", camera:"close-up", extra:"one amazing robot or invention in the middle of the picture"},
+  poster:{label:"A poster", help:"A bold poster picture for your design. Leave empty space: you add the words later.", camera:"wide view", extra:"bold poster style with empty space at the top for a title"},
+  before:{label:"Before and after", help:"One picture in two halves: today on the left, the future on the right.", camera:"wide view", extra:"split in two halves: on the left the same place today, on the right the same place in the future"},
+  map:{label:"A map from above", help:"Your future place seen from the sky, like a game map.", camera:"from the sky, like a drone", extra:"seen from straight above, like a colourful game map"},
+  inside:{label:"Inside view", help:"Step inside your design and look around.", camera:"from inside, looking out of a window", extra:"seen from inside, with lots of detail"}
+};
+window.F = (function(){
+const DN = n => ({1:1, 13:2, 2:3, 3:4, 10:5, 11:6, 12:7, 18:8, 17:9, 19:10})[n] || n; /* file number → chapter number (AI Creators, 10 chapters) */
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
+const raw = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+const ready = () => new Promise(r => document.readyState === "complete" ? r() : addEventListener("load", () => r(), {once:true}));
+const cfg = () => window.EVG_CLOUD || {};
+const on = () => !!(cfg().url && cfg().key);
+const acc = () => raw("ai-lab-session");
+const base = () => cfg().url.replace(/\/+$/, "");
+const hdr = (extra) => Object.assign({"apikey": cfg().key}, /^eyJ/.test(cfg().key) ? {"Authorization": "Bearer " + cfg().key} : {}, extra || {});
+async function rpc(fn, args){
+  const r = await fetch(base() + "/rest/v1/rpc/" + fn, {method:"POST", headers:hdr({"Content-Type":"application/json"}), body:JSON.stringify(args || {})});
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+  if (!r.ok) throw {code:(j && j.message) || ("http_" + r.status)};
+  return j;
+}
+const url = path => base() + "/storage/v1/object/public/creations/" + path.split("/").map(encodeURIComponent).join("/");
+const view = path => new URL("view.html?p=" + encodeURIComponent(path).replace(/%2F/g, "/"), location.href).href; /* a page opens as a real website */
+const link = f => /html/.test(f.mime || "") || /\.html?$/.test(f.path) ? view(f.path) : url(f.path);
+const EXT = {"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","audio/mpeg":"mp3","audio/mp4":"m4a","audio/wav":"wav","audio/webm":"weba","text/html":"html"};
+const extOf = (mime, name) => EXT[mime] || ((name || "").split(".").pop() || "bin").toLowerCase().slice(0, 5);
+let cache = null;
+async function list(force){
+  if (!on() || !acc()) return [];
+  if (cache && !force) return cache;
+  cache = await rpc("ailab_my_files", {p_token:acc().token}); return cache;
+}
+async function upload(file, slot, label){
+  if (!on() || !acc()) throw {code:"offline"};
+  if (file.size > 30 * 1024 * 1024) throw {code:"too_big"};
+  let mime = file.type || ""; if (!mime && /\.html?$/i.test(file.name)) mime = "text/html";
+  const ticket = await rpc("ailab_upload_ticket", {p_token:acc().token, p_slot:slot});
+  const path = ticket + "/" + slot + "." + extOf(mime, file.name);
+  const r = await fetch(base() + "/storage/v1/object/creations/" + path, {method:"POST", headers:hdr({"Content-Type":mime || "application/octet-stream", "x-upsert":"false"}), body:file});
+  if (!r.ok){ let m = ""; try { m = (await r.json()).message || ""; } catch(e){} throw {code:/mime|type/i.test(m) ? "bad_type" : /size|large/i.test(m) ? "too_big" : "upload_failed", detail:m}; }
+  await rpc("ailab_file_add", {p_token:acc().token, p_ticket:ticket, p_path:path, p_label:label || slot, p_mime:mime, p_size:file.size});
+  cache = null; return list(true);
+}
+async function remove(slot){ await rpc("ailab_file_remove", {p_token:acc().token, p_slot:slot}); cache = null; return list(true); }
+const MSG = {offline:"Saving files needs the class login. Open the course from the class link and log in.", too_big:"This file is bigger than 30 MB. Download it again from Adobe in a smaller size.", bad_type:"This kind of file is not allowed. Use a picture (png, jpg) or your page (html).", not_logged_in:"Please log in again on the home page.", upload_failed:"The upload did not work. Check the internet and try again.", too_many_tries:"Too many uploads in one hour. Wait a bit."};
+const fileName = f => f.slot + "." + extOf(f.mime, f.path);
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+function preview(f){
+  const u = url(f.path);
+  if (/^image\//.test(f.mime)) return el("img", {src:u, alt:f.label, class:"fprev", loading:"lazy"});
+  if (/^video\//.test(f.mime)) return el("video", {src:u, controls:"", preload:"metadata", class:"fprev"});
+  if (/^audio\//.test(f.mime)) return el("audio", {src:u, controls:"", class:"faud"});
+  return el("a", {href:view(f.path), target:"_blank", rel:"noopener", class:"fpage"}, "🌐 Open my page");
+}
+/* one upload box for one slot: [{slot, label, accept}] */
+function slotBox(box, s, onDone){
+  const inp = el("input", {type:"file", accept:s.accept || "image/*,video/*", hidden:""});
+  const msg = el("p", {class:"fmsg"});
+  async function draw(){
+    let files = []; try { files = await list(); } catch(e){}
+    const f = files.find(x => x.slot === s.slot);
+    box.replaceChildren(el("div", {class:"fhead"}, el("b", null, s.label), el("code", null, f ? fileName(f) : s.slot + (s.accept && s.accept.includes("html") ? ".html" : s.accept && s.accept.startsWith("video") ? ".mp4" : ".png"))),
+      f ? preview(f) : el("div", {class:"fempty"}, on() ? "Not saved yet" : "Log in to save files"),
+      el("div", {class:"row"}, el("button", {class:"btn sm" + (f ? " alt" : ""), type:"button", disabled: on() ? null : "", onclick:() => inp.click()}, f ? "Replace" : "⬆ Upload"), f ? el("span", {class:"muted", style:"font-size:13px"}, "Saved · " + kb(f.size)) : null),
+      msg, inp);
+  }
+  inp.addEventListener("change", async () => {
+    const file = inp.files[0]; if (!file) return;
+    msg.textContent = "Saving " + file.name + "…"; msg.className = "fmsg";
+    try { await upload(file, s.slot, s.label); msg.textContent = "✓ Saved in your folder!"; msg.className = "fmsg ok"; await draw(); if (onDone) onDone(s.slot); document.dispatchEvent(new CustomEvent("evg-files", {detail:"slot"})); }
+    catch(e){ msg.textContent = MSG[e.code] || ("Problem: " + (e.code || "unknown")); msg.className = "fmsg no"; }
+  });
+  box.classList.add("fslot"); box.dataset.slot = s.slot;
+  ready().then(draw);
+  document.addEventListener("evg-files", e => { if (e.detail !== "slot") draw(); });
+  return {draw};
+}
+/* the kid's whole folder: what should be in it, and what is saved */
+function plan(){
+  const kinds = ["big"], K = window.PICKINDS || {};
+  return kinds.map(k => ({slot:k, label:k === "big" ? "My Advertisement Poster" : (K[k] && K[k].label) || k, ch:11, accept:"image/*"})).concat([
+    {slot:"license", label:"My AI Driving License", ch:13, accept:"image/png"}, {slot:"video", label:"My AI Commercial", ch:11, accept:"video/*"}, {slot:"smart", label:"My First Smart System", ch:12, accept:".html,text/html"}, {slot:"site", label:"My page", ch:18, accept:".html,text/html"}, {slot:"app1", label:"My app · Version 1", ch:17, accept:".html,text/html"}, {slot:"page", label:"My app · Version 2", ch:19, accept:".html,text/html"}]);
+}
+function folder(box, now){
+  async function draw(){
+    let files = []; let err = ""; try { files = await list(true); } catch(e){ err = MSG[e.code] || ""; }
+    const P = plan(), have = s => files.find(f => f.slot === s.slot), n = P.filter(have).length;
+    box.replaceChildren(...[el("span", {class:"tag"}, "📁 My folder · saved in the app"),
+      el("ul", {class:"files2"}, ...P.map(s => { const f = have(s); return el("li", {class:(f ? "ok" : "") + (s.ch === now ? " now" : "")}, el("b", null, f ? "✓" : s.ch === now ? "→" : "○"), el("span", null, f ? el("a", {href:link(f), target:"_blank", rel:"noopener"}, el("code", null, fileName(f))) : el("code", null, s.slot), " ", s.label), (!f && on() && acc() && (!now || s.ch <= now) && !(box.closest("dialog") == null && document.querySelector('.fslot[data-slot="' + s.slot + '"]'))) ? addBtn(s) : el("small", null, f || !now || s.ch <= now ? (!f && document.querySelector('.fslot[data-slot="' + s.slot + '"]') ? "↑ Upload above" : "Ch " + DN(s.ch)) : "later · Ch " + DN(s.ch))); })),
+      el("p", {class:"muted", style:"margin:4px 0 0;font-size:14px"}, on() ? n + " of " + P.length + " saved. Your teacher can see your folder." : "Log in from the class link to save your files in the app."),
+      err ? el("p", {class:"fmsg no"}, err) : null,
+      on() && files.length ? el("div", {class:"row", style:"margin-top:6px"}, el("button", {class:"btn sm alt", type:"button", onclick:() => zip(files, (acc() && acc().username) || "my-folder")}, "⬇ Download my whole folder")) : null].filter(Boolean));
+  }
+  function addBtn(s){
+    const inp = el("input", {type:"file", accept:s.accept, hidden:""});
+    const b = el("button", {class:"btn sm alt fadd", type:"button", title:"Add your " + s.label.toLowerCase() + " here (from Chapter " + DN(s.ch) + ")", onclick:() => inp.click()}, "⬆ Add");
+    inp.addEventListener("change", async () => { const file = inp.files[0]; if (!file) return; b.disabled = true; b.textContent = "Saving…";
+      try { await upload(file, s.slot, s.label); await draw(); document.dispatchEvent(new CustomEvent("evg-files")); }
+      catch(e){ b.disabled = false; b.textContent = "⬆ Add"; box.querySelector(".fmsg.no")?.remove(); box.append(el("p", {class:"fmsg no"}, MSG[e.code] || ("Problem: " + (e.code || "unknown")))); } });
+    return el("span", {class:"fadds"}, b, inp);
+  }
+  ready().then(draw);
+  document.addEventListener("evg-files", () => draw());
+  return {draw};
+}
+/* zip: same file names as the web page uses */
+function loadZip(){ return window.JSZip ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function zip(files, name, groups){
+  await loadZip(); const z = new JSZip();
+  const sets = groups || [[name, files]];
+  for (const [folderName, fs] of sets){ const d = z.folder(folderName); for (const f of fs){ const r = await fetch(url(f.path)); d.file(fileName(f), await r.blob()); } }
+  const blob = await z.generateAsync({type:"blob"}); const a = el("a", {href:URL.createObjectURL(blob), download:name + ".zip"}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+return {on, list, upload, remove, url, view, link, slotBox, folder, plan, zip, fileName, kb, preview, ready, rpc, MSG};
+})();
+
+/* ---------- chip prompt builder: kids choose, the prompt builds itself ---------- */
+window.B = (function(){
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
+const join = a => { a = (a || []).filter(Boolean); return a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
+/* spec: [{id, title, hint, one:true | max:n, opts:[..] or () => [..], icon}, {id, title, text:true, ph}, {id, label, toggle:true}] */
+const empty = (s, S) => { const v = S[s.id]; return s.text ? !(v || "").trim() : s.one ? !v : !(v || []).length; };
+const nm = s => s.name || (s.title.includes("·") ? s.title.split("·")[0] : s.title).replace(/[?…]/g, "").trim();
+const isReq = s => !s.text && !s.toggle && s.optional !== true;
+function missing(spec, S){ return spec.filter(s => isReq(s) && (!s.when || s.when(S)) && empty(s, S)); }
+function make(box, spec, S, onChange){
+  const opts = s => typeof s.opts === "function" ? s.opts() : s.opts;
+  function draw(){
+    box.replaceChildren(...spec.filter(s => !s.when || s.when(S)).map(s => {
+      if (s.text){ const i = el(s.long ? "textarea" : "input", {placeholder:s.ph || "", rows:s.long ? "3" : null, "aria-label":s.title}); i.value = S[s.id] || ""; i.addEventListener("input", () => { S[s.id] = i.value; onChange(false); });
+        return el("div", {class:"bsec"}, el("h4", null, s.title, s.hint ? el("small", null, s.hint) : null), i); }
+      if (s.toggle){ const c = el("input", {type:"checkbox"}); c.checked = !!S[s.id]; c.addEventListener("change", () => { S[s.id] = c.checked; onChange(true); });
+        return el("label", {class:"wow"}, c, el("span", null, s.label)); }
+      const list = opts(s), cur = S[s.id];
+      if (s.one && cur && !list.includes(cur) && !s.keep) S[s.id] = "";
+      if (!s.one && Array.isArray(cur)) S[s.id] = cur.filter(x => list.includes(x));
+      const on = x => s.one ? S[s.id] === x : (S[s.id] || []).includes(x);
+      const need = isReq(s) && empty(s, S);
+      return el("div", {class:"bsec" + (need ? " need" : ""), "data-id":s.id}, el("h4", null, (s.icon ? s.icon + " " : "") + s.title, need ? el("small", {class:"reqtag"}, "⬅ choose" + (s.one ? " one" : "")) : s.hint || s.max ? el("small", null, s.hint || ("pick up to " + s.max)) : null),
+        el("div", {class:"chips"}, ...list.map(x => el("button", {class:"chip", type:"button", "aria-pressed":String(on(x)), onclick:() => {
+          if (s.one) S[s.id] = S[s.id] === x ? "" : x;
+          else { const a = S[s.id] || []; S[s.id] = a.includes(x) ? a.filter(y => y !== x) : (s.max && a.length >= s.max ? a.slice(1) : a).concat(x); }
+          onChange(true); }}, x))));
+    }));
+  }
+  draw();
+  return {draw};
+}
+/* how complete is the prompt: 0..5 stars */
+function power(spec, S){
+  let n = 0, t = 0;
+  spec.forEach(s => { if (s.toggle) return; t++; const v = S[s.id]; if (s.text ? (v || "").trim().length > 3 : s.one ? !!v : (v || []).length) n++; });
+  const p = t ? Math.round(n / t * 5) : 0;
+  return missing(spec, S).length ? Math.min(p, 2) : p;
+}
+function meter(box, spec, S){
+  const p = power(spec, S);
+  const miss = missing(spec, S);
+  box.replaceChildren(el("span", {class:"tag"}, "Prompt power"), el("b", null, "★".repeat(p) + "☆".repeat(5 - p)), el("span", {class:"muted"}, miss.length ? "Missing: " + miss.map(nm).join(", ") + ". Choose it to unlock your prompt." : p >= 5 ? "Super prompt!" : p >= 3 ? "Good. Choose a bit more." : "Choose more options to make it strong."));
+}
+function guard(spec, S, box, toast){
+  const miss = missing(spec, S); if (!miss.length) return true;
+  const t = "First choose: " + miss.map(nm).join(", ") + ".";
+  if (toast) toast(t);
+  const sec = box && box.querySelector('[data-id="' + miss[0].id + '"]'); if (sec){ sec.scrollIntoView({behavior:"smooth", block:"center"}); sec.classList.add("flash"); setTimeout(() => sec.classList.remove("flash"), 1500); }
+  return false;
+}
+/* the prompt box: shows a clear warning instead of a prompt with gaps */
+function show(pre, spec, S, text){ const miss = missing(spec, S); pre.classList.toggle("blocked", miss.length > 0); pre.textContent = miss.length ? "⚠ Your prompt is not ready yet.\nChoose: " + miss.map(nm).join(", ") + "." : text; }
+/* lock a copy button until every box is chosen */
+function lock(btn, spec, S, extra){ const miss = missing(spec, S), ok = !miss.length && (extra === undefined || extra);
+  btn.disabled = !ok; btn.title = ok ? "" : "Choose everything first"; btn.classList.toggle("locked", !ok); return ok; }
+return {make, power, meter, join, missing, guard, show, lock};
+})();
+
+window.K = (function(){
+const $ = s => document.querySelector(s);
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => { if (c != null && c !== false) e.append(c); }); return e; };
+let PFX = "k";
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(PFX + "-" + k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(PFX + "-" + k, JSON.stringify(v)); } catch(e){} }, raw(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } } };
+let segs = [], cur = 0, stepBtns = [], left = 0, tick = null, tt;
+const fmt = s => (s < 0 ? "-" : "") + String(Math.floor(Math.abs(s)/60)).padStart(2,"0") + ":" + String(Math.abs(s)%60).padStart(2,"0");
+function resetClock(){ clearInterval(tick); tick = null; left = (+segs[cur].dataset.min) * 60; $("#clock").textContent = fmt(left); $("#clock").classList.remove("late"); $("#clockBtn").textContent = "Start"; }
+function go(i){
+  cur = Math.max(0, Math.min(segs.length - 1, i));
+  segs.forEach((s, k) => s.hidden = k !== cur);
+  stepBtns.forEach((b, k) => { b.classList.toggle("done", k < cur); if (k === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  $("#next").textContent = cur === segs.length - 1 ? "Done" : "Next →";
+  $("#prev").disabled = cur === 0;
+  if (location.hash !== "#" + segs[cur].id) history.replaceState(null, "", "#" + segs[cur].id);
+  resetClock(); window.scrollTo(0, 0);
+}
+function init(prefix, p2){
+  PFX = prefix; segs = [...document.querySelectorAll(".seg")];
+  const box = $("#steps");
+  segs.forEach((s, i) => { if (i && s.dataset.period !== segs[i - 1].dataset.period) box.append(el("span", {class:"pdiv", "aria-hidden":"true"}, "P" + s.dataset.period)); box.append(el("button", {class:"step", type:"button", onclick:() => go(i)}, el("b", null, String(i+1).padStart(2,"0")), el("span", {class:"t"}, s.dataset.title))); });
+  stepBtns = [...box.querySelectorAll(".step")];
+  $("#prev").onclick = () => go(cur - 1); $("#next").onclick = () => go(cur + 1);
+  addEventListener("keydown", e => { if (e.target.matches("textarea,input,select")) return; if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
+  addEventListener("hashchange", () => { const i = segs.findIndex(s => "#" + s.id === location.hash); if (i >= 0 && i !== cur) go(i); });
+  $("#clockBtn").onclick = () => { if (tick){ clearInterval(tick); tick = null; $("#clockBtn").textContent = "Start"; return; } $("#clockBtn").textContent = "Pause"; tick = setInterval(() => { left--; $("#clock").textContent = fmt(left); $("#clock").classList.toggle("late", left < 0); }, 1000); };
+}
+function start(){ const s = segs.findIndex(x => "#" + x.id === location.hash); go(s >= 0 ? s : 0); }
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2400); }
+async function copy(text, selectEl, where){
+  try { await navigator.clipboard.writeText(text); toast("Copied. Now paste it into " + (where || "the AI") + "."); }
+  catch(e){ if (selectEl){ if (selectEl.select) { selectEl.focus(); selectEl.select(); } else { const r = document.createRange(); r.selectNodeContents(selectEl); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } } toast("Press Ctrl+C to copy the selected text."); }
+}
+function checklist(id, items, compact){
+  const saved = store.get(id) || [];
+  $("#" + id).replaceChildren(...items.map(([title, body], i) => {
+    const cb = el("input", {type:"checkbox", id: id + "-" + i}); cb.checked = !!saved[i];
+    const li = el("li", {class: cb.checked ? "ok" : ""}, el("label", {for: id + "-" + i}, cb, el("span", null, el("b", null, title), body ? el("span", {class:"how"}, body) : "")));
+    cb.addEventListener("change", () => { saved[i] = cb.checked; store.set(id, saved); li.classList.toggle("ok", cb.checked); $("#" + id).dispatchEvent(new Event("change")); });
+    return li; }));
+  return { tick(i){ if (saved[i]) return; const cb = document.getElementById(id + "-" + i); if (!cb) return; cb.checked = true; saved[i] = true; store.set(id, saved); cb.closest("li").classList.add("ok"); $("#" + id).dispatchEvent(new Event("change")); } };
+}
+const {TEAMS, me, picker, fill, rawSet} = window.P;
+return {$, el, store, init, start, toast, copy, checklist, TEAMS, me, picker, fill, rawSet};
+})();
+
+</script>
+<script>
+/* AI Explorers: small shared helpers for the weekly chapters (call X.setup() after K.init) */
+window.X = (function(){
+  let el, store, $;
+  function setup(){ ({el, store, $} = K); }
+  /* progress record for the home page: store "prog" = [true, false, ...] */
+  function prog(n){ const p = store.get("prog") || Array(n).fill(false); return i => { if (p[i]) return; p[i] = true; store.set("prog", p); }; }
+  /* tap a word to see its meaning */
+  function vocab(box, words){ box.replaceChildren(...words.map(([w, m]) => { const b = el("button", {class:"vw", type:"button"}, el("b", null, w), el("span", null, "Tap to see")); b.onclick = () => { b.classList.add("open"); b.querySelector("span").textContent = m; }; return b; })); }
+  /* sort each item into one category; instant feedback */
+  function sort(box, items, cats, scoreEl, onAll){
+    let ok = 0, n = 0;
+    box.replaceChildren(...items.map(([t, a, why]) => { const fb = el("p", {class:"fb"}), c = el("div", {class:"si"}); let d = false;
+      c.append(el("p", null, t), el("div", {class:"row"}, ...cats.map(([k, l]) => el("button", {class:"btn sm alt", type:"button", onclick:() => { if (d) return; d = true; n++; const g = k === a; if (g) ok++;
+        c.classList.add(g ? "ok" : "no"); fb.textContent = (g ? "✓ Right. " : "✗ Not quite: " + cats.find(x => x[0] === a)[1] + ". ") + (why || ""); if (scoreEl) scoreEl.textContent = ok + " of " + items.length; if (n === items.length && onAll) onAll(ok); }}, l))), fb);
+      return c; }));
+  }
+  /* multiple-choice quiz */
+  function quiz(box, qs, onAll){
+    let n = 0;
+    box.replaceChildren(...qs.map(([q, opts, a, why]) => { const w = el("p", {class:"why2"}); let d = false;
+      const bs = opts.map((o, i) => el("button", {class:"opt2", type:"button", onclick:() => { if (d) return; d = true; n++; bs[a].classList.add("right"); if (i !== a) bs[i].classList.add("wrong"); w.textContent = (i === a ? "✓ " : "✗ ") + why; if (n === qs.length && onAll) onAll(); }}, o));
+      return el("div", {class:"qq"}, el("h4", null, q), el("div", {class:"opts2"}, bs), w); }));
+  }
+  /* a text box saved in the student's work */
+  function keep(input, key, on){ const v = store.get(key); if (v != null) input.value = v; input.addEventListener("input", () => { store.set(key, input.value); if (on) on(input.value); }); return input; }
+  /* a form: fields [[id, label, placeholder, rows]] saved under one key */
+  function form(box, key, fields, on){
+    const S = Object.assign({}, store.get(key) || {});
+    box.replaceChildren(...fields.map(([id, label, ph, rows, hint]) => { const x = el(rows ? "textarea" : "input", Object.assign({placeholder:ph || "", "aria-label":label}, rows ? {rows:String(rows)} : {type:"text"})); x.value = S[id] || "";
+      x.addEventListener("input", () => { S[id] = x.value; store.set(key, S); if (on) on(S); });
+      return el("label", {class:"ff"}, el("b", null, label), ...(hint ? [el("span", {class:"muted", style:"font-weight:400;font-size:14px"}, hint)] : []), x); }));
+    if (on) on(S); return S;
+  }
+  /* tap the items in the right order */
+  /* tap the items in the right order: a wrong tap is refused at once, with a hint */
+  function order(box, items, onDone, hints){
+    const shuffled = items.map((t, i) => [t, i]).sort((a, b) => ((a[1] * 7 + 3) % items.length) - ((b[1] * 7 + 3) % items.length));
+    let got = [];
+    const fb = el("p", {class:"fb", style:"margin:8px 0 0;font-weight:700"}), list = el("ol", {class:"ordl"}), pool = el("div", {class:"row"}), q = el("p", {class:"ordq"});
+    function draw(){
+      const n = got.length;
+      q.textContent = n < items.length ? "Step " + (n + 1) + " of " + items.length + ": which one comes " + (n === 0 ? "FIRST" : "next") + "?" : "";
+      pool.replaceChildren(...shuffled.filter(([, i]) => !got.includes(i)).map(([t, i]) => el("button", {class:"btn sm alt", type:"button", onclick:e => {
+        if (i === got.length){ got.push(i); fb.textContent = got.length === items.length ? "✓ Perfect order!" : "✓ Yes!"; fb.style.color = "var(--green)"; draw(); if (got.length === items.length && onDone) onDone(); }
+        else { fb.textContent = "✗ Not yet. " + ((hints && hints[got.length]) || "Think: what must happen before that?"); fb.style.color = "var(--onair)"; const b = e.currentTarget; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); } }}, t)));
+      list.replaceChildren(...got.map(i => el("li", null, items[i])));
+    }
+    box.replaceChildren(q, pool, list, fb); draw();
+    return {list};
+  }
+  /* a badge */
+  function badge(box, ic, name, text){ box.replaceChildren(el("div", {class:"badgewin"}, el("span", {class:"bi"}, ic), el("div", null, el("b", null, "Badge: " + name), el("span", null, text)))); try { const b = store.raw ? null : null; } catch(e){} }
+  /* a one-page poster on a canvas, downloadable as PNG */
+  function poster(canvas, link, o){
+    const g = canvas.getContext("2d"), W = canvas.width, H = canvas.height, C = o.color || "#1E7A55";
+    g.fillStyle = "#FBF7EE"; g.fillRect(0, 0, W, H); g.fillStyle = C; g.fillRect(0, 0, W, 150);
+    g.fillStyle = "#fff"; g.font = "700 22px Arial, sans-serif"; g.textAlign = "left"; g.fillText((o.kicker || "AI EXPLORERS · EB7").toUpperCase(), 50, 52);
+    g.font = "800 50px Georgia, serif"; g.fillText(o.title || "", 50, 115);
+    let y = 200;
+    const wrap = (t, x, maxW, lh, font, color) => { g.font = font; g.fillStyle = color; const words = String(t || "").split(/\s+/); let line = ""; for (const w of words){ const test = line ? line + " " + w : w; if (g.measureText(test).width > maxW && line){ g.fillText(line, x, y); y += lh; line = w; } else line = test; } if (line){ g.fillText(line, x, y); y += lh; } };
+    (o.sections || []).forEach(([label, text]) => { if (!String(text || "").trim()) return; if (y > H - 120) return; g.fillStyle = C; g.font = "700 26px Arial, sans-serif"; g.fillText(label.toUpperCase(), 50, y); y += 42; wrap(text, 50, W - 100, 44, "32px Arial, sans-serif", "#13221C"); y += 30; });
+    g.fillStyle = "#56665E"; g.font = "20px Arial, sans-serif"; g.fillText(o.footer || ("Evergreen School · " + new Date().toLocaleDateString("en-GB")), 50, H - 40);
+    try { if (link) link.href = canvas.toDataURL("image/png"); } catch(e){}
+  }
+  /* text-to-speech with the browser's own voice (nothing is recorded or uploaded) */
+  function speak(text, opt){ try { if (!("speechSynthesis" in window)) return false; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = (opt && opt.rate) || 1; u.pitch = (opt && opt.pitch) || 1; if (opt && opt.onend) u.onend = opt.onend; if (opt && opt.onboundary) u.onboundary = opt.onboundary; speechSynthesis.speak(u); return true; } catch(e){ return false; } }
+  const words = t => (t || "").trim().split(/\s+/).filter(Boolean).length;
+  return {setup, prog, vocab, sort, quiz, keep, form, order, badge, poster, speak, words};
+})();
+
+</script>
+<script>
+(function(){
+const {$, el, store, copy} = K;
+K.init("ch19"); X.setup();
+const done = X.prog(4);
+const F = window.F;
+const on = () => F && F.on && F.on();
+let FILES = [], V1 = "";
+const bySlot = s => FILES.find(f => f.slot === s);
+async function loadFiles(){ if (!on()) return; try { FILES = await F.list(true); } catch(e){ FILES = []; } }
+
+/* ---------- 01 · classmate test ---------- */
+async function mine(){
+  const box = $("#mine"); await loadFiles();
+  const site = bySlot("site"), app = bySlot("app1");
+  if (!on()){ box.replaceChildren(el("p", {class:"muted"}, "Log in from the class link to see your website and your app.")); return; }
+  box.replaceChildren(el("div", {class:"mine"},
+    site ? el("a", {class:"btn sm alt", href:F.link(site), target:"_blank", rel:"noopener"}, "🌐 Open my website ↗") : el("p", {class:"muted"}, "No website in your folder yet (chapter 8)."),
+    app ? el("a", {class:"btn sm alt", href:F.link(app), target:"_blank", rel:"noopener"}, "🧩 Open my app · Version 1 ↗") : el("p", {class:"muted"}, "No Version 1 in your folder yet (chapter 9).")));
+  if (app){ try { V1 = await (await fetch(F.url(app.path), {cache:"no-cache"})).text(); const f = $("#v1box"); f.hidden = false; f.srcdoc = V1; } catch(e){} }
+}
+mine();
+X.form($("#obs"), "obs", [["hes", "Where did my classmate hesitate?", "They did not see the Indice button…", 2], ["exp", "I expected…", "that they would type the answer right away"], ["saw", "My classmate saw…", "a small button they did not notice"], ["chg", "I changed…", "the Indice button: bigger and under the question"]], o => { if (o.hes && o.exp && o.saw && o.chg) done(0); drawP2(); });
+
+/* ---------- 02 · version 2 ---------- */
+function P2(){ const o = store.get("obs") || {}; return `Role: You are a web developer helping a grade 7 student improve their first app.
+
+Task: Make ONE change to my app, nothing else. Keep everything that already works.
+
+Context:
+- A classmate tested my app. I expected: ${o.exp || "[…]"}. My classmate saw: ${o.saw || "[…]"}.
+- The one change I want: ${o.chg || "[…]"}.
+
+Output format:
+- The complete file again in ONE block, starting with <!doctype html>.
+- Then one line that says what you changed and where.
+
+My Version 1 code is below:
+`; }
+function drawP2(){ $("#iPrompt").textContent = P2() + (V1 ? "[your Version 1 code is added when you copy]" : "[open this page logged in so your Version 1 is added]"); }
+drawP2();
+$("#iCopy").onclick = () => { copy(P2() + "\n" + V1, $("#iPrompt"), "ChatGPT or Gemini"); $("#iMsg").textContent = V1 ? "✓ Copied with your Version 1 code." : "Copied, but your Version 1 was not found in your folder."; };
+const S2 = Object.assign({code:"", retest:""}, store.get("v2") || {});
+const code2 = $("#code2"); code2.value = S2.code;
+const clean = c => { c = String(c || "").trim(); const m = c.match(/```(?:html)?\s*([\s\S]*?)```/i); if (m) c = m[1].trim(); return c; };
+const isHtml = c => /<html|<body|<!doctype/i.test(c);
+code2.addEventListener("input", () => { S2.code = code2.value; store.set("v2", S2); });
+$("#run2").onclick = () => { const c = clean(code2.value); if (!isHtml(c)){ K.toast("Paste the new code first."); return; } S2.code = c; code2.value = c; store.set("v2", S2); const f = $("#box2"); f.hidden = false; f.srcdoc = c; };
+$("#seeV1").onclick = () => { if (!V1){ K.toast("Version 1 is not in your folder."); return; } const f = $("#box2"); f.hidden = false; f.srcdoc = V1; };
+if (S2.code && isHtml(S2.code)){ $("#box2").hidden = false; $("#box2").srcdoc = S2.code; }
+function drawRetest(){
+  $("#retest").replaceChildren(el("span", {class:"muted", style:"align-self:center"}, "On Version 2, my tester…"), ...[["better", "did it more easily"], ["same", "did it the same"], ["worse", "found it harder"]].map(([v, l]) => el("button", {class:"pbtn", type:"button", "aria-pressed":String(S2.retest === v), onclick:() => { S2.retest = v; store.set("v2", S2); drawRetest(); }}, l)));
+  $("#retestMsg").textContent = S2.retest === "better" ? "The change worked. Save Version 2." : S2.retest === "same" ? "No difference: maybe the problem was somewhere else. You can still save, or try another change." : S2.retest === "worse" ? "Good to know! Go back to Version 1's idea and try a smaller change." : "";
+}
+drawRetest();
+$("#saveV2").onclick = async () => {
+  const c = clean(code2.value); if (!isHtml(c)){ K.toast("Run Version 2 first."); return; } if (!S2.retest){ K.toast("Ask your tester to repeat the test first."); return; }
+  if (!on()){ $("#v2Msg").textContent = "Log in from the class link to save."; $("#v2Msg").className = "fmsg bad"; return; }
+  const m = $("#v2Msg"); try { await F.upload(new File([c], "page.html", {type:"text/html"}), "page", "My app · Version 2"); m.textContent = "✓ Version 2 saved. Your website's button now opens it."; m.className = "fmsg ok"; document.dispatchEvent(new CustomEvent("evg-files")); done(1); await relink(); } catch(e){ m.textContent = "Could not save: " + (F.MSG[e.code] || e.message || e.code || e); m.className = "fmsg bad"; }
+};
+/* point the website's button to Version 2 */
+async function relink(){
+  await loadFiles(); const site = bySlot("site"), v2 = bySlot("page"); if (!site || !v2) return;
+  try { let html = await (await fetch(F.url(site.path), {cache:"no-cache"})).text();
+    const btn = `<!-- evg-app --><p style="margin:24px 0 0;text-align:center"><a href="${F.link(v2)}" target="_blank" rel="noopener" style="display:inline-block;background:#1E7A55;color:#fff;font:700 18px system-ui,sans-serif;padding:14px 22px;border-radius:12px;text-decoration:none">Essayer mon application →</a></p><!-- /evg-app -->`;
+    html = /<!-- evg-app -->/.test(html) ? html.replace(/<!-- evg-app -->[\s\S]*?<!-- \/evg-app -->/, btn) : /<!-- evg-gallery -->/.test(html) ? html.replace("<!-- evg-gallery -->", btn + "<!-- evg-gallery -->") : html.replace(/<\/body>/i, btn + "\n</body>");
+    await F.upload(new File([html], "site.html", {type:"text/html"}), "site", "My page"); } catch(e){}
+}
+
+/* ---------- 03 · will your colour still be here? ---------- */
+const EXP = remember => `<!doctype html><html><head><style>body{font-family:system-ui,sans-serif;margin:0;padding:24px;transition:background .3s}h1{margin:0 0 6px;font-size:22px}p{margin:0 0 14px;color:#444}button{font:inherit;font-size:16px;padding:10px 14px;border:0;border-radius:10px;margin:0 6px 6px 0;color:#fff}</style></head><body>
+<h1>Rami's page</h1><p>Pick a colour for this page.</p>
+<button style="background:#1E7A55" onclick="pick('#E3F1E9')">Mint</button><button style="background:#B7791F" onclick="pick('#FFF3CD')">Cream</button><button style="background:#1E3A8A" onclick="pick('#DBEAFE')">Sky</button><button style="background:#13221C" onclick="pick('#fff')">White</button>
+<p id="s" style="margin-top:16px;font-weight:700"></p>
+<script>
+  const remember = ${remember ? "true" : "false"};
+  const get = () => { try { return localStorage.getItem("colour"); } catch(e){ return null; } };
+  function pick(c){ document.body.style.background = c; if (remember){ try { localStorage.setItem("colour", c); } catch(e){} } say(); }
+  function say(){ const saved = get(); document.getElementById("s").textContent = remember ? (saved ? "Saved in this browser: " + saved : "Nothing saved yet.") : (saved ? "A colour is saved in this browser, but this page does not read it." : "Not saved: this page forgets on refresh."); }
+  const saved = remember ? get() : null; if (saved) document.body.style.background = saved; say();
+<\/script></body></html>`;
+const exp = $("#exp"), rem = $("#remember");
+const S3 = Object.assign({p1:"", p2:"", p3:"", did1:false, did2:false, did3:false}, store.get("exp") || {});
+const s3 = () => store.set("exp", S3);
+function runExp(fresh){ exp.setAttribute("sandbox", fresh ? "allow-scripts" : "allow-scripts allow-same-origin"); exp.srcdoc = EXP(rem.checked && !fresh); $("#expNote").textContent = fresh ? "This is the page as a NEW visitor sees it: another browser has its own empty localStorage." : rem.checked ? "Remember my colour is ON: the page saves the colour in this browser." : "Remember my colour is OFF."; }
+rem.onchange = () => { runExp(false); if (rem.checked) S3.did2 = true; s3(); drawSteps(); };
+$("#refresh").onclick = () => { runExp(false); if (!rem.checked) S3.did1 = true; else S3.did2 = true; s3(); drawSteps(); };
+$("#newVisitor").onclick = () => { runExp(true); S3.did3 = true; s3(); drawSteps(); };
+runExp(false);
+const STEPS = [["1 · Without “Remember”: pick a colour, then Refresh. Will your colour still be here?", "p1", "did1", [["yes", "Yes"], ["no", "No"]], "no", "It is gone: the page forgot. Nothing saved it."],
+  ["2 · Turn on “Remember my colour”, pick a colour, Refresh. Will it still be here?", "p2", "did2", [["yes", "Yes"], ["no", "No"]], "yes", "It stays: localStorage saved it in THIS browser."],
+  ["3 · Open the same page as a new visitor (another browser). Will your colour be there?", "p3", "did3", [["yes", "Yes"], ["no", "No"]], "no", "It is not: the choice lives in your browser only. The published file never changed."]];
+function drawSteps(){
+  $("#steps3").replaceChildren(...STEPS.map(([q, pk, dk, opts, ans, why]) => { const ok = S3[pk] && S3[dk];
+    return el("div", {class:"st" + (ok ? " ok" : "")}, el("b", null, q), el("div", {class:"row"}, el("span", {class:"muted", style:"font-size:14px;align-self:center"}, "My prediction:"), ...opts.map(([v, l]) => el("button", {class:"pbtn", type:"button", "aria-pressed":String(S3[pk] === v), onclick:() => { S3[pk] = v; s3(); drawSteps(); }}, l))), ok ? el("span", {class:"why"}, (S3[pk] === ans ? "✓ Right. " : "✗ Not quite. ") + why) : S3[pk] ? el("span", {class:"why"}, "Now try it in the experiment.") : ""); }));
+  if (STEPS.every(([, pk, dk]) => S3[pk] && S3[dk])) done(2);
+}
+drawSteps();
+
+/* ---------- 04 · present ---------- */
+async function url4(){
+  await loadFiles(); const site = bySlot("site"); if (!site) return;
+  const u = F.link(site); $("#urlNone").hidden = true; $("#urlBox").hidden = false; $("#url").textContent = u; $("#openUrl").href = u;
+  $("#copyUrl").onclick = () => copy(u, $("#url"), "a message to your family");
+}
+url4();
+X.form($("#pitch"), "pitch", [["p1", "AI helped me with ___.", "writing the first code of my Conjugueur"], ["p2", "I decided ___.", "the verbs, the hint and the trap"], ["p3", "I tested ___.", "with Maya: she tried nous + manger"], ["p4", "After the test, I changed ___.", "the Indice button, bigger and under the question"]], o => { if (o.p1 && o.p2 && o.p3 && o.p4) done(3); });
+K.checklist("show", [["My website opens on a phone from the link", "Not on this computer."], ["The “Essayer mon application” button opens Version 2", ""], ["I can say what HTML, CSS and JavaScript each do, in one sentence each", ""], ["I said my four sentences out loud, in under 2 minutes", "With a timer."]]);
+if ((store.get("prog") || [])[3]) X.badge($("#badge"), "🎤", "Creator", "Website, app, test, Version 2, and you presented it. That is the whole loop.");
+document.addEventListener("evg-files", () => { mine(); url4(); });
+K.start();
+})();
+</script>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script src="gate.js"></script>
+<script src="brief.js"></script>
+</body></html>

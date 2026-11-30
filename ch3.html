@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}.iop{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center;margin:16px 0 4px;position:relative;padding-bottom:58px}
+.iob{background:#EEF0F3;border:2.5px solid #C3C8D2;border-radius:22px;padding:22px 12px;text-align:center;display:grid;gap:4px}
+.iob .fic{font-size:44px}.iob b{font-size:26px;letter-spacing:.5px}.iob small{font-size:18px;color:var(--ink)}
+.ioa{font-size:34px;font-weight:700}
+.ioloop{position:absolute;left:50%;right:16.6%;bottom:8px;height:44px;border:4px solid #16A34A;border-top:none;border-radius:0 0 4px 4px}
+.ioloop::before{content:"▲";position:absolute;left:-12px;top:-22px;color:#16A34A;font-size:20px}
+.ioloop span{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,50%);background:var(--paper);padding:2px 10px;font-weight:700;font-size:14px;color:#16A34A;white-space:nowrap}
+.ioloop-sm{display:none;font-weight:700;color:#16A34A;margin:6px 0 0}
+@media (max-width:760px){.iop{grid-template-columns:1fr;padding-bottom:0}.ioa{transform:rotate(90deg);justify-self:center}.ioloop{display:none}.ioloop-sm{display:block}}
+.warn1{margin-top:14px;background:var(--gold-soft);border-color:transparent}
+.robots svg{width:100%;height:auto;display:block;border-radius:14px;margin-top:10px;border:1px solid var(--line)}
+.robots .prompt{min-height:3.2em}
+.lab4{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:20px}.lab4 h3{margin:4px 0;font-size:30px}
+.topics{display:flex;flex-wrap:wrap;gap:10px}.topic{font:inherit;font-weight:700;font-size:17px;display:flex;gap:8px;align-items:center;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.topic span{font-size:22px}.topic.on{border-color:var(--green);background:var(--green-soft)}
+.sp{margin-top:16px}.spgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.sppart{border:2px solid var(--line);border-left-width:8px;border-radius:16px;padding:12px 14px;background:var(--paper);display:grid;gap:6px}
+.sppart.role{border-left-color:var(--c-role)}.sppart.task{border-left-color:var(--c-task)}.sppart.ctx{border-left-color:var(--c-ctx)}.sppart.out{border-left-color:var(--c-out)}
+.sppart b{font-size:18px}.sppart textarea{resize:vertical;font:inherit;font-size:17px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.spres{margin-top:14px}.spout{display:grid;gap:4px;font-size:19px;margin:8px 0;font-family:var(--mono, monospace)}
+.spout .seg2{display:block;border-radius:8px;padding:4px 10px}
+.spmeter .tips{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:16px}.spmeter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--gold-soft);border-radius:12px;padding:8px 12px;margin:6px 0 10px}.spmeter b{color:var(--gold);font-size:24px;letter-spacing:2px}
+.btn.off{opacity:.5}.spafter{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}.spcheck{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:17px}
+.fcsteps{display:grid;gap:14px;margin-top:14px}.fcfu{display:grid;gap:12px}.fu1{display:grid;gap:6px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--paper)}
+.fu1 textarea,.fcsteps input[type=text],.fcsteps textarea{width:100%;font:inherit;font-size:17px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.fcchk{display:grid;gap:8px}.cbx{display:flex;gap:10px;align-items:flex-start;font-size:17px}.cbx input{width:22px;height:22px;margin-top:2px}
+.fcwhat{margin:10px 0 0;font-size:18px;line-height:1.5;border-left:6px solid var(--green)}
+ol.how{margin:8px 0 12px;padding-left:24px;display:grid;gap:6px;font-size:17px;line-height:1.45}
+.gcap{margin:16px 0 0;font-size:16px;color:var(--muted)}.gsk{display:block;width:100%;max-width:640px;height:auto;margin:6px 0 2px;user-select:none;-webkit-user-select:none;pointer-events:none;opacity:.92;filter:grayscale(.15)}.gsk .gw{fill:var(--panel);stroke:var(--line);stroke-width:2}.gsk .gt{fill:var(--paper)}
+.gsk .gu{fill:var(--paper);stroke:var(--line)}.gsk .gl{fill:var(--line)}.gsk .gi rect{fill:none;stroke:var(--muted);stroke-width:1.5}
+.gsk .gin{fill:var(--paper);stroke:#E0A100;stroke-width:3}
+.gsk .gx{font-family:Arial,sans-serif;fill:var(--ink)}.gsk .b{font-weight:700;font-size:17px}.gsk .s{font-size:14px}.gsk .m{font-size:16px;fill:var(--muted)}.gsk .n{font-size:16px;font-weight:700;fill:#B26B00}
+.fcsteps .ff{display:grid;gap:6px;margin:10px 0}.fccard{margin-top:14px}.fccard canvas{width:100%;max-width:520px;height:auto;display:block;margin:10px 0;border-radius:12px;border:1px solid var(--line)}
+</style>
+</head><body>
+<title>Become a Prompt Engineer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a broadcast "rundown" — one segment on air at a time, channel bug + clock on top, rundown rail below */
+:root{
+  --paper:#F4F6F2; --panel:#FFFFFF; --ink:#13221C; --muted:#56665E; --line:#D7DFD9;
+  --green:#1E7A55; --green-soft:#E3F1E9; --onair:#D9412A; --onair-soft:#FBE7E3; --gold:#B7791F; --gold-soft:#FBF0DC;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1512; --panel:#16201B; --ink:#E8F0EB; --muted:#9BB0A5; --line:#2A3832;
+  --green:#4BC38B; --green-soft:#16362A; --onair:#FF6B50; --onair-soft:#3A1D17; --gold:#E9B04F; --gold-soft:#3A2C14; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1512; --panel:#16201B; --ink:#E8F0EB; --muted:#9BB0A5; --line:#2A3832;
+  --green:#4BC38B; --green-soft:#16362A; --onair:#FF6B50; --onair-soft:#3A1D17; --gold:#E9B04F; --gold-soft:#3A2C14; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;text-wrap:balance}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.bug{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;letter-spacing:.02em}
+.bug .live{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:var(--onair);color:#fff;font:700 12px/1 var(--mono);letter-spacing:.12em;padding:6px 8px;border-radius:4px}
+.bug .live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.bug small{font-family:var(--body);font-weight:400;color:var(--muted);letter-spacing:0}
+.clock{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:15px}
+.clock b{font-size:20px;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right}
+.clock b.late{color:var(--onair)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.ghost:hover{border-color:var(--ink)}
+
+/* stage */
+main{padding-block:26px 120px}
+.seg[hidden]{display:none!important}
+.lower{display:flex;align-items:stretch;gap:0;margin-bottom:22px;max-width:100%}
+.lower .no{background:var(--green);color:#fff;font:700 15px/1 var(--mono);padding:12px 14px;display:flex;align-items:center;border-radius:10px 0 0 10px}
+.lower .name{background:var(--panel);border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;padding:8px 16px;min-width:0}
+.lower .name h2{font-size:clamp(26px,3.6vw,40px);font-weight:800}
+.lower .name p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(24px,3vw,34px);line-height:1.2;max-width:30ch;margin:0 0 18px;text-wrap:balance}
+.lead{font-size:20px;max-width:62ch;margin:0 0 20px}
+.muted{color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.tag{display:inline-block;font:700 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.btn{background:var(--ink);color:var(--paper);border:0;border-radius:10px;padding:12px 18px;font-weight:700}
+.btn:hover{opacity:.9}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+a{color:var(--green);font-weight:700}
+
+
+/* chapter 2 */
+.def{border:2px solid var(--green);background:var(--green-soft);border-radius:16px;padding:20px 22px;margin-top:18px}
+.def p{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(22px,2.8vw,30px);line-height:1.25}
+.steps3{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center}
+.steps3 h3{font-size:26px;margin:6px 0}
+.steps3 p{margin:0;font-size:17px}
+.steps3 .arrow{font:700 28px/1 var(--mono);color:var(--muted)}
+@media (max-width:820px){.steps3{grid-template-columns:1fr}.steps3 .arrow{transform:rotate(90deg);justify-self:center}}
+.mission{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.mission{grid-template-columns:1fr}}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:st}
+.checklist li{counter-increment:st;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.checklist li.ok{border-color:var(--green);background:var(--green-soft)}
+.checklist label{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:start;padding:14px 16px;cursor:pointer}
+.checklist label::before{content:counter(st);font:700 15px/1 var(--mono);background:var(--ink);color:var(--paper);border-radius:6px;padding:6px 8px;grid-column:1;grid-row:1}
+.checklist input{grid-column:2;grid-row:1;width:22px;height:22px;margin:2px 0 0;accent-color:var(--green)}
+.checklist label>span{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.checklist b{font-family:var(--display);font-size:20px}
+.checklist .how{font-size:16px;color:var(--ink)}
+.checklist li.ok b{text-decoration:line-through;text-decoration-thickness:2px}
+.tally{display:grid;gap:14px;position:sticky;top:84px}
+.tcol{border-top:1px solid var(--line);padding-top:12px}
+.tname{margin:0;font-weight:700}
+.pct{font:800 clamp(40px,5vw,56px)/1 var(--display);font-variant-numeric:tabular-nums;margin:4px 0}
+.done-note{margin:10px 0 0;font-weight:700;color:var(--green)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.fruits{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.fruit{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;width:64px}
+.fruit .ball{width:52px;height:52px;border-radius:50% 50% 46% 46%;display:block;box-shadow:inset -6px -6px 0 rgba(0,0,0,.15)}
+.fruit .leaf{position:absolute;top:-6px;left:34px;width:14px;height:9px;background:#3E8E41;border-radius:0 80% 0 80%}
+.fruit small{font-size:13px;color:var(--muted)}
+#aiSays.bad{border-color:var(--onair);background:var(--onair-soft)}
+#aiSays.good{border-color:var(--green);background:var(--green-soft)}
+.pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.segcard{text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.segcard strong{font-family:var(--display);font-size:20px}
+.segcard span{font-size:15px;color:var(--muted)}
+.segcard:hover{border-color:var(--ink)}
+.segcard[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:var(--panel);color:var(--ink);resize:vertical;margin-top:8px}
+.pdiv{align-self:flex-start;font:700 11px/1 var(--mono);color:var(--muted);padding:10px 2px 0;border-top:4px solid transparent}
+
+/* chapter 3 */
+.prompt{white-space:pre-wrap;font:15px/1.55 var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0 12px;overflow-x:auto}
+.quote{font-family:var(--display);font-size:22px;font-weight:600;line-height:1.3;margin:10px 0 10px}
+.card.bad{border-color:var(--onair);background:var(--onair-soft)}
+.card.good{border-color:var(--green);background:var(--green-soft)}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.part{display:flex;flex-direction:column;gap:4px}
+.part b{font-family:var(--display);font-size:22px}
+.part span{color:var(--muted);font-size:16px}
+.growth{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;position:relative}
+.gstep{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gstep b{font-family:var(--display);font-size:20px}
+.gstep span:last-child{font-size:15px;color:var(--muted)}
+.gstep.now{border:2px solid var(--onair);background:var(--onair-soft)}
+.gstep.end{border:2px solid var(--green);background:var(--green-soft)}
+@media (max-width:900px){.growth{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.side{display:flex;flex-direction:column;gap:8px;position:sticky;top:84px}
+select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+#segPrompt{min-height:220px;font:14px/1.5 var(--mono)}
+.follow{display:grid;gap:8px}
+.fchip{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.fchip small{font:700 12px/1 var(--mono);color:var(--green);white-space:nowrap}
+.fchip:hover{border-color:var(--ink)}
+@media (max-width:900px){.side,.tally{position:static}}
+.def.warn{border-color:var(--onair);background:var(--onair-soft)}
+.def.warn p{font-size:clamp(19px,2.2vw,24px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:700;z-index:20;max-width:calc(100% - 32px)}
+
+/* chapter 4 */
+.chat{display:flex;flex-direction:column;gap:10px;min-height:360px}
+.msgs{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:380px;padding:4px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:17px}
+.msg.bot{background:var(--paper);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.bot.fail{border-color:var(--onair);background:var(--onair-soft)}
+.msg.me{background:var(--green);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;min-width:0}
+#botForm{flex-wrap:nowrap}
+.score{font-family:var(--mono);font-weight:700}
+.recipe{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.ing textarea{min-height:0;margin-top:0;font-size:16px}
+.ing{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.prompt.small{font-size:13px;max-height:260px;overflow:auto}
+.checklist.compact label{padding:10px 12px}
+.checklist.compact b{font-size:16px;font-family:var(--body)}
+.checklist.compact label::before{font-size:12px;padding:4px 6px}
+
+/* chapter 5 */
+.shot{width:100%;height:auto;border-radius:10px;margin-top:10px;display:block}
+canvas#noise{width:100%;max-width:360px;height:auto;border-radius:10px;display:block;margin-top:10px;image-rendering:pixelated}
+.how-list{margin:0;padding-left:22px;display:grid;gap:12px;font-size:19px}
+.g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.tabs{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}
+.tab{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stat b{display:block;font-family:var(--display);font-size:clamp(34px,4vw,48px);line-height:1.1;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+
+/* chapter extras */
+.pdiv{align-self:flex-start;font:700 11px/1 var(--mono);color:var(--muted);padding:10px 2px 0;border-top:4px solid transparent}
+.myproj{margin-bottom:18px;display:grid;gap:10px}
+.teamrow{display:flex;gap:8px;flex-wrap:wrap}
+.teambtn{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;font-size:16px;text-align:left}
+.teambtn:hover{border-color:var(--ink)}
+.teambtn[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.partlbl{display:grid;gap:4px;font-weight:700;font-size:15px}
+.partlbl select{font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;max-width:560px}
+.partnow{margin:0;font-size:16px}
+.builder{display:grid;gap:14px}
+.bsec h4{margin:0 0 8px;font-family:var(--display);font-size:19px}
+.bsec h4 small{font-family:var(--body);font-weight:400;font-size:14px;color:var(--muted);margin-left:8px}
+.bsec textarea{margin-top:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px;line-height:1.25;text-align:left}
+.chip:hover{border-color:var(--green)}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.wow{display:flex;gap:10px;align-items:center;font-weight:700}
+.wow input{width:22px;height:22px;accent-color:var(--green)}
+.power{display:grid;gap:2px;background:var(--gold-soft);border-radius:12px;padding:10px 12px}
+.power b{font-size:28px;color:var(--gold);letter-spacing:2px}
+.power .muted{font-size:14px}
+.bstep{font:700 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin:4px 0 -6px}
+#recB{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+#recB .bsec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+#recB .bsec h4{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.files2{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.files2 li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+.files2 li.ok{background:var(--green-soft);border-color:var(--green)}
+.files2 li.now{border:2px solid var(--gold)}
+.files2 li b{color:var(--green)}
+.files2 code{font:700 14px var(--mono)}
+.files2 small{color:var(--muted);font-family:var(--mono);font-size:12px}
+.howsave{margin-top:8px;font-size:15px}.howsave summary{cursor:pointer;font-weight:700;color:var(--green)}.howsave ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.bsec.need{border:2px solid var(--onair);background:var(--onair-soft);border-radius:12px;padding:10px 12px}
+.bsec .reqtag{color:var(--onair)!important;font-weight:700}
+.bsec.flash,input.flash,textarea.flash{animation:flash 1.4s}
+@keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px var(--onair)}}
+.prompt.blocked{color:var(--onair);border-color:var(--onair);background:var(--onair-soft);font-weight:700}
+.newchat{margin:6px 0 0;font-size:14px;background:var(--gold-soft);border-radius:8px;padding:6px 10px}
+.btn.locked{opacity:.35;cursor:not-allowed}
+.btn.locked::after{content:" 🔒"}
+.fslot{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;background:var(--panel)}
+.fhead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.fhead code{font:700 13px var(--mono);color:var(--muted)}
+.fprev{width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:#000}
+img.fprev{background:var(--paper)}
+.faud{width:100%}
+.fempty{border:2px dashed var(--line);border-radius:8px;padding:18px;text-align:center;color:var(--muted);font-size:15px}
+.fmsg{margin:0;font-size:14px;min-height:0}.fmsg.ok{color:var(--green);font-weight:700}.fmsg.no{color:var(--onair);font-weight:700}
+.fpage{font-weight:700}
+.files2 a{color:inherit}
+.slots{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+
+.files2 .fadd{padding:4px 10px;font-size:13px;min-height:0}
+/* Chapter 3 · Become a Prompt Engineer (2026-11-20) */
+:root{--c-role:#7B4BC4;--c-task:#1F6FC5;--c-ctx:#B7791F;--c-out:#1E7A55;--t-role:rgba(123,75,196,.12);--t-task:rgba(31,111,197,.12);--t-ctx:rgba(183,121,31,.14);--t-out:rgba(30,122,85,.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-role:#B596F0;--c-task:#7DB4F2;--c-ctx:#E9B04F;--c-out:#4BC38B;--t-role:rgba(181,150,240,.16);--t-task:rgba(125,180,242,.16);--t-ctx:rgba(233,176,79,.16);--t-out:rgba(75,195,139,.16)}}
+:root[data-theme="dark"]{--c-role:#B596F0;--c-task:#7DB4F2;--c-ctx:#E9B04F;--c-out:#4BC38B;--t-role:rgba(181,150,240,.16);--t-task:rgba(125,180,242,.16);--t-ctx:rgba(233,176,79,.16);--t-out:rgba(75,195,139,.16)}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.fbox{flex:1 1 180px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:4px;justify-items:center;text-align:center}
+.fbox .fic{font-size:40px;line-height:1}
+.fbox b{font-family:var(--display);font-size:22px}
+.fbox small{color:var(--muted);font-size:15px}
+.farrow{align-self:center;font-size:30px;color:var(--muted);font-weight:700}
+.gcard{text-align:left;cursor:pointer;display:grid;gap:6px;align-content:start;font:inherit;color:inherit}
+.gcard:hover{border-color:var(--ink)}
+.gcard.open{border-color:var(--gold);background:var(--gold-soft);cursor:default}
+.gtap{font-weight:700;color:var(--green)}
+.gq{margin:0;padding-left:4px;list-style:none;display:grid;gap:4px;font-size:17px}
+.prompt{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.3;margin:6px 0 12px}
+.prompt.sm{font-size:19px;margin:0 0 10px}
+.pcard{display:grid;gap:4px;align-content:start}
+.pcard.weak{border-color:var(--onair)}
+.pcard.strong{border-color:var(--green)}
+.answer{background:var(--paper);border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.5;margin-top:4px}
+.answer.small{font-size:14px;line-height:1.45;max-height:150px;overflow:hidden;position:relative;color:var(--muted)}
+.answer.small::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--paper))}
+.verdict2{margin:8px 0 0;font-weight:700;font-size:17px}
+.verdict2.bad{color:var(--onair)}.verdict2.good{color:var(--green)}
+.seg2{font:inherit;border:0;border-radius:8px;padding:2px 6px;margin:2px 0;cursor:pointer;border-bottom:3px dashed currentColor;background:transparent}
+.seg2.role{color:var(--c-role)}.seg2.task{color:var(--c-task)}.seg2.ctx{color:var(--c-ctx)}.seg2.out{color:var(--c-out)}
+.seg2.on.role{background:var(--t-role)}.seg2.on.task{background:var(--t-task)}.seg2.on.ctx{background:var(--t-ctx)}.seg2.on.out{background:var(--t-out)}
+.seg2.on{border-bottom-style:solid}
+span.seg2{cursor:default;display:inline}
+.why4{display:grid;gap:8px;margin-top:10px}
+.wrow{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:2px dashed var(--line);font-size:17px}
+.wrow b{font-family:var(--display);font-size:18px}
+.wrow span{color:var(--muted)}
+.wrow.on span{color:var(--ink);font-weight:600}
+.wrow.on.role{border:2px solid var(--c-role);background:var(--t-role)}.wrow.on.task{border:2px solid var(--c-task);background:var(--t-task)}.wrow.on.ctx{border:2px solid var(--c-ctx);background:var(--t-ctx)}.wrow.on.out{border:2px solid var(--c-out);background:var(--t-out)}
+.parts4,.final{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.part4{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:16px;border:2px solid;background:var(--panel)}
+.part4 .pi,.tip5 .pi{font-size:34px;line-height:1}
+.part4 b{font-family:var(--display);font-size:22px}
+.part4 p{margin:4px 0 8px;font-size:16px}
+.part4 q,.tip5 q{display:inline-block;font-style:italic;font-weight:600;background:var(--paper);border-radius:8px;padding:6px 10px;margin:2px 4px 2px 0}
+.part4.role{border-color:var(--c-role);background:var(--t-role)}.part4.task{border-color:var(--c-task);background:var(--t-task)}.part4.ctx{border-color:var(--c-ctx);background:var(--t-ctx)}.part4.out{border-color:var(--c-out);background:var(--t-out)}.part4.imp{border-color:var(--ink)}
+.part4 b{display:block}
+.tip5{display:flex;gap:12px;align-items:flex-start;margin-top:12px;border:2px dashed var(--ink)}
+.tip5 b{font-family:var(--display);font-size:20px}
+.miss{display:grid;gap:10px}
+.mcard{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel)}
+.mcard .row{gap:6px}
+.mcard.ok{border-color:var(--green);background:var(--green-soft)}.mcard.no{border-color:var(--onair);background:var(--onair-soft)}
+.mcard .fb{margin:8px 0 0;font-weight:700;font-size:16px}
+.fixhead{display:grid;grid-template-columns:1fr auto 1.4fr;gap:12px;align-items:stretch;margin-bottom:16px}
+.fixgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.builder4{display:grid;gap:12px}
+.bbox{border-radius:16px;padding:14px;border:2px solid;display:grid;gap:8px;background:var(--panel)}
+.bbox.role{border-color:var(--c-role)}.bbox.task{border-color:var(--c-task)}.bbox.ctx{border-color:var(--c-ctx)}.bbox.out{border-color:var(--c-out)}
+.bhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.bhead b{font-family:var(--display);font-size:21px}
+.bbox textarea{font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical;width:100%}
+.bbox .chip{font-size:14px}
+.fixside{display:grid;gap:12px;position:sticky;top:84px}
+.livep{font-size:17px;line-height:1.6;background:var(--paper);border-radius:12px;padding:12px;min-height:90px}
+.mbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.mbar i{display:block;height:100%;border-radius:7px;transition:width .3s}
+.mbar i.bad{background:var(--onair)}.mbar i.mid{background:var(--gold)}.mbar i.pro{background:var(--green)}
+.mlbl{display:block;margin-top:6px;font-family:var(--display);font-size:20px}
+.mlbl.bad{color:var(--onair)}.mlbl.mid{color:var(--gold)}.mlbl.pro{color:var(--green)}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.ck{font-size:14px;padding:5px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted)}
+.ck.on{border-color:var(--green);background:var(--green-soft);color:var(--ink);font-weight:700}
+.chk3{display:grid;gap:6px;margin-top:6px}
+.ck2{display:flex;gap:8px;align-items:center;font-size:16px}
+.ck2 input{width:20px;height:20px;accent-color:var(--green)}
+.chip.big2{font-size:16px;padding:8px 14px;font-weight:700}
+.chip.on,.chip.on:hover{border-color:var(--green);background:var(--green-soft);color:var(--ink)}
+.tri{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:16px}
+.tcard{display:grid;gap:4px;align-content:start;border-top:6px solid}
+.tcard.tA{border-top-color:var(--onair)}.tcard.tB{border-top-color:var(--gold)}.tcard.tC{border-top-color:var(--green)}
+.tcard textarea{font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%;resize:vertical}
+.stars{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.star{background:none;border:0;font-size:28px;line-height:1;color:var(--line);cursor:pointer;padding:0 2px}
+.star.on{color:var(--gold)}
+.cmpbars{display:grid;gap:8px;margin-top:8px}
+.cbar{display:grid;grid-template-columns:110px 1fr 90px;gap:10px;align-items:center;font-weight:700}
+.cbar i{height:16px;border-radius:8px;background:var(--line);overflow:hidden;display:block}
+.cbar i b{display:block;height:100%;border-radius:8px}
+.cbar b.bad{background:var(--onair)}.cbar b.mid{background:var(--gold)}.cbar b.pro{background:var(--green)}
+.cbar em{font-style:normal;color:var(--gold);letter-spacing:2px}
+@media (max-width:900px){.fixhead{grid-template-columns:1fr}.fixhead .farrow{display:none}.fixside{position:static}}
+@media (max-width:600px){.wrow{grid-template-columns:1fr}.flow .farrow{display:none}.prompt{font-size:21px}}
+button.seg2{display:inline;text-align:left;line-height:1.5;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cmpbars{margin-bottom:6px}
+/* rundown rail */
+.rail{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.rail .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.steps{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto}
+.step{flex:1;min-width:44px;background:transparent;border:0;padding:6px 4px;text-align:left;border-top:4px solid var(--line);border-radius:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step b{font-family:var(--mono);margin-right:4px}
+.step.done{border-top-color:var(--green)}
+.step[aria-current="step"]{border-top-color:var(--onair);color:var(--ink);font-weight:700}
+@media (max-width:700px){.bug small{display:none}.step .t{display:none}.clock .lbl{display:none}body{font-size:17px}.lead{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="bug"><span class="live"><i></i>LIVE</span><span>AI Creators <small>· EB7 · Chapter 4: Become a Prompt Engineer</small></span></div>
+    <div class="clock" aria-live="off">
+      <span class="lbl muted">Segment time</span><b id="clock">05:00</b>
+      <button class="ghost" id="clockBtn" type="button">Start</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="stage">
+
+<!-- 1 -->
+<section class="seg" id="seg-1" data-min="5" data-title="What is a prompt?">
+  <div class="lower"><div class="no">01</div><div class="name"><h2>What is a prompt?</h2><p>5 minutes · the words you give the AI</p></div></div>
+  <p class="big">A prompt is the instruction you give AI to help turn your idea into a result. The AI does what you <u>write</u>, not what you <u>think</u>.</p>
+  <div class="iop" aria-label="Input, then prompt, then output. If the output is not good, improve the prompt.">
+    <div class="iob"><span class="fic">💡</span><b>INPUT</b><small>Your idea</small></div>
+    <span class="ioa" aria-hidden="true">→</span>
+    <div class="iob"><span class="fic">💬</span><b>PROMPT</b><small>Your instructions</small></div>
+    <span class="ioa" aria-hidden="true">→</span>
+    <div class="iob"><span class="fic">✨</span><b>OUTPUT</b><small>AI's result</small></div>
+    <div class="ioloop" aria-hidden="true"><span>🔁 Not good? Improve your prompt and try again</span></div>
+  </div>
+  <p class="ioloop-sm">🔁 Not good? Improve your prompt and try again.</p>
+  <div class="card warn1"><span class="tag">⚠️ Careful</span><p style="margin:4px 0 0;font-size:17px">A good prompt gives a much better result, but even with a perfect prompt, <b>AI can still make mistakes</b>. Always check what it gives you.</p></div>
+  <p class="lead" style="margin-top:22px"><b>Try it:</b> tap each short prompt. What does the AI have to guess?</p>
+  <div class="grid g3" id="guessCards"></div>
+  <div class="def" id="l1" hidden><span class="tag">Remember</span><p>If you don't say it, the AI guesses. A prompt engineer leaves nothing to guess.</p></div>
+</section>
+
+<!-- 2 -->
+<section class="seg" id="seg-2" data-min="10" data-title="Weak vs strong" hidden>
+  <div class="lower"><div class="no">02</div><div class="name"><h2>A weak prompt vs a strong prompt</h2><p>10 minutes · same AI, different prompts</p></div></div>
+  <p class="big">Same AI, different prompts. Look at what changes.</p>
+  <div class="grid g2 robots">
+    <div class="card"><span class="tag" style="color:var(--onair)">❌ Weak prompt</span><p class="prompt">“Draw a robot.”</p><svg viewBox="0 0 300 260" role="img" aria-label="A plain grey robot on a white background"><rect width="300" height="260" fill="#fff"/>
+<line x1="150" y1="30" x2="150" y2="52" stroke="#888" stroke-width="5"/><circle cx="150" cy="26" r="8" fill="#999"/>
+<rect x="105" y="52" width="90" height="70" rx="6" fill="#9a9a9a"/><circle cx="130" cy="82" r="11" fill="#fff" stroke="#222" stroke-width="5"/><circle cx="170" cy="82" r="11" fill="#fff" stroke="#222" stroke-width="5"/><circle cx="130" cy="82" r="4" fill="#222"/><circle cx="170" cy="82" r="4" fill="#222"/><rect x="132" y="104" width="36" height="7" fill="#222"/>
+<rect x="115" y="128" width="70" height="80" rx="4" fill="#555"/><rect x="80" y="135" width="30" height="12" rx="6" fill="#666" transform="rotate(30 95 141)"/><rect x="190" y="135" width="30" height="12" rx="6" fill="#666" transform="rotate(-30 205 141)"/>
+<rect x="125" y="208" width="16" height="38" fill="#666"/><rect x="159" y="208" width="16" height="38" fill="#666"/></svg></div>
+    <div class="card"><span class="tag" style="color:var(--green)">✅ Strong prompt</span><p class="prompt">“Create a futuristic blue robot that helps students carry their schoolbags, with wheels and a digital screen, in a modern school.”</p><svg viewBox="0 0 300 260" role="img" aria-label="A futuristic blue robot on wheels with a screen face, carrying two schoolbags in a modern school hallway">
+<defs><linearGradient id="hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8F1FB"/><stop offset="1" stop-color="#C9DDF2"/></linearGradient><linearGradient id="bot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FA3FF"/><stop offset="1" stop-color="#1F5FD1"/></linearGradient></defs>
+<rect width="300" height="260" fill="url(#hall)"/><rect y="205" width="300" height="55" fill="#B8C9DA"/>
+<g fill="#7FA6CF" stroke="#5E86B0" stroke-width="2"><rect x="10" y="60" width="38" height="140" rx="3"/><rect x="50" y="60" width="38" height="140" rx="3"/><rect x="212" y="60" width="38" height="140" rx="3"/><rect x="252" y="60" width="38" height="140" rx="3"/></g>
+<g fill="#5E86B0"><rect x="20" y="80" width="18" height="3"/><rect x="60" y="80" width="18" height="3"/><rect x="222" y="80" width="18" height="3"/><rect x="262" y="80" width="18" height="3"/></g>
+<rect x="110" y="18" width="80" height="14" rx="7" fill="#fff" opacity=".9"/><text x="150" y="29" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#1F5FD1">SCHOOL 2040</text>
+<ellipse cx="150" cy="232" rx="62" ry="8" fill="#000" opacity=".15"/>
+<rect x="112" y="48" width="76" height="58" rx="18" fill="url(#bot)"/><rect x="121" y="57" width="58" height="38" rx="9" fill="#0B1A33"/><circle cx="138" cy="74" r="6" fill="#5CF2FF"/><circle cx="162" cy="74" r="6" fill="#5CF2FF"/><path d="M140 86 q10 6 20 0" stroke="#5CF2FF" stroke-width="3" fill="none" stroke-linecap="round"/>
+<line x1="150" y1="48" x2="150" y2="36" stroke="#1F5FD1" stroke-width="3"/><circle cx="150" cy="34" r="4" fill="#5CF2FF"/>
+<rect x="110" y="110" width="80" height="92" rx="20" fill="url(#bot)"/><rect x="128" y="124" width="44" height="28" rx="6" fill="#0B1A33"/><text x="150" y="142" text-anchor="middle" font-family="Arial" font-size="9" font-weight="700" fill="#5CF2FF">HELLO!</text>
+<rect x="72" y="118" width="38" height="12" rx="6" fill="#1F5FD1" transform="rotate(25 91 124)"/><rect x="190" y="118" width="38" height="12" rx="6" fill="#1F5FD1" transform="rotate(-25 209 124)"/>
+<rect x="52" y="134" width="40" height="50" rx="10" fill="#E2483D"/><rect x="60" y="150" width="24" height="16" rx="4" fill="#B5322A"/><path d="M62 134 q10 -14 20 0" stroke="#B5322A" stroke-width="4" fill="none"/>
+<rect x="208" y="134" width="40" height="50" rx="10" fill="#F6C318"/><rect x="216" y="150" width="24" height="16" rx="4" fill="#C99A0C"/><path d="M218 134 q10 -14 20 0" stroke="#C99A0C" stroke-width="4" fill="none"/>
+<circle cx="128" cy="214" r="15" fill="#222"/><circle cx="128" cy="214" r="6" fill="#9BB"/><circle cx="172" cy="214" r="15" fill="#222"/><circle cx="172" cy="214" r="6" fill="#9BB"/><rect x="118" y="198" width="64" height="10" rx="5" fill="#1F5FD1"/></svg></div>
+  </div>
+  <div class="card" style="margin-top:14px"><span class="tag">Ask the class</span><p class="lead" style="margin:6px 0 10px"><b>What changed? Did we change the AI, or did we change our instructions?</b></p>
+    <div class="row" id="robQ"></div><p class="fb" id="robA" style="font-weight:700;margin:10px 0 0"></p></div>
+  <p class="big" style="margin-top:26px">Now with words. Same topic: space. Look at the two prompts, and at the two answers.</p>
+  <div class="grid g2 vs2">
+    <div class="card pcard weak">
+      <span class="tag">❌ Prompt 1 · weak</span>
+      <p class="prompt">“Tell me about space.”</p>
+      <span class="tag">The AI's answer</span>
+      <div class="answer small">Space is the vast, seemingly infinite expanse that exists beyond Earth's atmosphere. It contains a wide range of celestial bodies, including stars, planets, moons, asteroids, comets and galaxies, as well as phenomena such as nebulae, black holes and cosmic background radiation. The scientific study of space, known as astronomy and astrophysics, examines the origins, evolution and composition of the universe, from the Big Bang approximately 13.8 billion years ago…</div>
+      <p class="verdict2 bad">😵 Too long, hard words, about everything. <small>(…and 600 more words)</small></p>
+    </div>
+    <div class="card pcard strong">
+      <span class="tag">✅ Prompt 2 · strong</span>
+      <p class="prompt" id="p2text"></p>
+      <span class="tag">The AI's answer</span>
+      <div class="answer">
+        <p style="margin:0 0 8px">Hi Grade 7! ☀️ The solar system is the Sun and everything that travels around it. Here are 5 amazing facts:</p>
+        <ol style="margin:0;padding-left:22px">
+          <li>About 1.3 million Earths could fit inside the Sun.</li>
+          <li>There are 8 planets: 4 rocky ones close to the Sun, and 4 giants made of gas and ice.</li>
+          <li>Jupiter is the biggest planet. Its Great Red Spot is a storm bigger than Earth!</li>
+          <li>A day on Venus is longer than its whole year.</li>
+          <li>Sunlight takes about 8 minutes to reach us.</li>
+        </ol>
+      </div>
+      <p class="verdict2 good">🤩 Short, clear, made for you.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <span class="tag">Why is Prompt 2 better? Tap each coloured part</span>
+    <div class="why4" id="why4"></div>
+    <p class="muted" id="whyCount" style="margin:10px 0 0">0 of 4 found</p>
+  </div>
+  <div class="def" id="l2" hidden><span class="tag">Remember</span><p>Prompt 2 says WHO the AI is, WHAT to explain, FOR WHO, and HOW to answer.</p></div>
+</section>
+
+<!-- 4 -->
+<section class="seg" id="seg-3" data-min="15" data-title="Mission: Super Prompt" hidden>
+  <div class="lower"><div class="no">03</div><div class="name"><h2>Mission: build your Super Prompt</h2><p>15 minutes · a topic YOU love</p></div></div>
+  <div class="lab4">
+    <span class="tag">Prompt Engineering Lab</span>
+    <h3>Build Your Super Prompt</h3>
+    <p class="lead" style="margin:4px 0 12px">First, choose a topic you love:</p>
+    <div class="topics" id="topics"></div>
+    <div class="sp" id="sp"></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="seg" id="seg-4" data-min="15" data-title="My First AI Creation" hidden>
+  <div class="lower"><div class="no">04</div><div class="name"><h2>My First AI Creation</h2><p>15 minutes · use it, improve it, check it, keep it</p></div></div>
+  <p class="big">Now use your Super Prompt for real. Make something with AI, make it better, check it, and keep it.</p>
+  <div class="card fcwhat"><b>🎯 What you will make:</b> Gemini's answer to your Super Prompt (for example, your speed training plan) <b>is your first AI creation</b>. You will make it better, check it, then keep the best of it <b>in your own words</b> on your card.</div>
+  <div class="card" id="fcPrompt"></div>
+  <div class="fcsteps">
+    <div class="card"><span class="tag">Step 1 · Ask Gemini</span>
+      <ol class="how">
+        <li>Click <b>📋 Copy my Super Prompt</b>.</li>
+        <li>Click <b>↗ Open Gemini</b>. It opens in a new tab.</li>
+        <li>In Gemini, click the box at the bottom (<b>“Ask Gemini”</b>), press <b>Ctrl+V</b> to paste, then press <b>Enter</b>.</li>
+        <li>Read Gemini's answer. <b>Keep the Gemini tab open:</b> you will use the same chat in Step 2.</li>
+        <li>Come back to this tab (click it at the top of your browser).</li>
+      </ol>
+      <div class="row" id="fcAct1"></div>
+      <p class="gcap">🖼️ <b>This is only a picture</b> of the Gemini tab, to show you where to click. You can't type in it: do it in the <b>real Gemini tab</b>.</p>
+      <svg class="gsk" viewBox="0 0 640 300" role="img" aria-label="Where to paste in Gemini and where the answer appears">
+        <rect x="2" y="2" width="636" height="296" rx="16" class="gw"/><rect x="2" y="2" width="636" height="38" rx="16" class="gt"/><rect x="2" y="26" width="636" height="14" class="gt"/>
+        <text x="22" y="27" class="gx b">Gemini</text>
+        <rect x="300" y="56" width="320" height="34" rx="17" class="gu"/><text x="316" y="78" class="gx s">Act as a football coach. Create a …</text>
+        <rect x="24" y="104" width="380" height="10" rx="5" class="gl"/><rect x="24" y="122" width="430" height="10" rx="5" class="gl"/><rect x="24" y="140" width="350" height="10" rx="5" class="gl"/><rect x="24" y="158" width="400" height="10" rx="5" class="gl"/>
+        <text x="470" y="140" class="gx n">② Gemini's answer</text>
+        <g class="gi"><rect x="24" y="182" width="16" height="16" rx="3"/><rect x="50" y="182" width="16" height="16" rx="3"/><rect x="76" y="182" width="16" height="16" rx="3"/></g>
+        <rect x="24" y="232" width="592" height="46" rx="23" class="gin"/><text x="48" y="261" class="gx m">Ask Gemini</text>
+        <text x="200" y="261" class="gx n">① Click here, Ctrl+V, then Enter</text>
+      </svg></div>
+    <div class="card"><span class="tag">Step 2 · Improve it once 🔁</span>
+      <p class="lead" style="margin:6px 0 6px">Look at Gemini's answer. What would make it better <b>for you</b>? Too long? Hard words? Something missing?</p>
+      <ol class="how">
+        <li>Pick one follow-up below, or write your own.</li>
+        <li>Click <b>📋 Copy my follow-up</b>.</li>
+        <li>Go to the <b>same Gemini chat</b> (don't open a new one), paste it in the box at the bottom (<b>Ctrl+V</b>), press <b>Enter</b>.</li>
+        <li>See how the answer changes.</li>
+      </ol>
+      <div class="fcfu" id="fcFu"></div></div>
+    <div class="card"><span class="tag">Step 3 · Check it ⚠️</span>
+      <p class="lead" style="margin:6px 0 10px">AI can make mistakes, even with a Super Prompt. Before you keep it:</p>
+      <div class="fcchk" id="fcChk"></div></div>
+    <div class="card"><span class="tag">Step 4 · Make it yours ✍️</span>
+      <label class="ff"><b>Give your creation a title</b><input id="fcTitle" type="text" maxlength="60" placeholder="A short title, e.g. My speed training plan"></label>
+      <div class="ff"><b>My top 3 from Gemini's answer</b><span class="muted" style="font-size:16px">Read Gemini's last answer. Pick the 3 most useful things for you and write each one in your own words.</span>
+        <input class="fctop" type="text" maxlength="90" placeholder="1. The most useful thing, in my own words">
+        <input class="fctop" type="text" maxlength="90" placeholder="2. The second one, in my own words">
+        <input class="fctop" type="text" maxlength="90" placeholder="3. The third one, in my own words"></div>
+      <label class="ff"><b>What did my follow-up change?</b><input id="fcChg" type="text" maxlength="110" placeholder="e.g. The words got simpler and the plan got shorter."></label>
+      <p class="fb" id="fcMsg" style="font-weight:700;margin:8px 0 0"></p>
+    </div>
+  </div>
+  <div class="card fccard" id="fcCard" hidden>
+    <span class="tag">🏆 Your output</span>
+    <canvas id="fcCanvas" width="1000" height="1150" aria-label="My First AI Creation card"></canvas>
+    <div class="row"><a class="btn" id="fcDl" download="My-First-AI-Creation.png" href="#">⬇ Download my AI creation</a></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="seg" id="seg-5" data-min="3" data-title="Your checklist" hidden>
+  <div class="lower"><div class="no">05</div><div class="name"><h2>Your prompt checklist</h2><p>3 minutes · keep it for the whole year</p></div></div>
+  <p class="big">Before you press Enter, check your prompt:</p>
+  <div class="final">
+    <div class="part4 role"><span class="pi">🎭</span><div><b>Role</b><p>Did I tell the AI who to be?</p></div></div>
+    <div class="part4 task"><span class="pi">🎯</span><div><b>Task</b><p>Is my job clear and exact?</p></div></div>
+    <div class="part4 ctx"><span class="pi">📚</span><div><b>Context</b><p>Did I say who it's for, and why?</p></div></div>
+    <div class="part4 out"><span class="pi">📋</span><div><b>Output</b><p>Did I say how the answer should look?</p></div></div>
+    <div class="part4 imp"><span class="pi">🔁</span><div><b>Improve</b><p>Not perfect? Ask for a change.</p></div></div>
+  </div>
+  <p class="note" style="margin-top:18px">Next week: AI Can Be Wrong. You check AI answers like a detective.</p>
+</section>
+
+</main>
+<nav class="rail" aria-label="Lesson segments">
+  <div class="wrap">
+    <button class="btn sm alt" id="prev" type="button" aria-label="Previous segment">←</button>
+    <div class="steps" id="steps"></div>
+    <button class="btn sm" id="next" type="button">Next →</button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+window.P = (function(){
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => e.append(c)); return e; };
+const store = { raw(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } } };
+/* ---------- the year project: two teams, each kid owns one part ---------- */
+const TEAMS = {
+  school: {key:"school", name:"Reinvent the School", site:"School 2040", emoji:"🏫", goal:"Design the school of tomorrow",
+    world:"our school, Evergreen, in the year 2040", podcast:"the School 2040 podcast", video:"a promo video for the school of tomorrow", look:"a bright, friendly school in Lebanon in the year 2040",
+    parts:[["The classroom","Where and how we learn: desks, screens, light, sound"],["The library","Books, reading corners, quiet, research"],["The canteen","Healthy food, no waste, where we eat together"],["Playground and sports","Games, fields, breaks, team sports"],["The science lab","Experiments, robots, discovering"],["Art and music studio","Drawing, making, singing, performing"],["Getting to school","Buses, bikes, walking, safety"],["The school day","Timetable, homework, exams, breaks"],["Wellbeing corner","Feeling calm, friendship, getting help"],["The school garden","Plants, outdoor lessons, animals"]]},
+  planet: {key:"planet", name:"The Future of Our Planet", site:"Planet 2050", emoji:"🌍", goal:"Create a better world with AI",
+    world:"Lebanon, on planet Earth, in the year 2050", podcast:"the Planet 2050 awareness podcast", video:"a short environmental documentary", look:"a green, clean future Lebanon in the year 2050",
+    parts:[["Clean energy","Sun, wind and power for every home"],["Water","Clean water for everyone, saving every drop"],["Waste and recycling","Less trash, sorting, reusing"],["Clean air","No smoke, less pollution, breathing well"],["Transport","Buses, trains, bikes and clean cars"],["Cities and homes","Green buildings, parks, cool streets"],["Food and farming","Growing food, eating well, no food waste"],["Oceans and beaches","Clean sea, no plastic, sea life"],["Forests and animals","Trees, the cedars, wildlife"],["Weather and climate","Heat waves, storms, being ready"]]}
+};
+const rawSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+function me(){
+  const t = store.raw("ch1-team"), T = TEAMS[t] || null, p = store.raw("ch1-part"), P = T && T.parts.find(x => x[0] === p);
+  return {team:T ? t : null, T, part:P ? P[0] : null, about:P ? P[1] : ""};
+}
+/* a small "my team · my part" bar any chapter can show; changing it is saved for every chapter */
+function picker(box, onChange){
+  function draw(){
+    const m = me();
+    const teamBtns = Object.values(TEAMS).map(T => el("button", {class:"teambtn", type:"button", "aria-pressed":String(m.team === T.key), onclick:() => { rawSet("ch1-team", T.key); if (!TEAMS[T.key].parts.some(x => x[0] === store.raw("ch1-part"))) rawSet("ch1-part", null); draw(); if (onChange) onChange(); }}, T.emoji + " " + T.name));
+    const sel = el("select", {"aria-label":"My part of the project"}, el("option", {value:""}, m.T ? "Choose your part…" : "Choose a team first"), ...(m.T ? m.T.parts.map(([n, d]) => el("option", {value:n}, n + " · " + d)) : []));
+    sel.value = m.part || ""; sel.disabled = !m.T;
+    sel.addEventListener("change", () => { rawSet("ch1-part", sel.value || null); draw(); if (onChange) onChange(); });
+    box.replaceChildren(el("span", {class:"tag"}, "My project"), el("div", {class:"teamrow"}, ...teamBtns), el("label", {class:"partlbl"}, "My part", sel),
+      m.part ? el("p", {class:"partnow"}, "You are building ", el("b", null, m.part), " for ", el("b", null, m.T.site), ".") : el("p", {class:"partnow muted"}, "Pick your team and your part. Ask your teacher if you are not sure."));
+  }
+  draw();
+}
+/* fill {part}, {site}, {world}, {about}, {look}, {podcast}, {video}, {team} in a text */
+function fill(t){ const m = me(), T = m.T || TEAMS.school; return t.replace(/\{part\}/g, m.part ? m.part.replace(/^The /, "the ") : "my part").replace(/\{site\}/g, T.site).replace(/\{world\}/g, T.world).replace(/\{about\}/g, m.about || "").replace(/\{look\}/g, T.look).replace(/\{podcast\}/g, T.podcast).replace(/\{video\}/g, T.video).replace(/\{team\}/g, T.name); }
+return {TEAMS, me, picker, fill, rawSet};
+})();
+
+/* options that fit each part: places, things and looks */
+window.PARTKIT = {
+  "The classroom": {icon:"🏫", places:["a futuristic classroom","a classroom in the clouds","a glass classroom in a forest","a classroom under the sea"], things:["glowing glass desks with holograms","giant interactive screens on the walls","a holographic robot teacher","desks that float","VR headsets on every desk","walls that turn into any place in the world","plants growing from the ceiling","a robot that hands out snacks"], looks:["blue and glowing","white and clean","full of plants","colourful and fun"]},
+  "The library": {icon:"📚", places:["a giant library of the future","a library inside a huge tree","a floating library","a library in a cave of crystals"], things:["books that glow and talk","flying bookshelves","glowing reading pods","a robot librarian","holograms that act out stories","a slide between the floors","floating bean bags"], looks:["warm and cosy","magical and glowing","wood and plants","space-themed"]},
+  "The canteen": {icon:"🍽️", places:["a futuristic school canteen","a canteen on the roof","a canteen inside a greenhouse"], things:["robot chefs","food printers making healthy meals","vegetables growing on the walls","plates you can eat","a smoothie robot","tables that clean themselves","a conveyor belt of fruit"], looks:["bright and fresh","green and natural","shiny and modern","colourful and fun"]},
+  "Playground and sports": {icon:"⚽", places:["a playground of the future","a floating sports field","a sky playground on the roof","a giant dome stadium"], things:["anti-gravity football","robot goalkeepers","trampolines that bounce you high","climbing walls that move","a giant slide from the roof","hoverboards","a glowing football pitch","fountains to cool down"], looks:["bright colours","glowing neon","green and natural","shiny and modern"]},
+  "The science lab": {icon:"🔬", places:["a futuristic science lab","a lab on a space station","an underwater lab"], things:["robot arms helping students","hologram planets and atoms","glowing test tubes","a 3D printer making inventions","microscopes that project on the wall","a robot dinosaur skeleton","a tiny weather machine"], looks:["blue and glowing","white and clean","colourful and fun"]},
+  "Art and music studio": {icon:"🎨", places:["an art and music studio of the future","a studio full of light","an open-air stage in the sky"], things:["walls you can paint with light","instruments that glow when played","a hologram orchestra","a dancing robot","3D-pen sculptures","a recording booth in a bubble"], looks:["rainbow colours","glowing neon","warm and cosy"]},
+  "Getting to school": {icon:"🚌", places:["a school bus stop of the future","the road to school in 2040","the sky above the school"], things:["flying school buses","solar bikes","moving walkways","a cable car to school","self-driving pods","glowing safe crossings","robot crossing guards"], looks:["bright yellow","glass and white","glowing neon"]},
+  "The school day": {icon:"🕒", places:["a school morning in 2040","a learning garden","a school with no walls"], things:["a hologram timetable in the air","lessons on virtual trips around the world","nap pods","a friendly AI study coach","long breaks outside","robots that help with homework (but don't cheat!)"], looks:["calm and bright","colourful and fun","full of plants"]},
+  "Wellbeing corner": {icon:"💚", places:["a calm wellbeing corner","a quiet garden room","a room with a view of the sea"], things:["lights that change colour with your mood","a robot friend to talk to","soft floating chairs","a little waterfall","plants and fish tanks","music bubbles"], looks:["soft and calm","green and natural","pastel colours"]},
+  "The school garden": {icon:"🌱", places:["a school garden of the future","a garden tower","a garden on the roof"], things:["gardening drones","robot bees","giant vegetables","a greenhouse dome","a pond with fish","an outdoor classroom under the trees","flowers that catch the rain"], looks:["green and natural","colourful flowers","glowing at night"]},
+  "Clean energy": {icon:"⚡", places:["a city powered by the sun","wind farms on the mountains","solar islands in the sea"], things:["solar panels on every roof","giant wind turbines","glowing energy towers","streets that make electricity when you walk","solar trees","energy from ocean waves","a battery as big as a building"], looks:["shiny and modern","glowing blue","green and natural"]},
+  "Water": {icon:"💧", places:["a city that saves every drop","a clean lake in the mountains","a city that catches the rain"], things:["rain-catching roofs","machines that make water from the air","clean fountains everywhere","smart taps","a robot that cleans rivers","floating water gardens"], looks:["blue and sparkling","glass and white","green and natural"]},
+  "Waste and recycling": {icon:"♻️", places:["a recycling city","a zero-waste market","a beach with no rubbish"], things:["recycling robots","bins that sort by themselves","buildings made of recycled plastic","a machine that turns rubbish into energy","repair shops for everything","compost gardens"], looks:["colourful recycled materials","shiny and new","green and natural"]},
+  "Clean air": {icon:"🌬️", places:["a city with clean air","a mountain town","a city full of trees"], things:["air-cleaning towers","trees on every building","electric buses","flowers that clean the air","a sky full of birds","no smoke anywhere"], looks:["fresh blue sky","green and natural","white and clean"]},
+  "Transport": {icon:"🚆", places:["a transport station of the future","a city with flying traffic","a road in the sky","a train crossing Lebanon"], things:["flying cars","a magnetic floating train","solar buses","hover bikes","self-driving pods","cable cars over the city","a tube train under the sea","sky bridges for bikes"], looks:["glass and white","bright colours","shaped like animals","glowing neon"]},
+  "Cities and homes": {icon:"🏙️", places:["a green city of the future","a neighbourhood of eco-houses","a city of floating buildings"], things:["towers covered in gardens","round eco-houses","floating buildings","parks on every roof","homes that grow their own food","streets with no cars"], looks:["white and green","rainbow coloured","shiny glass","made of wood"]},
+  "Food and farming": {icon:"🌾", places:["a smart farm","a farm tower in the city","a farm under a glass dome"], things:["farming robots","vegetables growing in towers","gardening drones","fish and plant gardens","a robot that picks fruit","a market with no plastic"], looks:["green and fresh","colourful fruit","shiny and modern"]},
+  "Oceans and beaches": {icon:"🌊", places:["a clean beach on the Mediterranean","an underwater city","a coral reef"], things:["ocean-cleaning boats","robot fish that eat plastic","glowing coral","dolphins and sea turtles","underwater gardens","a floating beach park"], looks:["turquoise and sparkling","glowing at night","colourful sea life"]},
+  "Forests and animals": {icon:"🌲", places:["a forest of cedar trees","the mountains with cedar trees","a wildlife park"], things:["cedar trees","forest-guard drones","bridges for animals over the roads","birds and butterflies","a hospital for trees","eagles in the sky"], looks:["green and natural","misty and magical","sunny and golden"]},
+  "Weather and climate": {icon:"🌦️", places:["a city ready for storms","a cool city in a heat wave","a weather station on the mountain"], things:["weather robots","shade trees on every street","cooling mist towers","storm shields","a giant weather screen","rainbows after the rain"], looks:["dramatic sky","bright and safe","glowing blue"]}
+};
+
+/* ---------- My folder: every picture and video is saved in the app (Supabase storage) ---------- */
+window.PICKINDS = {
+  big:{label:"Big picture of my world", help:"Your whole future world, seen from far. It goes at the top of your web page.", camera:"wide view"},
+  close:{label:"Close-up of my best idea", help:"Zoom in on your best idea: pick only 1 or 2 things.", camera:"close-up"},
+  char:{label:"My character", help:"The hero of your story in your future world. A cartoon, never a real person.", camera:"from a student's eyes", who:true},
+  robot:{label:"A robot or invention", help:"One amazing robot or machine from your future, shown up close.", camera:"close-up", extra:"one amazing robot or invention in the middle of the picture"},
+  poster:{label:"A poster", help:"A bold poster picture for your design. Leave empty space: you add the words later.", camera:"wide view", extra:"bold poster style with empty space at the top for a title"},
+  before:{label:"Before and after", help:"One picture in two halves: today on the left, the future on the right.", camera:"wide view", extra:"split in two halves: on the left the same place today, on the right the same place in the future"},
+  map:{label:"A map from above", help:"Your future place seen from the sky, like a game map.", camera:"from the sky, like a drone", extra:"seen from straight above, like a colourful game map"},
+  inside:{label:"Inside view", help:"Step inside your design and look around.", camera:"from inside, looking out of a window", extra:"seen from inside, with lots of detail"}
+};
+window.F = (function(){
+const DN = n => ({1:1, 13:2, 2:3, 3:4, 10:5, 11:6, 12:7, 18:8, 17:9, 19:10})[n] || n; /* file number → chapter number (AI Creators, 10 chapters) */
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
+const raw = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+const ready = () => new Promise(r => document.readyState === "complete" ? r() : addEventListener("load", () => r(), {once:true}));
+const cfg = () => window.EVG_CLOUD || {};
+const on = () => !!(cfg().url && cfg().key);
+const acc = () => raw("ai-lab-session");
+const base = () => cfg().url.replace(/\/+$/, "");
+const hdr = (extra) => Object.assign({"apikey": cfg().key}, /^eyJ/.test(cfg().key) ? {"Authorization": "Bearer " + cfg().key} : {}, extra || {});
+async function rpc(fn, args){
+  const r = await fetch(base() + "/rest/v1/rpc/" + fn, {method:"POST", headers:hdr({"Content-Type":"application/json"}), body:JSON.stringify(args || {})});
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch(e){}
+  if (!r.ok) throw {code:(j && j.message) || ("http_" + r.status)};
+  return j;
+}
+const url = path => base() + "/storage/v1/object/public/creations/" + path.split("/").map(encodeURIComponent).join("/");
+const view = path => new URL("view.html?p=" + encodeURIComponent(path).replace(/%2F/g, "/"), location.href).href; /* a page opens as a real website */
+const link = f => /html/.test(f.mime || "") || /\.html?$/.test(f.path) ? view(f.path) : url(f.path);
+const EXT = {"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif","video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov","audio/mpeg":"mp3","audio/mp4":"m4a","audio/wav":"wav","audio/webm":"weba","text/html":"html"};
+const extOf = (mime, name) => EXT[mime] || ((name || "").split(".").pop() || "bin").toLowerCase().slice(0, 5);
+let cache = null;
+async function list(force){
+  if (!on() || !acc()) return [];
+  if (cache && !force) return cache;
+  cache = await rpc("ailab_my_files", {p_token:acc().token}); return cache;
+}
+async function upload(file, slot, label){
+  if (!on() || !acc()) throw {code:"offline"};
+  if (file.size > 30 * 1024 * 1024) throw {code:"too_big"};
+  let mime = file.type || ""; if (!mime && /\.html?$/i.test(file.name)) mime = "text/html";
+  const ticket = await rpc("ailab_upload_ticket", {p_token:acc().token, p_slot:slot});
+  const path = ticket + "/" + slot + "." + extOf(mime, file.name);
+  const r = await fetch(base() + "/storage/v1/object/creations/" + path, {method:"POST", headers:hdr({"Content-Type":mime || "application/octet-stream", "x-upsert":"false"}), body:file});
+  if (!r.ok){ let m = ""; try { m = (await r.json()).message || ""; } catch(e){} throw {code:/mime|type/i.test(m) ? "bad_type" : /size|large/i.test(m) ? "too_big" : "upload_failed", detail:m}; }
+  await rpc("ailab_file_add", {p_token:acc().token, p_ticket:ticket, p_path:path, p_label:label || slot, p_mime:mime, p_size:file.size});
+  cache = null; return list(true);
+}
+async function remove(slot){ await rpc("ailab_file_remove", {p_token:acc().token, p_slot:slot}); cache = null; return list(true); }
+const MSG = {offline:"Saving files needs the class login. Open the course from the class link and log in.", too_big:"This file is bigger than 30 MB. Download it again from Adobe in a smaller size.", bad_type:"This kind of file is not allowed. Use a picture (png, jpg) or your page (html).", not_logged_in:"Please log in again on the home page.", upload_failed:"The upload did not work. Check the internet and try again.", too_many_tries:"Too many uploads in one hour. Wait a bit."};
+const fileName = f => f.slot + "." + extOf(f.mime, f.path);
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+function preview(f){
+  const u = url(f.path);
+  if (/^image\//.test(f.mime)) return el("img", {src:u, alt:f.label, class:"fprev", loading:"lazy"});
+  if (/^video\//.test(f.mime)) return el("video", {src:u, controls:"", preload:"metadata", class:"fprev"});
+  if (/^audio\//.test(f.mime)) return el("audio", {src:u, controls:"", class:"faud"});
+  return el("a", {href:view(f.path), target:"_blank", rel:"noopener", class:"fpage"}, "🌐 Open my page");
+}
+/* one upload box for one slot: [{slot, label, accept}] */
+function slotBox(box, s, onDone){
+  const inp = el("input", {type:"file", accept:s.accept || "image/*,video/*", hidden:""});
+  const msg = el("p", {class:"fmsg"});
+  async function draw(){
+    let files = []; try { files = await list(); } catch(e){}
+    const f = files.find(x => x.slot === s.slot);
+    box.replaceChildren(el("div", {class:"fhead"}, el("b", null, s.label), el("code", null, f ? fileName(f) : s.slot + (s.accept && s.accept.includes("html") ? ".html" : s.accept && s.accept.startsWith("video") ? ".mp4" : ".png"))),
+      f ? preview(f) : el("div", {class:"fempty"}, on() ? "Not saved yet" : "Log in to save files"),
+      el("div", {class:"row"}, el("button", {class:"btn sm" + (f ? " alt" : ""), type:"button", disabled: on() ? null : "", onclick:() => inp.click()}, f ? "Replace" : "⬆ Upload"), f ? el("span", {class:"muted", style:"font-size:13px"}, "Saved · " + kb(f.size)) : null),
+      msg, inp);
+  }
+  inp.addEventListener("change", async () => {
+    const file = inp.files[0]; if (!file) return;
+    msg.textContent = "Saving " + file.name + "…"; msg.className = "fmsg";
+    try { await upload(file, s.slot, s.label); msg.textContent = "✓ Saved in your folder!"; msg.className = "fmsg ok"; await draw(); if (onDone) onDone(s.slot); document.dispatchEvent(new CustomEvent("evg-files", {detail:"slot"})); }
+    catch(e){ msg.textContent = MSG[e.code] || ("Problem: " + (e.code || "unknown")); msg.className = "fmsg no"; }
+  });
+  box.classList.add("fslot"); box.dataset.slot = s.slot;
+  ready().then(draw);
+  document.addEventListener("evg-files", e => { if (e.detail !== "slot") draw(); });
+  return {draw};
+}
+/* the kid's whole folder: what should be in it, and what is saved */
+function plan(){
+  const kinds = ["big"], K = window.PICKINDS || {};
+  return kinds.map(k => ({slot:k, label:k === "big" ? "My Advertisement Poster" : (K[k] && K[k].label) || k, ch:11, accept:"image/*"})).concat([
+    {slot:"license", label:"My AI Driving License", ch:13, accept:"image/png"}, {slot:"video", label:"My AI Commercial", ch:11, accept:"video/*"}, {slot:"smart", label:"My First Smart System", ch:12, accept:".html,text/html"}, {slot:"site", label:"My page", ch:18, accept:".html,text/html"}, {slot:"app1", label:"My app · Version 1", ch:17, accept:".html,text/html"}, {slot:"page", label:"My app · Version 2", ch:19, accept:".html,text/html"}]);
+}
+function folder(box, now){
+  async function draw(){
+    let files = []; let err = ""; try { files = await list(true); } catch(e){ err = MSG[e.code] || ""; }
+    const P = plan(), have = s => files.find(f => f.slot === s.slot), n = P.filter(have).length;
+    box.replaceChildren(...[el("span", {class:"tag"}, "📁 My folder · saved in the app"),
+      el("ul", {class:"files2"}, ...P.map(s => { const f = have(s); return el("li", {class:(f ? "ok" : "") + (s.ch === now ? " now" : "")}, el("b", null, f ? "✓" : s.ch === now ? "→" : "○"), el("span", null, f ? el("a", {href:link(f), target:"_blank", rel:"noopener"}, el("code", null, fileName(f))) : el("code", null, s.slot), " ", s.label), (!f && on() && acc() && (!now || s.ch <= now) && !(box.closest("dialog") == null && document.querySelector('.fslot[data-slot="' + s.slot + '"]'))) ? addBtn(s) : el("small", null, f || !now || s.ch <= now ? (!f && document.querySelector('.fslot[data-slot="' + s.slot + '"]') ? "↑ Upload above" : "Ch " + DN(s.ch)) : "later · Ch " + DN(s.ch))); })),
+      el("p", {class:"muted", style:"margin:4px 0 0;font-size:14px"}, on() ? n + " of " + P.length + " saved. Your teacher can see your folder." : "Log in from the class link to save your files in the app."),
+      err ? el("p", {class:"fmsg no"}, err) : null,
+      on() && files.length ? el("div", {class:"row", style:"margin-top:6px"}, el("button", {class:"btn sm alt", type:"button", onclick:() => zip(files, (acc() && acc().username) || "my-folder")}, "⬇ Download my whole folder")) : null].filter(Boolean));
+  }
+  function addBtn(s){
+    const inp = el("input", {type:"file", accept:s.accept, hidden:""});
+    const b = el("button", {class:"btn sm alt fadd", type:"button", title:"Add your " + s.label.toLowerCase() + " here (from Chapter " + DN(s.ch) + ")", onclick:() => inp.click()}, "⬆ Add");
+    inp.addEventListener("change", async () => { const file = inp.files[0]; if (!file) return; b.disabled = true; b.textContent = "Saving…";
+      try { await upload(file, s.slot, s.label); await draw(); document.dispatchEvent(new CustomEvent("evg-files")); }
+      catch(e){ b.disabled = false; b.textContent = "⬆ Add"; box.querySelector(".fmsg.no")?.remove(); box.append(el("p", {class:"fmsg no"}, MSG[e.code] || ("Problem: " + (e.code || "unknown")))); } });
+    return el("span", {class:"fadds"}, b, inp);
+  }
+  ready().then(draw);
+  document.addEventListener("evg-files", () => draw());
+  return {draw};
+}
+/* zip: same file names as the web page uses */
+function loadZip(){ return window.JSZip ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function zip(files, name, groups){
+  await loadZip(); const z = new JSZip();
+  const sets = groups || [[name, files]];
+  for (const [folderName, fs] of sets){ const d = z.folder(folderName); for (const f of fs){ const r = await fetch(url(f.path)); d.file(fileName(f), await r.blob()); } }
+  const blob = await z.generateAsync({type:"blob"}); const a = el("a", {href:URL.createObjectURL(blob), download:name + ".zip"}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+return {on, list, upload, remove, url, view, link, slotBox, folder, plan, zip, fileName, kb, preview, ready, rpc, MSG};
+})();
+
+/* ---------- chip prompt builder: kids choose, the prompt builds itself ---------- */
+window.B = (function(){
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => c != null && c !== false && e.append(c)); return e; };
+const join = a => { a = (a || []).filter(Boolean); return a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
+/* spec: [{id, title, hint, one:true | max:n, opts:[..] or () => [..], icon}, {id, title, text:true, ph}, {id, label, toggle:true}] */
+const empty = (s, S) => { const v = S[s.id]; return s.text ? !(v || "").trim() : s.one ? !v : !(v || []).length; };
+const nm = s => s.name || (s.title.includes("·") ? s.title.split("·")[0] : s.title).replace(/[?…]/g, "").trim();
+const isReq = s => !s.text && !s.toggle && s.optional !== true;
+function missing(spec, S){ return spec.filter(s => isReq(s) && (!s.when || s.when(S)) && empty(s, S)); }
+function make(box, spec, S, onChange){
+  const opts = s => typeof s.opts === "function" ? s.opts() : s.opts;
+  function draw(){
+    box.replaceChildren(...spec.filter(s => !s.when || s.when(S)).map(s => {
+      if (s.text){ const i = el(s.long ? "textarea" : "input", {placeholder:s.ph || "", rows:s.long ? "3" : null, "aria-label":s.title}); i.value = S[s.id] || ""; i.addEventListener("input", () => { S[s.id] = i.value; onChange(false); });
+        return el("div", {class:"bsec"}, el("h4", null, s.title, s.hint ? el("small", null, s.hint) : null), i); }
+      if (s.toggle){ const c = el("input", {type:"checkbox"}); c.checked = !!S[s.id]; c.addEventListener("change", () => { S[s.id] = c.checked; onChange(true); });
+        return el("label", {class:"wow"}, c, el("span", null, s.label)); }
+      const list = opts(s), cur = S[s.id];
+      if (s.one && cur && !list.includes(cur) && !s.keep) S[s.id] = "";
+      if (!s.one && Array.isArray(cur)) S[s.id] = cur.filter(x => list.includes(x));
+      const on = x => s.one ? S[s.id] === x : (S[s.id] || []).includes(x);
+      const need = isReq(s) && empty(s, S);
+      return el("div", {class:"bsec" + (need ? " need" : ""), "data-id":s.id}, el("h4", null, (s.icon ? s.icon + " " : "") + s.title, need ? el("small", {class:"reqtag"}, "⬅ choose" + (s.one ? " one" : "")) : s.hint || s.max ? el("small", null, s.hint || ("pick up to " + s.max)) : null),
+        el("div", {class:"chips"}, ...list.map(x => el("button", {class:"chip", type:"button", "aria-pressed":String(on(x)), onclick:() => {
+          if (s.one) S[s.id] = S[s.id] === x ? "" : x;
+          else { const a = S[s.id] || []; S[s.id] = a.includes(x) ? a.filter(y => y !== x) : (s.max && a.length >= s.max ? a.slice(1) : a).concat(x); }
+          onChange(true); }}, x))));
+    }));
+  }
+  draw();
+  return {draw};
+}
+/* how complete is the prompt: 0..5 stars */
+function power(spec, S){
+  let n = 0, t = 0;
+  spec.forEach(s => { if (s.toggle) return; t++; const v = S[s.id]; if (s.text ? (v || "").trim().length > 3 : s.one ? !!v : (v || []).length) n++; });
+  const p = t ? Math.round(n / t * 5) : 0;
+  return missing(spec, S).length ? Math.min(p, 2) : p;
+}
+function meter(box, spec, S){
+  const p = power(spec, S);
+  const miss = missing(spec, S);
+  box.replaceChildren(el("span", {class:"tag"}, "Prompt power"), el("b", null, "★".repeat(p) + "☆".repeat(5 - p)), el("span", {class:"muted"}, miss.length ? "Missing: " + miss.map(nm).join(", ") + ". Choose it to unlock your prompt." : p >= 5 ? "Super prompt!" : p >= 3 ? "Good. Choose a bit more." : "Choose more options to make it strong."));
+}
+function guard(spec, S, box, toast){
+  const miss = missing(spec, S); if (!miss.length) return true;
+  const t = "First choose: " + miss.map(nm).join(", ") + ".";
+  if (toast) toast(t);
+  const sec = box && box.querySelector('[data-id="' + miss[0].id + '"]'); if (sec){ sec.scrollIntoView({behavior:"smooth", block:"center"}); sec.classList.add("flash"); setTimeout(() => sec.classList.remove("flash"), 1500); }
+  return false;
+}
+/* the prompt box: shows a clear warning instead of a prompt with gaps */
+function show(pre, spec, S, text){ const miss = missing(spec, S); pre.classList.toggle("blocked", miss.length > 0); pre.textContent = miss.length ? "⚠ Your prompt is not ready yet.\nChoose: " + miss.map(nm).join(", ") + "." : text; }
+/* lock a copy button until every box is chosen */
+function lock(btn, spec, S, extra){ const miss = missing(spec, S), ok = !miss.length && (extra === undefined || extra);
+  btn.disabled = !ok; btn.title = ok ? "" : "Choose everything first"; btn.classList.toggle("locked", !ok); return ok; }
+return {make, power, meter, join, missing, guard, show, lock};
+})();
+
+window.K = (function(){
+const $ = s => document.querySelector(s);
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => e.append(c)); return e; };
+let PFX = "k";
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(PFX + "-" + k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(PFX + "-" + k, JSON.stringify(v)); } catch(e){} }, raw(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } } };
+let segs = [], cur = 0, stepBtns = [], left = 0, tick = null, tt;
+const fmt = s => (s < 0 ? "-" : "") + String(Math.floor(Math.abs(s)/60)).padStart(2,"0") + ":" + String(Math.abs(s)%60).padStart(2,"0");
+function resetClock(){ clearInterval(tick); tick = null; left = (+segs[cur].dataset.min) * 60; $("#clock").textContent = fmt(left); $("#clock").classList.remove("late"); $("#clockBtn").textContent = "Start"; }
+function go(i){
+  cur = Math.max(0, Math.min(segs.length - 1, i));
+  segs.forEach((s, k) => s.hidden = k !== cur);
+  stepBtns.forEach((b, k) => { b.classList.toggle("done", k < cur); if (k === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  $("#next").textContent = cur === segs.length - 1 ? "Done" : "Next →";
+  $("#prev").disabled = cur === 0;
+  if (location.hash !== "#" + segs[cur].id) history.replaceState(null, "", "#" + segs[cur].id);
+  resetClock(); window.scrollTo(0, 0);
+}
+function init(prefix, p2){
+  PFX = prefix; segs = [...document.querySelectorAll(".seg")];
+  const box = $("#steps");
+  segs.forEach((s, i) => { if (p2 && i === p2) box.append(el("span", {class:"pdiv", "aria-hidden":"true"}, "P2")); box.append(el("button", {class:"step", type:"button", onclick:() => go(i)}, el("b", null, String(i+1).padStart(2,"0")), el("span", {class:"t"}, s.dataset.title))); });
+  stepBtns = [...box.querySelectorAll(".step")];
+  $("#prev").onclick = () => go(cur - 1); $("#next").onclick = () => go(cur + 1);
+  addEventListener("keydown", e => { if (e.target.matches("textarea,input,select")) return; if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
+  addEventListener("hashchange", () => { const i = segs.findIndex(s => "#" + s.id === location.hash); if (i >= 0 && i !== cur) go(i); });
+  $("#clockBtn").onclick = () => { if (tick){ clearInterval(tick); tick = null; $("#clockBtn").textContent = "Start"; return; } $("#clockBtn").textContent = "Pause"; tick = setInterval(() => { left--; $("#clock").textContent = fmt(left); $("#clock").classList.toggle("late", left < 0); }, 1000); };
+}
+function start(){ const s = segs.findIndex(x => "#" + x.id === location.hash); go(s >= 0 ? s : 0); }
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2400); }
+async function copy(text, selectEl, where){
+  try { await navigator.clipboard.writeText(text); toast("Copied. Now paste it into " + (where || "the AI") + "."); }
+  catch(e){ if (selectEl){ if (selectEl.select) { selectEl.focus(); selectEl.select(); } else { const r = document.createRange(); r.selectNodeContents(selectEl); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } } toast("Press Ctrl+C to copy the selected text."); }
+}
+function checklist(id, items, compact){
+  const saved = store.get(id) || [];
+  $("#" + id).replaceChildren(...items.map(([title, body], i) => {
+    const cb = el("input", {type:"checkbox", id: id + "-" + i}); cb.checked = !!saved[i];
+    const li = el("li", {class: cb.checked ? "ok" : ""}, el("label", {for: id + "-" + i}, cb, el("span", null, el("b", null, title), body ? el("span", {class:"how"}, body) : "")));
+    cb.addEventListener("change", () => { saved[i] = cb.checked; store.set(id, saved); li.classList.toggle("ok", cb.checked); $("#" + id).dispatchEvent(new Event("change")); });
+    return li; }));
+  return { tick(i){ if (saved[i]) return; const cb = document.getElementById(id + "-" + i); if (!cb) return; cb.checked = true; saved[i] = true; store.set(id, saved); cb.closest("li").classList.add("ok"); $("#" + id).dispatchEvent(new Event("change")); } };
+}
+const {TEAMS, me, picker, fill, rawSet} = window.P;
+return {$, el, store, init, start, toast, copy, checklist, TEAMS, me, picker, fill, rawSet};
+})();
+
+</script>
+<script>
+(function(){
+const {$, el, store, copy} = K;
+K.init("ch3");
+const GEM = "https://gemini.google.com/app";
+const prog = store.get("prog") || [false, false, false, false];
+const done = i => { if (prog[i]) return; prog[i] = true; store.set("prog", prog); };
+
+/* ---------- 1 what does the AI have to guess? ---------- */
+const GUESS = [
+  ["“Draw a cat.”", ["A kitten? A lion? 🐱🦁", "Cartoon or real photo?", "Sleeping, running, flying?"]],
+  ["“Write a story.”", ["About what?", "For a 6-year-old or for your teacher?", "5 lines or 5 pages?"]],
+  ["“Help me with my homework.”", ["Which subject?", "Which question?", "The answer, or how to find it?"]]
+];
+let seen1 = 0;
+GUESS.forEach(([p, qs]) => { const c = el("button", {class:"card gcard", type:"button"}, el("span", {class:"tag"}, "Prompt"), el("p", {class:"prompt"}, p), el("span", {class:"gtap"}, "Tap: what must the AI guess?"));
+  c.onclick = () => { if (c.classList.contains("open")) return; c.classList.add("open"); c.querySelector(".gtap").replaceWith(el("ul", {class:"gq"}, ...qs.map(q => el("li", null, "🤔 " + q)))); if (++seen1 === GUESS.length) $("#l1").hidden = false; };
+  $("#guessCards").append(c); });
+
+/* ---------- 2 why is prompt 2 better ---------- */
+const P2 = [
+  ["role", "Act as a science teacher.", "🎭 Role", "The answer sounds like a friendly teacher, not an encyclopedia."],
+  ["task", "Explain the solar system", "🎯 Task", "Not ALL of space: only the solar system. One clear job."],
+  ["ctx", "to a Grade 7 student", "📚 Context", "Short sentences and easy words, made for your age."],
+  ["out", "using simple English and 5 interesting facts.", "📋 Output", "Exactly 5 facts, in a numbered list."]
+];
+const found2 = new Set();
+function drawP2(){
+  $("#p2text").replaceChildren("“", ...P2.flatMap(([k, t], i) => [el("button", {class:"seg2 " + k + (found2.has(k) ? " on" : ""), type:"button", onclick:() => { found2.add(k); drawP2(); }}, t), i < 3 ? " " : ""]), "”");
+  $("#why4").replaceChildren(...P2.map(([k, t, n, w]) => el("div", {class:"wrow " + k + (found2.has(k) ? " on" : "")}, el("b", null, n), el("span", null, found2.has(k) ? w : "Tap the " + n.slice(3) + " part in Prompt 2 above."))));
+  $("#whyCount").textContent = found2.size + " of 4 found"; if (found2.size === 4){ $("#l2").hidden = false; done(0); }
+}
+drawP2();
+
+/* ---------- 2b same AI, different prompts ---------- */
+$("#robQ").replaceChildren(...[["We changed the AI", false], ["We changed our instructions", true]].map(([t, ok]) => el("button", {class:"btn sm alt", type:"button", onclick:() => { $("#robA").textContent = ok ? "✓ Yes! It's the same AI. Only the instructions changed: more details = a result closer to what you imagined." : "✗ No: it's the same AI. Look again at the two prompts: what is different?"; $("#robA").style.color = ok ? "var(--green)" : "var(--onair)"; }}, t)));
+
+/* ---------- 4 build your Super Prompt ---------- */
+const TOP = {
+  football:["⚽", "Football", ["a football coach", "a sports scientist", "a goalkeeper coach"], ["Create a training plan to improve my speed", "Explain the offside rule", "Give me tips to become a better defender"], ["For a beginner Grade 7 student", "I play twice a week with my school team", "I have 20 minutes after school"], ["a table with 5 exercises in simple English", "5 short bullet points", "a step-by-step plan for one week"]],
+  games:["🎮", "Video games", ["a game designer", "a coding teacher", "an esports coach"], ["Help me invent a video game about saving the ocean", "Explain how video games are made", "Give me ideas for a new level in my game"], ["For a Grade 7 student who never made a game", "I want to make it in Scratch", "It is for my school club"], ["a list of 5 ideas, one sentence each", "a step-by-step plan in simple English", "a table: idea, what I need, difficulty"]],
+  art:["🎨", "Drawing", ["an art teacher", "a cartoon artist", "a comic book creator"], ["Teach me how to draw a cartoon character", "Give me ideas for a poster about kindness", "Explain how colours can show emotions"], ["For a beginner Grade 7 student", "I only have pencils and markers", "It is for my school art fair"], ["5 simple steps", "a list of 5 ideas", "a short guide with tips in simple English"]],
+  science:["🔬", "Science", ["a science teacher", "an astronaut", "a marine biologist"], ["Explain how volcanoes work", "Give me a fun experiment to do at home", "Explain why the sea is salty"], ["For a Grade 7 student in Lebanon", "I need it for a class presentation", "Use only safe things from the kitchen"], ["5 interesting facts in simple English", "a step-by-step experiment", "a short paragraph and one drawing idea"]],
+  music:["🎵", "Music", ["a music teacher", "a songwriter", "a DJ"], ["Help me write a short song about my school", "Explain how to start learning the guitar", "Give me ideas for a playlist to study with"], ["For a beginner Grade 7 student", "I practise 15 minutes a day", "It is for a school show"], ["4 short verses that rhyme", "a plan for 7 days", "a list of 5 tips"]],
+  cooking:["🍳", "Cooking", ["a chef", "a nutrition expert", "a Lebanese grandmother who loves cooking"], ["Give me a healthy snack I can make myself", "Teach me to make a simple Lebanese dish", "Plan a healthy lunchbox for one week"], ["I am 12 and I cook with an adult", "I only have a microwave, no oven", "For a Grade 7 student who plays sport"], ["a list of ingredients and 5 steps", "a table for 5 days", "a short recipe in simple English"]],
+  animals:["🐶", "Animals", ["a vet", "a zoo keeper", "a wildlife scientist"], ["Tell me how to take care of a puppy", "Explain why some animals are in danger", "Compare cats and dogs as pets"], ["For a Grade 7 student who wants a pet", "I live in an apartment in Beirut", "It is for a class project"], ["5 short bullet points", "a table: cats vs dogs", "a short paragraph and 3 tips"]],
+  travel:["🌍", "Travel", ["a travel guide", "a history teacher", "an explorer"], ["Plan a one-day trip to Byblos", "Tell me about a country I should visit", "Give me fun facts about Lebanon's cedars"], ["For a family with kids aged 8 to 13", "We have one day and a small budget", "For a Grade 7 student who loves history"], ["a timetable for the day", "5 fun facts in simple English", "a list of 5 places, one sentence each"]]
+};
+const SPARTS = [["role", "01 — Role", "Who should AI act as?", 2], ["task", "02 — Task", "What do you want AI to do?", 3], ["ctx", "03 — Context", "What does AI need to know?", 4], ["out", "04 — Output", "How should the result look?", 5]];
+const SP = Object.assign({topic:"", role:"", task:"", ctx:"", out:""}, store.get("super") || {});
+const dot = t => { t = (t || "").trim(); return !t ? "" : /[.!?]$/.test(t) ? t : t + "."; };
+const article = t => /^(a|an|the|my)\s/i.test(t) || /^[A-Z]/.test(t) ? t : (/^[aeiou]/i.test(t) ? "an " : "a ") + t;
+const lines = () => [SP.role.trim() ? ["role", "Act as " + article(SP.role.trim().replace(/^act as\s+/i, "").replace(/[.]$/, "")) + "."] : null, SP.task.trim() ? ["task", dot(SP.task)] : null, SP.ctx.trim() ? ["ctx", dot(SP.ctx)] : null, SP.out.trim() ? ["out", "Present the result as " + SP.out.trim().replace(/^present the result as\s+/i, "").replace(/[.]$/, "") + "."] : null].filter(Boolean);
+const spText = () => lines().map(l => l[1]).join("\n");
+const NEED = {role:2, task:4, ctx:3, out:3};
+const wc = k => (SP[k] || "").trim().split(/\s+/).filter(Boolean).length;
+const okPart = k => wc(k) >= NEED[k];
+const TIP = {role:["Role", "What kind? e.g. “a football coach”, not just “coach”."], task:["Task", "Be exact: what, and for what? e.g. “Create a training plan to improve my speed”."], ctx:["Context", "Say who it's for: e.g. “I am 12, a beginner, I train twice a week”."], out:["Output", "Say how it should look, and how many: e.g. “a table with 5 exercises”."]};
+let gem4 = false;
+function drawTopics(){ $("#topics").replaceChildren(...Object.entries(TOP).map(([k, [ic, nm]]) => el("button", {class:"topic" + (SP.topic === k ? " on" : ""), type:"button", "aria-pressed":String(SP.topic === k), onclick:() => { if (SP.topic !== k){ SP.topic = k; SP.role = SP.task = SP.ctx = SP.out = ""; store.set("super", SP); } drawTopics(); drawSP(); }}, el("span", null, ic), nm))); }
+function drawSP(){
+  const box = $("#sp"); if (!SP.topic){ box.replaceChildren(el("p", {class:"muted", style:"margin:8px 0 0"}, "👆 Choose a topic to start.")); return; }
+  const T = TOP[SP.topic];
+  const out = el("div", {class:"spout"}), meter = el("div", {class:"spmeter"}), acts = el("div", {class:"row"}), after = el("div", {class:"spafter"});
+  const paint = () => {
+    const L = lines(), n = SPARTS.filter(([k]) => okPart(k)).length;
+    out.replaceChildren(...(L.length ? L.map(([k, t]) => el("span", {class:"seg2 on " + k}, t)) : [el("span", {class:"muted"}, "Your prompt appears here, part by part.")]));
+    if (n === 4) done(1);
+    meter.replaceChildren(el("b", null, "★".repeat(n) + "☆".repeat(4 - n)), n === 4 ? el("span", null, "Super Prompt! Every part is clear.") :
+      el("ul", {class:"tips"}, ...SPARTS.filter(([k]) => !okPart(k)).map(([k]) => el("li", null, el("b", null, (wc(k) ? "✏️ " : "⬜ ") + TIP[k][0] + (wc(k) ? ": too short. " : ": empty. ")), TIP[k][1]))));
+    acts.replaceChildren(el("button", {class:"btn", type:"button", disabled:n < 4 ? "" : null, onclick:() => copy(spText(), out, "Gemini")}, "📋 Copy my prompt"),
+      el("a", {class:"btn alt" + (n < 4 ? " off" : ""), href:GEM, target:"_blank", rel:"noopener", style:"text-decoration:none", onclick:e => { if (n < 4){ e.preventDefault(); K.toast("Fill the 4 parts first."); return; } gem4 = true; done(2); after.hidden = false; }}, "↗ Open Gemini"));
+    after.hidden = !gem4;
+  };
+  const parts = SPARTS.map(([k, label, q, idx]) => {
+    const inp = el("textarea", {rows:"2", placeholder:"e.g. " + T[idx][0], "aria-label":label}); inp.value = SP[k];
+    const chips = T[idx].map(o => el("button", {class:"chip", type:"button", onclick:() => { inp.value = o; SP[k] = o; store.set("super", SP); mark(); paint(); }}, o));
+    const mark = () => chips.forEach((c, i) => { const on = SP[k] === T[idx][i]; c.classList.toggle("on", on); c.setAttribute("aria-pressed", String(on)); });
+    inp.addEventListener("input", () => { SP[k] = inp.value; store.set("super", SP); mark(); paint(); }); mark();
+    return el("div", {class:"sppart " + k}, el("span", {class:"tag"}, label), el("b", null, q), inp, el("div", {class:"chips sm"}, el("span", {class:"muted", style:"font-size:13px"}, "Ideas (or write your own):"), ...chips));
+  });
+  after.replaceChildren(el("span", {class:"tag"}, "Look at Gemini's answer. Did it…"), el("ul", {class:"spcheck"}, ...["answer like your role? (a coach, a chef…)", "do your task?", "fit YOU (your level, your situation)?", "look the way you asked? (a table, 5 points…)"].map(t => el("li", null, "☐ " + t))),
+    el("p", {style:"margin:8px 0 0"}, "Not perfect? Don't start again: write a follow-up in the same chat, like “Make it shorter” or “Add one more exercise”. And remember: even a Super Prompt can get a wrong answer, so check it."));
+  box.replaceChildren(el("div", {class:"spgrid"}, ...parts), el("div", {class:"card spres"}, el("span", {class:"tag"}, "Your generated prompt"), out, meter, acts,
+    el("p", {class:"muted", style:"margin:8px 0 0;font-size:14px"}, "Paste your prompt into a school-approved AI tool (Gemini with your school account)."), after));
+  paint();
+}
+drawTopics(); drawSP();
+
+/* ---------- 5 my first AI creation ---------- */
+const FC = Object.assign({fu:["", ""], ch:{}, title:"", top:["", "", ""], chg:"", name:"", asked:false}, store.get("creation") || {});
+if (!Array.isArray(FC.top)) FC.top = ["", "", ""];
+const kidName = () => { try { const a = JSON.parse(localStorage.getItem("ai-lab-session") || "null"); const n = a && a.name ? String(a.name).trim().split(/\s+/)[0] : ""; return n || "me"; } catch(e){ return "me"; } };
+const nw = t => (t || "").trim().split(/\s+/).filter(Boolean).length;
+const saveFC = () => { store.set("creation", FC); drawFC(); };
+const FUIDEAS = ["Make it shorter.", "Add one example.", "Use simpler words.", "Make it more fun, with emojis.", "Put it in a table.", "Add one more idea."];
+function drawFCPrompt(){
+  const t = spText(), full = SPARTS.every(([k]) => okPart(k)), T = SP.topic ? TOP[SP.topic] : null;
+  $("#fcPrompt").replaceChildren(el("span", {class:"tag"}, "Your Super Prompt (from step 3)" + (T ? " · " + T[0] + " " + T[1] : "")),
+    full ? el("pre", {class:"prompt small", style:"white-space:pre-wrap;margin:8px 0 0"}, t) : el("p", {style:"margin:8px 0 0;font-weight:700"}, "⚠ Your Super Prompt isn't finished. ", el("a", {href:"#seg-3"}, "← Go back to step 3"), " and fill the 4 parts."));
+  $("#fcAct1").replaceChildren(el("button", {class:"btn", type:"button", disabled:full ? null : "", onclick:() => copy(t, null, "Gemini")}, "📋 Copy my Super Prompt"),
+    el("a", {class:"btn alt" + (full ? "" : " off"), href:GEM, target:"_blank", rel:"noopener", style:"text-decoration:none", onclick:e => { if (!full){ e.preventDefault(); return; } FC.asked = true; saveFC(); }}, "↗ Open Gemini"));
+}
+function drawFu(){
+  $("#fcFu").replaceChildren(...[0].map(i => { const ta = el("textarea", {rows:"2", placeholder:"My follow-up: e.g. " + FUIDEAS[0]}); ta.value = FC.fu[i];
+    ta.addEventListener("input", () => { FC.fu[i] = ta.value; store.set("creation", FC); drawMsg(); });
+    return el("div", {class:"fu1"}, el("b", null, "My follow-up"), ta, el("div", {class:"chips sm"}, ...FUIDEAS.map(x => el("button", {class:"chip", type:"button", onclick:() => { ta.value = x; FC.fu[i] = x; store.set("creation", FC); drawMsg(); }}, x))),
+      el("button", {class:"btn sm alt", type:"button", onclick:() => { if (!FC.fu[i].trim()){ K.toast("Write your follow-up first."); return; } copy(FC.fu[i].trim(), null, "the SAME Gemini chat"); }}, "📋 Copy my follow-up")); }));
+}
+const CHK = [["read", "I read the whole answer, slowly."], ["fact", "I checked one fact in a trusted source (a book, my teacher, a trusted website)."], ["ok", "Nothing strange or wrong, or I fixed it."]];
+function drawChk(){ $("#fcChk").replaceChildren(...CHK.map(([k, t]) => { const cb = el("input", {type:"checkbox"}); cb.checked = !!FC.ch[k]; cb.onchange = () => { FC.ch[k] = cb.checked; store.set("creation", FC); drawMsg(); }; return el("label", {class:"cbx"}, cb, el("span", null, t)); })); }
+function ready(){ return SPARTS.every(([k]) => okPart(k)) && FC.fu[0].trim().split(/\s+/).filter(Boolean).length >= 2 && CHK.every(([k]) => FC.ch[k]) && FC.title.trim() && FC.top.every(t => nw(t) >= 3) && nw(FC.chg) >= 4 ; }
+function drawMsg(){
+  const miss = [];
+  if (!SPARTS.every(([k]) => okPart(k))) miss.push("your Super Prompt (step 3)");
+  if (FC.fu[0].trim().split(/\s+/).filter(Boolean).length < 2) miss.push("your follow-up");
+  if (!CHK.every(([k]) => FC.ch[k])) miss.push("the 3 checks");
+  if (!FC.title.trim()) miss.push("a title"); if (!FC.top.every(t => nw(t) >= 3)) miss.push("your top 3 (at least 3 words each)"); if (nw(FC.chg) < 4) miss.push("what your follow-up changed");
+  $("#fcMsg").textContent = miss.length ? "Still to do: " + miss.join(", ") + "." : "✅ Done! Here is your first AI creation."; $("#fcMsg").style.color = miss.length ? "var(--muted)" : "var(--green)";
+  $("#fcCard").hidden = !!miss.length; if (!miss.length){ drawCard(); done(3); }
+}
+function drawCard(){
+  const c = $("#fcCanvas"), g = c.getContext("2d"), W = c.width, H = c.height, T = SP.topic ? TOP[SP.topic] : ["✨", ""];
+  g.fillStyle = "#FBF7EE"; g.fillRect(0, 0, W, H); g.fillStyle = "#5B3FD1"; g.fillRect(0, 0, W, 170);
+  g.textAlign = "left"; g.fillStyle = "#E4DEFF"; g.font = "700 22px Arial, sans-serif"; g.fillText("AI CREATORS · EB7 · MY FIRST AI CREATION", 50, 55);
+  let y; const wrap = (t, x, maxW, lh, font, color, maxY) => { g.font = font; g.fillStyle = color; for (const para of String(t).split(/\n+/)){ let line = ""; for (const w of para.split(/\s+/)){ const test = line ? line + " " + w : w; if (g.measureText(test).width > maxW && line){ if (y > maxY){ g.fillText(line + " …", x, y); return; } g.fillText(line, x, y); y += lh; line = w; } else line = test; } if (line){ if (y > maxY) return; g.fillText(line, x, y); y += lh; } } };
+  y = 125; wrap(T[0] + " " + FC.title.trim(), 50, W - 100, 50, "800 42px Georgia, serif", "#fff", 150);
+  const label = (t, yy) => { g.fillStyle = "#5B3FD1"; g.font = "700 20px Arial, sans-serif"; g.fillText(t, 50, yy); };
+  label("MY SUPER PROMPT", 220); y = 255; wrap(spText(), 50, W - 100, 32, "24px 'Courier New', monospace", "#13221C", 400);
+  label("I IMPROVED IT WITH A FOLLOW-UP", y + 25); y += 60; wrap("“" + FC.fu[0].trim() + "”", 50, W - 100, 32, "italic 24px Arial, sans-serif", "#13221C", y + 70);
+  wrap("→ " + FC.chg.trim(), 50, W - 100, 32, "24px Arial, sans-serif", "#13221C", y + 70);
+  label("MY TOP 3, IN MY OWN WORDS", y + 25); y += 70;
+  FC.top.forEach((t, i) => { g.fillStyle = "#5B3FD1"; g.beginPath(); g.arc(70, y - 9, 20, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = "800 22px Arial, sans-serif"; g.textAlign = "center"; g.fillText(String(i + 1), 70, y - 1); g.textAlign = "left";
+    wrap(t.trim(), 110, W - 160, 36, "27px Georgia, serif", "#13221C", H - 180); y += 22; });
+  g.fillStyle = "#E3F1E9"; g.fillRect(40, H - 130, W - 80, 70); g.fillStyle = "#1E7A55"; g.font = "700 22px Arial, sans-serif"; g.fillText("✅ Made with AI (Gemini) · checked and written by " + kidName(), 60, H - 87);
+  g.fillStyle = "#56665E"; g.font = "18px Arial, sans-serif"; g.fillText(new Date().toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"}), 50, H - 25);
+  try { $("#fcDl").href = c.toDataURL("image/png"); } catch(e){}
+}
+function drawFC(){ drawFCPrompt(); drawMsg(); }
+$("#fcTitle").value = FC.title; $("#fcChg").value = FC.chg;
+const noPaste = inp => inp.addEventListener("paste", e => { e.preventDefault(); K.toast("Write it in your own words 🙂"); });
+document.querySelectorAll(".fctop").forEach((inp, i) => { inp.value = FC.top[i]; noPaste(inp); inp.addEventListener("input", () => { FC.top[i] = inp.value; store.set("creation", FC); drawMsg(); }); });
+noPaste($("#fcChg"));
+[["fcTitle", "title"], ["fcChg", "chg"]].forEach(([id, k]) => $("#" + id).addEventListener("input", () => { FC[k] = $("#" + id).value; store.set("creation", FC); drawMsg(); }));
+drawFu(); drawChk(); drawFC();
+addEventListener("hashchange", drawFC);
+K.start();
+})();
+</script>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script src="gate.js"></script>
+<script src="brief.js"></script>
+</body></html>
