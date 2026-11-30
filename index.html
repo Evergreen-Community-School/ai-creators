@@ -442,7 +442,7 @@ function hub(tok){
 }
 
 /* ---------- routing ---------- */
-function route(){ top(); if (/access_token=/.test(location.hash)){ const q = new URLSearchParams(location.hash.slice(1)); if (q.get("type") === "recovery") return renderReset(q); } if (location.hash === "#teacher") return renderTeacher(); if (ON && !ACC) return renderLogin(); renderHome(); window.scrollTo(0, 0); }
+function route(){ top(); if (/access_token=/.test(location.hash)){ const q = new URLSearchParams(location.hash.slice(1)); if (["recovery", "invite", "magiclink", "signup"].includes(q.get("type"))) return renderReset(q); } if (location.hash === "#teacher") return renderTeacher(); if (ON && !ACC) return renderLogin(); renderHome(); window.scrollTo(0, 0); }
 addEventListener("hashchange", route);
 (async function boot(){
   if (ON && ACC && location.hash !== "#teacher"){
