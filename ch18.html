@@ -509,10 +509,10 @@ img.fprev{background:var(--paper)}
   <p class="big">With HTML and CSS alone, a page just sits there. JavaScript makes it <i>react</i>: you click, and something happens. Your page gets a quiz: <b>How well do you know me?</b> Your visitors guess, the code checks.</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
     <div class="card"><span class="tag">1 · An event listens</span><pre class="codebox sm">button.onclick = () =&gt; { … };</pre><p class="muted" style="font-size:15px;margin:6px 0 0">"When this button is clicked, do what is inside the curly brackets { }."</p></div>
-    <div class="card"><span class="tag">2 · An if decides</span><pre class="codebox sm">if (i === item.right) { … } else { … }</pre><p class="muted" style="font-size:15px;margin:6px 0 0">Right answer: ✓ and the score goes up. Wrong answer: ✗. The same idea runs your Conjugueur in chapter 9.</p></div>
+    <div class="card"><span class="tag">2 · An if decides</span><pre class="codebox sm">if (answer === "pizza") { ✓ } else { ✗ }</pre><p class="muted" style="font-size:15px;margin:6px 0 0">Right answer: ✓ and the score goes up. Wrong answer: ✗. The same idea runs your Conjugueur in chapter 9.</p></div>
   </div>
   <div class="card" style="margin-top:14px"><span class="tag">Build my quiz</span>
-    <p class="lead" style="margin:6px 0 10px">For each question, write the right answer and two wrong ones. Each question becomes one line in the script. Then play your quiz in the page on the right.</p>
+    <p class="lead" style="margin:6px 0 10px">For each question, write the right answer and two wrong ones. Each question becomes a small block in the script, with an <code>if</code> that knows the right answer. Then play your quiz in the page on the right.</p>
     <div class="lab" id="lab3"><div class="knobs" id="k3"></div><pre class="code" id="c3"></pre><iframe class="res" id="r3" title="My page" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
     <ul class="tasks" id="t3"></ul>
   </div>
@@ -973,11 +973,14 @@ function page(level){
     [`  <img src="${S.src}" alt="my picture" width="${S.size}">`, level >= 4 ? "src" : (last === "size" ? "size" : "pic")],
     "");
   if (level >= 3){
-    const q = S.quiz.map(x => ({a:x.a.trim(), w1:x.w1.trim(), w2:x.w2.trim()}));
-    L.push("", '  <h2>How well do you know me?</h2>', '  <div id="quiz"></div>', '  <p id="score"></p>', "", "<script>", "  const questions = [");
-    QS.forEach((t, k) => { const x = q[k], opts = [x.a, x.w1, x.w2].map(v => v || "…"), r = k % 3, arr = [opts[(3 - r) % 3], opts[(4 - r) % 3], opts[(5 - r) % 3]]; L.push([`    { q: "${esc(t)}", answers: ["${esc(arr[0])}", "${esc(arr[1])}", "${esc(arr[2])}"], right: ${r} },`, "q" + k]); });
-    L.push("  ];", "  let score = 0;", "  questions.forEach((item, n) => {", '    const box = document.createElement("p"); box.textContent = item.q + " ";', "    item.answers.forEach((text, i) => {", '      const b = document.createElement("button"); b.textContent = text;',
-      "      b.onclick = () => {                       // an event listens", "        if (i === item.right) { b.textContent = text + \" ✓\"; score = score + 1; }   // an if decides", "        else { b.textContent = text + \" ✗\"; }", '        document.getElementById("score").textContent = "Score: " + score + " / " + questions.length;', "      };", "      box.appendChild(b);", "    });", '    document.getElementById("quiz").appendChild(box);', "  });", "<\/script>");
+    const q = S.quiz.map(x => ({a:x.a.trim() || "…", w1:x.w1.trim() || "…", w2:x.w2.trim() || "…"}));
+    L.push("", '  <h2>How well do you know me?</h2>', '  <div id="quiz"></div>', '  <p id="score"></p>', "", "<script>", "  let score = 0;", "");
+    QS.forEach((t, k) => { const x = q[k], r = k % 3, arr = [[x.a, x.w1, x.w2][(3 - r) % 3], [x.a, x.w1, x.w2][(4 - r) % 3], [x.a, x.w1, x.w2][(5 - r) % 3]], id = "q" + k;
+      L.push([`  // Question ${k + 1}`, id], [`  question("${esc(t)}", ["${esc(arr[0])}", "${esc(arr[1])}", "${esc(arr[2])}"], (answer) => {`, id],
+        [`    if (answer === "${esc(x.a)}") { score = score + 1; return "✓"; }   // right`, id], [`    else { return "✗"; }                                 // wrong`, id], ["  });", id], ""); });
+    L.push("  // This part builds the buttons. One click = one answer.", "  function question(text, answers, check) {", '    const p = document.createElement("p"); p.textContent = text + " ";', "    answers.forEach((a) => {",
+      '      const b = document.createElement("button"); b.textContent = a;', "      b.onclick = () => {                                   // an event listens", "        b.textContent = a + \" \" + check(a);",
+      '        document.getElementById("score").textContent = "Score: " + score + " / 6";', "      };", "      p.appendChild(b);", "    });", '    document.getElementById("quiz").appendChild(p);', "  }", "<\/script>");
   }
   L.push("</body>", "</html>");
   return L;
@@ -1065,7 +1068,7 @@ let clicked = 0;
 lab(3, [
   {id:"quiz", label:"My quiz: do you know me?", type:"quiz"}
 ], 3, [
-  ["Fill the 6 questions: one right answer and two wrong ones", "Each question becomes one line in the questions list of the script.", S => quizFilled()],
+  ["Fill the 6 questions: one right answer and two wrong ones", "Find your right answer in the script: if (answer === \"…\") → ✓", S => quizFilled()],
   ["Answer 3 questions in the page on the right", "Right answer → ✓ and the score goes up (the if). Wrong → ✗ (the else).", (S, d) => clicked >= 3]
 ], () => done(2), (d, check) => { d.querySelectorAll("#quiz button").forEach(b => b.addEventListener("click", () => { clicked++; setTimeout(check, 50); })); });
 
