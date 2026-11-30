@@ -965,11 +965,10 @@ function page(level){
   const last = LAST;
   const L = ["<!doctype html>", "<html>", "<head>"];
   if (level >= 2) L.push("<style>", [`  body { background: ${S.bg}; font-family: ${S.font}; }`, "bg"], [`  h1 { color: ${S.color}; }`, "color"], [`  img { border-radius: ${S.rad}px; }`, "rad"], "</style>");
-  L.push("</head>", "<body>", [`  <h1>${esc(S.name) || "…"} ${esc(S.family)}</h1>`, "name"], [`  <p>I am ${esc(S.age) || "…"} years old.</p>`, "age"], [`  <p>${esc(S.about) || "…"}</p>`, "about"],
+  L.push("</head>", "<body>", [`  <h1>${esc(S.name) || "…"} ${esc(S.family)}</h1>`, "name"], [`  <p>I am ${esc(S.age) || "…"} years old.</p>`, "age"], "  <h2>About me</h2>", [`  <p>${esc(S.about) || "…"}</p>`, "about"],
     [`  <img src="${S.src}" alt="my picture" width="${S.size}">`, level >= 4 ? "src" : (last === "size" ? "size" : "pic")],
     "  <h2>My hobbies</h2>", ["  <ul>", "hobbies"], ...hobbyList().map(h => [`    <li>${esc(h)}</li>`, "hobbies"]), ["  </ul>", "hobbies"],
     [`  <p>My favourite colour is <span style="color: ${S.favcol}">${COLNAME(S.favcol)}</span>.</p>`, "favcol"], [`  <p>My favourite food is ${esc(S.food) || "…"}.</p>`, "food"]);
-  if (S.link) L.push([`  <p>My favourite website: <a href="${S.link}">${esc(S.link.replace(/^https?:\/\/(www\.)?/, ""))}</a></p>`, "link"]);
   if (level >= 3) L.push("", "  <h2>My secret hobby</h2>", ['  <button id="go">Show my hobby</button>', "hobby"], '  <p id="hobby"></p>', "", "<script>", '  document.getElementById("go").onclick = () => {', [`    document.getElementById("hobby").textContent = "${esc(S.hobby) || "…"}";`, "hobby"], "  };", "<\/script>");
   L.push("</body>", "</html>");
   return L;
@@ -1029,18 +1028,17 @@ lab(1, [
   {id:"favcol", label:"My favourite colour", type:"color", opts:[["#1e7a55", "green"], ["#d9412a", "red"], ["#1e3a8a", "blue"], ["#b7791f", "gold"], ["#7a4bb5", "purple"], ["#e0529a", "pink"], ["#f59e0b", "orange"], ["#13221c", "black"]]},
   {id:"food", label:"My favourite food", type:"text", max:"40", placeholder:"Manakish"},
   pickKnob, {id:"up", label:"Or my own photo (optional)", type:"upload", text:"Choose a photo I may use"},
-  {id:"size", label:"Picture size", type:"range", min:80, max:400, unit:"px"},
-  {id:"link", label:"A link (optional)", type:"opts", opts:[["", "none"], ["https://www.wikipedia.org", "Wikipedia"], ["https://www.nasa.gov", "NASA"], ["https://scratch.mit.edu", "Scratch"]]}
+  {id:"size", label:"Picture size", type:"range", min:80, max:400, unit:"px"}
 ], 1, [
   ["Put your own name and family name in the big title", "Inside <h1> … </h1>.", S => S.name.trim() && S.name.trim() !== "Sami" && S.family.trim() !== "Haddad"],
   ["Write your age", "Inside a <p>: a paragraph.", S => /^\d{1,2}$/.test(S.age.trim()) && S.age.trim() !== "12"],
-  ["Tell me about yourself, two sentences or more", "Another <p>.", S => S.about.trim() !== "I love football. I draw every day." && ((S.about.match(/[.!?]/g) || []).length >= 2 || S.about.trim().split(/\s+/).length >= 8)],
+  ["Tell me about yourself, two sentences or more", "Under the <h2>About me</h2> title, in a <p>.", S => S.about.trim() !== "I love football. I draw every day." && ((S.about.match(/[.!?]/g) || []).length >= 2 || S.about.trim().split(/\s+/).length >= 8)],
   ["List at least two hobbies: count the <li> tags", "A list is <ul>, each item is <li>.", S => hobbyList().length >= 2 && S.hobbies.trim() !== "Football\nDrawing"],
   ["Choose your favourite colour and your favourite food", "Find the colour code in the file: it is in a style attribute.", S => S.food.trim() && S.food.trim() !== "Manakish" && S.favcol],
   ["Choose a picture or upload your own photo", "<img src=…>: src is the name of the picture file.", (S, d) => { const i = d.querySelector("img"); return i && i.naturalWidth > 0 && (S.picData || S.pic !== "plant.svg"); }]
 ], () => done(0));
-$("#tags4").replaceChildren(...[["<h1>", "The big title: your name."], ["<h2>", "A smaller title: My hobbies."], ["<p>", "A paragraph: your age, your sentences."], ["<ul> <li>", "A list and its items: your hobbies."], ["<img>", "A picture. src says which file. No closing tag."], ["<a>", "A link. href says where it goes."]].map(([t, m]) => el("div", {class:"tg"}, el("code", null, t), el("p", null, m))));
-X.vocab($("#voc1"), [["Browser", "The program that reads web files and shows them: Chrome, Safari, Firefox."], ["HTML", "The language of the parts of a page: titles, text, pictures, links."], ["Tag", "A word between < and > that says what something is, like <h1> for a big title."], ["File", "Your page is a file called index.html, like a photo is a file called photo.jpg."]]);
+$("#tags4").replaceChildren(...[["<h1>", "The big title: your name."], ["<h2>", "A smaller title: My hobbies."], ["<p>", "A paragraph: your age, your sentences."], ["<ul> <li>", "A list and its items: your hobbies."], ["<img>", "A picture. src says which file. No closing tag."]].map(([t, m]) => el("div", {class:"tg"}, el("code", null, t), el("p", null, m))));
+X.vocab($("#voc1"), [["Browser", "The program that reads web files and shows them: Chrome, Safari, Firefox."], ["HTML", "The language of the parts of a page: titles, text, lists, pictures."], ["Tag", "A word between < and > that says what something is, like <h1> for a big title."], ["File", "Your page is a file called index.html, like a photo is a file called photo.jpg."]]);
 
 /* ---------- 02 · CSS ---------- */
 lab(2, [
