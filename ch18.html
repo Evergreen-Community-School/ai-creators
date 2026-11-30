@@ -542,7 +542,8 @@ img.fprev{background:var(--paper)}
     <div class="card"><span class="tag">Save it</span>
       <p class="muted" style="margin:4px 0 8px;font-size:15px">The app saves <code>index.html</code> with your picture inside it, and adds a small gallery of the creations already in your folder.</p>
       <div id="slotSite"></div>
-      <p class="muted" style="margin:10px 0 0;font-size:15px">Saved pages open as a real website from your folder. You will share the link in chapter 10.</p>
+      <div id="siteLink" hidden style="margin-top:12px"><span class="tag">My website · my link</span><p class="url" id="siteUrl"></p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sm" id="openSite" target="_blank" rel="noopener">🌐 Open my website ↗</a><button class="btn sm alt" id="copySite" type="button">Copy my link</button></div><p class="muted" style="font-size:15px;margin:8px 0 0">This is your own website. Open it on a phone, send the link to your family. Every time you save again, the link stays the same and the page updates.</p></div>
+      <p class="muted" id="siteNote" style="margin:10px 0 0;font-size:15px">Saved pages open as a real website from your folder, with a link you can share.</p>
     </div>
   </div>
   <div id="badge5" style="margin-top:14px"></div>
@@ -570,6 +571,7 @@ code{font-family:var(--mono);font-size:.92em;background:var(--green-soft);paddin
 .tags8 .tg{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tags8 .tg code{font-size:15px;background:var(--gold-soft)}.tags8 .tg p{margin:4px 0 0;font-size:14px}
 .rule code{font-size:clamp(20px,3vw,28px);background:none;padding:0}.sel{color:var(--green)}.prop{color:var(--gold)}.val{color:var(--onair)}
 .cjin{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
+.url{font:700 15px/1.4 var(--mono);word-break:break-all;background:var(--green-soft);padding:8px 10px;border-radius:10px;margin:6px 0 8px}
 .runbox{width:100%;height:380px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:8px}
 .files{display:grid;gap:6px;margin-top:6px}.files div{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);font-family:var(--mono);font-size:13px}.files div.bad{border-color:var(--onair);background:var(--onair-soft)}
 .badgewin{display:flex;gap:14px;align-items:center;background:var(--gold-soft);border-radius:14px;padding:14px 18px}.badgewin .bi{font-size:40px}.badgewin b{display:block;font-family:var(--display)}
@@ -1133,13 +1135,20 @@ function withExtras(code, files){
 const finalCode = () => preview(page(4));
 function drawFinal(){ $("#final5").srcdoc = finalCode(); }
 drawFinal(); document.addEventListener("page-changed", drawFinal);
+async function siteLink(){
+  if (!(F && F.on && F.on())) return; let fs = []; try { fs = await F.list(true); } catch(e){ return; }
+  const f = fs.find(x => x.slot === "site"); if (!f) return; const u = F.link(f);
+  $("#siteLink").hidden = false; $("#siteNote").hidden = true; $("#siteUrl").textContent = u; $("#openSite").href = u;
+  $("#copySite").onclick = () => copy(u, $("#siteUrl"), "a message to your family");
+}
+siteLink();
 if (F && F.on && F.on()){
   const box = $("#slotSite");
   const b = el("button", {class:"btn", type:"button"}, "💾 Save my page to my folder");
   b.onclick = async () => {
     b.disabled = true; const m = box.querySelector(".fmsg") || box.appendChild(el("p", {class:"fmsg"}));
     let code = finalCode(); try { code = withExtras(code, await F.list(true)); } catch(e){}
-    try { await F.upload(new File([code], "site.html", {type:"text/html"}), "site", "My page"); m.textContent = "✓ Saved! Your page is in your folder."; m.className = "fmsg ok"; document.dispatchEvent(new CustomEvent("evg-files")); done(4); X.badge($("#badge5"), "🌐", "Web Builder", "You made a web page: HTML for the parts, CSS for the look, JavaScript for the button, and you know where its files live."); }
+    try { await F.upload(new File([code], "site.html", {type:"text/html"}), "site", "My page"); m.textContent = "✓ Saved! Your page is in your folder."; m.className = "fmsg ok"; document.dispatchEvent(new CustomEvent("evg-files")); done(4); siteLink(); X.badge($("#badge5"), "🌐", "Web Builder", "You made a web page: HTML for the parts, CSS for the look, JavaScript for the button, and you know where its files live."); }
     catch(e){ m.textContent = "Could not save: " + (F.MSG[e.code] || e.message || e.code || e); m.className = "fmsg bad"; }
     b.disabled = false;
   };
