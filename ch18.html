@@ -473,7 +473,7 @@ img.fprev{background:var(--paper)}
 <!-- 1 make it yours · HTML -->
 <section class="seg" id="seg-1" data-min="20" data-title="Make it yours · HTML" data-period="1">
   <div class="lower"><div class="no">01</div><div class="name"><h2>Make this page yours</h2><p>Period 1 · 20 minutes · HTML</p></div></div>
-  <p class="big">Make this page yours. Change the sample name to your first name or nickname. Write two sentences about something you enjoy. Add a drawing or a picture you have permission to use. Save the page and open it in your browser.</p>
+  <p class="big">Make this page yours: your name, your age, a few sentences about you, your hobbies, your favourite colour and food. Add a drawing, or a photo you have permission to use. Save the page and open it in your browser.</p>
   <p class="muted" style="margin:-6px 0 14px;font-size:15px">You do the first three here, in sections 01 to 04. You save the page in section 05.</p>
   <div class="card" style="margin-bottom:14px"><span class="tag">My page · the file and what the browser shows</span>
     <p class="lead" style="margin:6px 0 10px">Left: the controls (boxes and buttons). Middle: the file <code>index.html</code>. Right: the page, as the browser shows it. Each control changes <b>one line</b> of the file, and that line lights up in yellow.</p>
@@ -553,13 +553,13 @@ img.fprev{background:var(--paper)}
 .hw{margin:8px 0 0 20px;padding:0;line-height:1.5}.hw li{margin:4px 0}
 code{font-family:var(--mono);font-size:.92em;background:var(--green-soft);padding:1px 5px;border-radius:5px}
 .codebox code{background:none;padding:0}.codebox.sm{font-size:15px;padding:10px 12px;margin:8px 0 0}
-.lab{display:grid;grid-template-columns:230px 1fr 1fr;gap:10px;align-items:stretch}
+.lab{display:grid;grid-template-columns:250px 1fr 1fr;gap:10px;align-items:stretch}
 .lab .knobs{display:grid;gap:10px;align-content:start}.knob{display:grid;gap:4px}.knob>b{font:700 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .knob input[type=text],.knob textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);width:100%;resize:vertical}
 .knob .opts{display:flex;flex-wrap:wrap;gap:6px}.knob .opts button{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}.knob .opts button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .knob .sw{width:34px;height:34px;border-radius:8px;border:2px solid transparent;padding:0}.knob .sw[aria-pressed=true]{border-color:var(--ink);outline:2px solid var(--paper);outline-offset:-4px}
 .knob input[type=range]{width:100%}.knob .up{font:inherit;font-size:14px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
-.lab .code{margin:0;font:13px/1.5 var(--mono);background:#13221C;color:#E8F0EB;border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow:auto;max-height:420px}.lab .code mark{background:#FFD166;color:#13221C;border-radius:3px;padding:0 2px}
+.lab .code{margin:0;font:13px/1.5 var(--mono);background:#13221C;color:#E8F0EB;border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow:auto;max-height:560px}.lab .code mark{background:#FFD166;color:#13221C;border-radius:3px;padding:0 2px}
 .lab .res{width:100%;min-height:320px;border:1px solid var(--line);border-radius:12px;background:#fff}
 @media (max-width:980px){.lab{grid-template-columns:1fr 1fr}.lab .knobs{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 @media (max-width:640px){.lab{grid-template-columns:1fr}}
@@ -954,14 +954,19 @@ const esc = x => String(x).replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">"
 const PICS = {"plant.svg":"plant.svg", "ball.svg":"ball.svg", "robot.svg":"robot.svg"};
 
 /* ---------- one page, shared by every lesson ---------- */
-const S = Object.assign({name:"Sami", intro:"I love football. I draw every day.", pic:"plant.svg", picData:"", link:"", color:"#13221c", size:160, font:"Georgia, serif", bg:"#ffffff", hobby:"", predict:"", filename:"plant.svg", src:"plant.svg"}, store.get("page") || {});
+const S = Object.assign({name:"Sami", family:"Haddad", age:"12", about:"I love football. I draw every day.", hobbies:"Football\nDrawing", favcol:"#1e7a55", food:"Manakish", pic:"plant.svg", picData:"", link:"", color:"#13221c", size:160, font:"Georgia, serif", bg:"#ffffff", hobby:"", predict:"", filename:"plant.svg", src:"plant.svg"}, store.get("page") || {});
+const COLNAME = c => ({"#1e7a55":"green", "#d9412a":"red", "#1e3a8a":"blue", "#b7791f":"gold", "#7a4bb5":"purple", "#e0529a":"pink", "#13221c":"black", "#f59e0b":"orange"}[c] || c);
+const hobbyList = () => String(S.hobbies || "").split(/\n|,|;/).map(x => x.trim()).filter(Boolean);
 const save = () => store.set("page", S);
 const picReal = () => S.picData || PICS[S.pic] || "plant.svg";
 /* the file, as lines; [text, knob] lines light up when that knob was the last one touched */
 function page(level){
   const L = ["<!doctype html>", "<html>", "<head>"];
   if (level >= 2) L.push("<style>", [`  body { background: ${S.bg}; font-family: ${S.font}; }`, "bg"], [`  h1 { color: ${S.color}; }`, "color"], [`  img { width: ${S.size}px; border-radius: 12px; }`, "size"], "</style>");
-  L.push("</head>", "<body>", [`  <h1>${esc(S.name) || "…"}</h1>`, "name"], [`  <p>${esc(S.intro) || "…"}</p>`, "intro"], [`  <img src="${S.src}" alt="my picture">`, level >= 4 ? "src" : "pic"]);
+  L.push("</head>", "<body>", [`  <h1>${esc(S.name) || "…"} ${esc(S.family)}</h1>`, "name"], [`  <p>I am ${esc(S.age) || "…"} years old.</p>`, "age"], [`  <p>${esc(S.about) || "…"}</p>`, "about"],
+    [`  <img src="${S.src}" alt="my picture">`, level >= 4 ? "src" : "pic"],
+    "  <h2>My hobbies</h2>", ["  <ul>", "hobbies"], ...hobbyList().map(h => [`    <li>${esc(h)}</li>`, "hobbies"]), ["  </ul>", "hobbies"],
+    [`  <p>My favourite colour is <span style="color: ${S.favcol}">${COLNAME(S.favcol)}</span>.</p>`, "favcol"], [`  <p>My favourite food is ${esc(S.food) || "…"}.</p>`, "food"]);
   if (S.link) L.push([`  <a href="${S.link}">${esc(S.link.replace(/^https?:\/\/(www\.)?/, ""))}</a>`, "link"]);
   if (level >= 3) L.push("", ['  <button id="go">Show my hobby</button>', "hobby"], '  <p id="hobby"></p>', "", "<script>", '  document.getElementById("go").onclick = () => {', [`    document.getElementById("hobby").textContent = "${esc(S.hobby) || "…"}";`, "hobby"], "  };", "<\/script>");
   L.push("</body>", "</html>");
@@ -995,6 +1000,7 @@ function lab(n, knobs, level, tasks, onAll, hook){
     else if (k.type === "textarea"){ const x = el("textarea", {rows:"3", placeholder:k.placeholder || "", maxlength:"200"}); x.value = S[k.id]; x.addEventListener("input", () => set(k.id, x.value)); w.append(x); }
     else if (k.type === "range"){ const x = el("input", {type:"range", min:k.min, max:k.max, step:k.step || 1, value:S[k.id]}); const out = el("span", {class:"muted", style:"font-size:13px"}, S[k.id] + (k.unit || "")); x.addEventListener("input", () => { set(k.id, +x.value); out.textContent = x.value + (k.unit || ""); }); w.append(x, out); }
     else if (k.type === "swatch"){ w.append(el("div", {class:"opts"}, ...k.opts.map(([v, l]) => el("button", {class:"sw", type:"button", title:l, "aria-label":l, "data-v":v, "aria-pressed":String(S[k.id] === v), style:"background:" + v, onclick:() => set(k.id, v)})))); }
+    else if (k.type === "color"){ w.append(el("div", {class:"opts"}, ...k.opts.map(([v, l]) => el("button", {class:"sw", type:"button", title:l, "aria-label":l, "data-v":v, "aria-pressed":String(S[k.id] === v), style:"background:" + v, onclick:() => set(k.id, v)})))); }
     else if (k.type === "upload"){ const inp = el("input", {type:"file", accept:"image/*", hidden:""});
       inp.addEventListener("change", () => { const f = inp.files[0]; if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement("canvas"), sc = Math.min(1, 480 / Math.max(img.width, img.height)); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); S.picData = c.toDataURL("image/jpeg", 0.82); S.pic = "photo.jpg"; S.filename = "photo.jpg"; set("src", "photo.jpg"); set("pic", "photo.jpg"); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); });
       w.append(el("button", {class:"up", type:"button", onclick:() => inp.click()}, "⬆ " + k.text), inp); }
@@ -1011,22 +1017,29 @@ const pickKnob = {id:"pic", label:"My picture", type:"opts", value:"plant.svg", 
 
 /* ---------- 01 · HTML ---------- */
 lab(1, [
-  {id:"name", label:"My first name or nickname", type:"text", max:"30"},
-  {id:"intro", label:"Two sentences about something I enjoy", type:"textarea", placeholder:"I love football. I draw every day."},
-  pickKnob, {id:"up", label:"Or my own picture", type:"upload", text:"Choose a picture I may use"},
-  {id:"link", label:"A link (when you have something to link to)", type:"opts", opts:[["", "none"], ["https://www.wikipedia.org", "Wikipedia"], ["https://www.nasa.gov", "NASA"], ["https://scratch.mit.edu", "Scratch"]]}
+  {id:"name", label:"My first name", type:"text", max:"30"},
+  {id:"family", label:"My family name", type:"text", max:"30"},
+  {id:"age", label:"My age", type:"text", max:"3", placeholder:"12"},
+  {id:"about", label:"Tell me about yourself", type:"textarea", placeholder:"Two or three sentences: what you enjoy, what you are good at…"},
+  {id:"hobbies", label:"My hobbies (one per line)", type:"textarea", placeholder:"Football\nDrawing"},
+  {id:"favcol", label:"My favourite colour", type:"color", opts:[["#1e7a55", "green"], ["#d9412a", "red"], ["#1e3a8a", "blue"], ["#b7791f", "gold"], ["#7a4bb5", "purple"], ["#e0529a", "pink"], ["#f59e0b", "orange"], ["#13221c", "black"]]},
+  {id:"food", label:"My favourite food", type:"text", max:"40", placeholder:"Manakish"},
+  pickKnob, {id:"up", label:"Or my own photo (optional)", type:"upload", text:"Choose a photo I may use"},
+  {id:"link", label:"A link (optional)", type:"opts", opts:[["", "none"], ["https://www.wikipedia.org", "Wikipedia"], ["https://www.nasa.gov", "NASA"], ["https://scratch.mit.edu", "Scratch"]]}
 ], 1, [
-  ["Change the sample name to yours", "It is inside <h1> … </h1>: the big title.", S => S.name.trim() && S.name.trim() !== "Sami"],
-  ["Write two sentences about something you enjoy", "Inside <p> … </p>: a paragraph.", S => S.intro.trim() !== "I love football. I draw every day." && ((S.intro.match(/[.!?]/g) || []).length >= 2 || S.intro.trim().split(/\s+/).length >= 8)],
-  ["Choose a picture: find the <img> line and its src", "src = the name of the picture file.", (S, d) => { const i = d.querySelector("img"); return (S.picData || S.pic !== "plant.svg") && i && i.naturalWidth > 0; }],
-  ["Add a link: where does href point?", "The address after href= is where the click goes.", (S, d) => !!d.querySelector("a[href^=https]")]
+  ["Put your own name and family name in the big title", "Inside <h1> … </h1>.", S => S.name.trim() && S.name.trim() !== "Sami" && S.family.trim() !== "Haddad"],
+  ["Write your age", "Inside a <p>: a paragraph.", S => /^\d{1,2}$/.test(S.age.trim()) && S.age.trim() !== "12"],
+  ["Tell me about yourself, two sentences or more", "Another <p>.", S => S.about.trim() !== "I love football. I draw every day." && ((S.about.match(/[.!?]/g) || []).length >= 2 || S.about.trim().split(/\s+/).length >= 8)],
+  ["List at least two hobbies: count the <li> tags", "A list is <ul>, each item is <li>.", S => hobbyList().length >= 2 && S.hobbies.trim() !== "Football\nDrawing"],
+  ["Choose your favourite colour and your favourite food", "Find the colour code in the file: it is in a style attribute.", S => S.food.trim() && S.food.trim() !== "Manakish" && S.favcol],
+  ["Choose a picture or upload your own photo", "<img src=…>: src is the name of the picture file.", (S, d) => { const i = d.querySelector("img"); return i && i.naturalWidth > 0 && (S.picData || S.pic !== "plant.svg"); }]
 ], () => done(0));
-$("#tags4").replaceChildren(...[["<h1>", "The big title: your name."], ["<p>", "A paragraph: your sentences."], ["<img>", "A picture. src says which file. No closing tag."], ["<a>", "A link. href says where it goes."]].map(([t, m]) => el("div", {class:"tg"}, el("code", null, t), el("p", null, m))));
+$("#tags4").replaceChildren(...[["<h1>", "The big title: your name."], ["<h2>", "A smaller title: My hobbies."], ["<p>", "A paragraph: your age, your sentences."], ["<ul> <li>", "A list and its items: your hobbies."], ["<img>", "A picture. src says which file. No closing tag."], ["<a>", "A link. href says where it goes."]].map(([t, m]) => el("div", {class:"tg"}, el("code", null, t), el("p", null, m))));
 X.vocab($("#voc1"), [["Browser", "The program that reads web files and shows them: Chrome, Safari, Firefox."], ["HTML", "The language of the parts of a page: titles, text, pictures, links."], ["Tag", "A word between < and > that says what something is, like <h1> for a big title."], ["File", "Your page is a file called index.html, like a photo is a file called photo.jpg."]]);
 
 /* ---------- 02 · CSS ---------- */
 lab(2, [
-  {id:"color", label:"Colour of my name", type:"swatch", opts:[["#13221c", "ink"], ["#1e7a55", "green"], ["#b7791f", "gold"], ["#d9412a", "red"], ["#1e3a8a", "navy"]]},
+  {id:"color", label:"Colour of my name", type:"swatch", opts:[["#13221c", "ink"], [S.favcol, "my favourite colour"], ["#b7791f", "gold"], ["#d9412a", "red"], ["#1e3a8a", "navy"]].filter((o, i, a) => a.findIndex(x => x[0] === o[0]) === i)},
   {id:"size", label:"Size of my picture", type:"range", min:80, max:320, unit:"px"},
   {id:"font", label:"Font", type:"opts", opts:[["Georgia, serif", "Georgia"], ["Arial, sans-serif", "Arial"], ["'Comic Sans MS', cursive", "Comic"], ["'Courier New', monospace", "Courier"]]},
   {id:"bg", label:"Page background", type:"swatch", opts:[["#ffffff", "white"], ["#e3f1e9", "mint"], ["#fff3cd", "cream"], ["#dbeafe", "sky"]]}
