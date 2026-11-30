@@ -470,39 +470,53 @@ img.fprev{background:var(--paper)}
 </header>
 <main class="wrap" id="stage">
 
-<!-- 1 le conjugueur -->
-<section class="seg" id="seg-1" data-min="45" data-title="Le Conjugueur" data-period="1">
-  <div class="lower"><div class="no">01</div><div class="name"><h2>Le Conjugueur</h2><p>Invention 1 · Ma première application · Français</p></div></div>
+<!-- 1 les règles -->
+<section class="seg" id="seg-1" data-min="30" data-title="Mes règles" data-period="1">
+  <div class="lower"><div class="no">01</div><div class="name"><h2>Le Conjugueur · mes règles</h2><p>Période 1 · 30 minutes · le présent de l’indicatif</p></div></div>
 
   <div class="card" style="margin-bottom:14px">
     <span class="tag">Ta mission</span>
-    <p class="lead" style="margin:8px 0 10px">Crée une petite application qui aide un camarade à conjuguer un verbe. Il doit pouvoir essayer seul, demander un indice et corriger sa réponse. <b>C’est toi qui choisis les verbes et qui écris le premier indice.</b></p>
+    <p class="lead" style="margin:8px 0 10px">Crée une application qui aide un camarade à conjuguer un verbe au présent. <b>C’est toi le professeur :</b> tu choisis les verbes, tu écris les règles, tu écris l’indice. L’IA écrira le code, mais elle suivra <b>tes</b> règles.</p>
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
-      <span class="cpill g">1 · Choisis tes verbes</span><span class="cpill g">2 · Écris ton indice</span><span class="cpill g">3 · Invente ton test piège</span><span class="cpill y">4 · Copie ton prompt</span><span class="cpill r">5 · Colle le code et teste</span><span class="cpill g">6 · Enregistre la Version 1</span>
+      <span class="cpill g">1 · Mes verbes</span><span class="cpill g">2 · Mes règles</span><span class="cpill g">3 · Mon indice</span><span class="cpill g">4 · Mon test piège</span><span class="cpill y">5 · Mon prompt</span><span class="cpill r">6 · Tester et enregistrer</span>
     </div>
   </div>
 
-  <div class="grid" style="grid-template-columns:1fr;gap:12px">
-    <div class="card"><span class="tag">Case 1 · Mes trois verbes</span><p class="muted" style="margin:4px 0 8px;font-size:15px">Choisis un verbe de chaque groupe.</p>
-      <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px" id="verbs"></div></div>
-    <div class="card"><span class="tag">Case 2 · Mon premier indice</span><p class="muted" style="margin:4px 0 8px;font-size:15px">Choisis le verbe et le pronom de ton exercice.</p>
-      <div class="row" id="pick" style="gap:8px;flex-wrap:wrap"></div>
-      <p class="big2" id="ex" style="font-size:24px;margin:12px 0 4px"></p>
-      <p style="margin:0 0 8px"><b>Quel indice aiderait ton camarade à trouver la réponse ?</b></p>
-      <textarea id="cj2" class="cjin" rows="3" placeholder="Pour manger au présent avec nous, enlève -er. Garde le g, ajoute un e pour garder le son de « girafe », puis ajoute -ons."></textarea></div>
-    <div class="card"><span class="tag">Case 3 · Mon test piège</span><p class="muted" style="margin:4px 0 8px;font-size:15px">Pour le même verbe et le même pronom : la bonne réponse, et l’erreur que ton application devra refuser. Ces informations sont pour toi, le constructeur ; le joueur voit seulement l’exercice.</p>
-      <div class="grid g2"><label><span class="muted" style="font-size:14px">La bonne réponse</span><input id="cj3a" class="cjin" placeholder="mangeons"></label><label><span class="muted" style="font-size:14px">L’erreur prévue</span><input id="cj3b" class="cjin" placeholder="mangons"></label></div>
-      <p class="fb" id="trap" style="margin:8px 0 0"></p></div>
+  <div class="card"><span class="tag">Case 1 · Mes trois verbes</span><p class="muted" style="margin:4px 0 8px;font-size:15px">Un verbe de chaque groupe.</p>
+    <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px" id="verbs"></div></div>
+
+  <div class="card" style="margin-top:12px"><span class="tag">Case 2 · Mes règles du présent</span>
+    <p class="muted" style="margin:4px 0 10px;font-size:15px">Écris la terminaison de chaque personne. Exemple pour <b>parler</b> : je parl<b>e</b> → la terminaison est <code>e</code>.</p>
+    <div id="rules"></div>
+    <div class="card idea" style="margin-top:12px"><span class="tag">3e groupe</span><p style="margin:6px 0 0">Les verbes du 3e groupe (prendre, faire, aller…) sont irréguliers : il n’y a pas une seule règle. <b>C’est l’application qui s’en occupe</b> : elle connaîtra les bonnes formes.</p></div>
+    <div class="card" style="margin-top:12px"><span class="tag">Vérification · mes règles en action</span>
+      <p class="muted" style="margin:4px 0 8px;font-size:15px">Voici ce que tes règles donnent pour tes verbes. Si une case est rouge, corrige la terminaison.</p>
+      <div id="table"></div></div>
   </div>
 
-  <div class="row" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0 10px">
+  <div class="card" style="margin-top:12px"><span class="tag">Case 3 · Mon premier indice</span><p class="muted" style="margin:4px 0 8px;font-size:15px">Choisis le verbe et le pronom de ton exercice.</p>
+    <div class="row" id="pick" style="gap:8px;flex-wrap:wrap"></div>
+    <p class="big2" id="ex" style="font-size:24px;margin:12px 0 4px"></p>
+    <p style="margin:0 0 8px"><b>Quel indice aiderait ton camarade à trouver la réponse ?</b></p>
+    <textarea id="cj2" class="cjin" rows="3" placeholder="Pour manger au présent avec nous, enlève -er. Garde le g, ajoute un e pour garder le son de « girafe », puis ajoute -ons."></textarea></div>
+
+  <div class="card" style="margin-top:12px"><span class="tag">Case 4 · Mon test piège</span><p class="muted" style="margin:4px 0 8px;font-size:15px">Pour le même verbe et le même pronom : la bonne réponse, et l’erreur que ton application devra refuser.</p>
+    <div class="grid g2"><label><span class="muted" style="font-size:14px">La bonne réponse</span><input id="cj3a" class="cjin" placeholder="mangeons"></label><label><span class="muted" style="font-size:14px">L’erreur prévue</span><input id="cj3b" class="cjin" placeholder="mangons"></label></div>
+    <p class="fb" id="trap" style="margin:8px 0 0"></p></div>
+</section>
+
+<!-- 2 construire -->
+<section class="seg" id="seg-2" data-min="35" data-title="Construire et tester" data-period="2">
+  <div class="lower"><div class="no">02</div><div class="name"><h2>Construire, tester, publier</h2><p>Période 2 · 35 minutes · l’IA écrit le code, toi tu décides</p></div></div>
+
+  <div class="row" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 10px">
     <button class="btn" id="cjCopy" type="button">📋 Copier mon prompt</button>
     <span class="muted" style="font-size:15px" id="cjMsg"></span>
   </div>
   <div class="card">
     <span class="tag">Mon prompt (se remplit tout seul)</span>
     <div class="codebox" id="cjOut" style="margin-top:10px;max-height:340px;overflow:auto"></div>
-    <p class="note">Les parties <b>en jaune</b> viennent de tes cases. Le reste est prêt : rôle, tâche, contexte, format de sortie, comme au chapitre 4. Colle-le dans ChatGPT ou Gemini.</p>
+    <p class="note">Les parties <b>en jaune</b> viennent de tes cases : tes verbes, <b>tes règles</b>, ton indice, ton test piège.</p>
   </div>
 
   <div class="card" style="margin-top:14px"><span class="tag">Colle ton code</span>
@@ -512,17 +526,18 @@ img.fprev{background:var(--paper)}
     <iframe id="box" class="runbox" title="Mon application" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
   </div>
 
-  <div class="card" style="margin-top:14px"><span class="tag">Mes 3 tests</span>
+  <div class="card" style="margin-top:14px"><span class="tag">Mes 4 tests</span>
     <p class="lead" style="margin:6px 0 10px">Joue avec ton application ci-dessus, puis note le résultat de chaque test.</p>
     <div class="tests" id="tests"></div>
     <p class="fb" id="testMsg" style="margin:10px 0 0"></p>
   </div>
 
   <div class="grid g2" style="margin-top:14px;align-items:start">
-    <div class="card"><span class="tag">Enregistrer la Version 1</span><p class="muted" style="margin:4px 0 8px;font-size:15px">Ton application va dans ton dossier. Au chapitre 10, un camarade la testera et tu feras la Version 2.</p><div id="saveApp"></div></div>
-    <div class="card"><span class="tag">Dernière étape · sur ma page</span><p class="muted" style="margin:4px 0 8px;font-size:15px">Ajoute le bouton <b>« Essayer mon application »</b> à la page que tu as faite au chapitre 8.</p><div id="addBtn"></div></div>
+    <div class="card"><span class="tag">Enregistrer la Version 1</span><p class="muted" style="margin:4px 0 8px;font-size:15px">Ton application devient la <b>page 2</b> de ton site. Au chapitre 10, un camarade la testera.</p><div id="saveApp"></div></div>
+    <div class="card"><span class="tag">La relier à ma page</span><p class="muted" style="margin:4px 0 8px;font-size:15px">Ajoute le bouton <b>« Page 2 · My app »</b> à la page du chapitre 8.</p><div id="addBtn"></div></div>
   </div>
-  <div class="card idea" style="margin-top:14px"><span class="tag">Si l’application ne marche pas</span><p style="margin:6px 0 0">Dis à l’IA ce que tu as vu : <i>« Mon test piège a échoué : l’application accepte "<span id="wrongEcho">…</span>". Corrige et redonne tout le fichier. »</i> Puis colle le nouveau code.</p></div>
+  <div class="card idea" style="margin-top:14px"><span class="tag">Si l’application se trompe</span><p style="margin:6px 0 0">Dis à l’IA ce que tu as vu : <i>« Pour <span id="wrongEcho2">nous + manger</span>, mon application accepte "<span id="wrongEcho">…</span>". Elle doit suivre mes règles. Corrige et redonne tout le fichier. »</i></p></div>
+  <div class="card" style="margin-top:14px"><span class="tag">Plus tard</span><p style="margin:6px 0 0">Quand le présent marche, tu pourras ajouter <b>l’imparfait</b>, le <b>futur</b> ou le <b>passé composé</b> : mêmes cases, nouvelles règles.</p></div>
   <div id="badge" style="margin-top:14px"></div>
 </section>
 
@@ -536,11 +551,21 @@ img.fprev{background:var(--paper)}
 #cjOut .u{color:#FFD166}#cjOut .ph{color:#9BB0A5}
 .vg{display:grid;gap:4px}.vg b{font:700 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.vg select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
 .pbtn{font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}.pbtn[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.rg{margin-bottom:14px}.rg h4{margin:0 0 8px;font:700 16px/1.2 var(--body)}
+.rrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.rcell{display:grid;gap:4px;padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.rcell small{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.rcell .inp{display:flex;align-items:center;gap:6px}.rcell input{font:inherit;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.rcell.ok{background:var(--green-soft);border-color:var(--green)}.rcell.no{background:var(--onair-soft);border-color:var(--onair)}
+.ctab{display:grid;gap:6px}.ctab .row2{display:grid;grid-template-columns:120px 1fr 1fr 1fr;gap:6px;align-items:center}
+.ctab .cell{padding:6px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);font-size:15px}
+.ctab .cell.ok{background:var(--green-soft);border-color:var(--green)}.ctab .cell.no{background:var(--onair-soft);border-color:var(--onair)}
+.ctab .h{font:700 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:none;border:0}
 .tests{display:grid;gap:8px}.test{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}.test.ok{background:var(--green-soft);border-color:var(--green)}.test.no{background:var(--onair-soft);border-color:var(--onair)}
 .test .q{font-weight:700}.test .d{display:block;font-weight:400;color:var(--muted);font-size:14px}.test .yn{display:flex;gap:6px}
 .fmsg{margin:8px 0 0;font-weight:700}.fmsg.ok{color:var(--green)}.fmsg.bad{color:var(--onair)}
 .badgewin{display:flex;gap:14px;align-items:center;background:var(--gold-soft);border-radius:14px;padding:14px 18px}.badgewin .bi{font-size:40px}.badgewin b{display:block;font-family:var(--display)}
-@media (max-width:700px){#verbs{grid-template-columns:1fr!important}}
+@media (max-width:700px){#verbs{grid-template-columns:1fr!important}.ctab .row2{grid-template-columns:1fr}}
 </style>
 <nav class="rail" aria-label="Lesson segments">
   <div class="wrap">
@@ -917,6 +942,8 @@ const {$, el, store, copy} = K;
 K.init("ch17"); X.setup();
 const done = X.prog(3);
 const F = window.F;
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;"}[c]));
+
 /* the app becomes page 2 of the student's website: a bar at the top goes back to page 1 */
 const SITE_URL = () => { let a = null; try { a = JSON.parse(localStorage.getItem("ai-lab-session") || "null"); } catch(e){} return a && a.username ? new URL("view.html?s=" + encodeURIComponent(a.username), location.href).href : ""; };
 function withBack(code){
@@ -925,74 +952,165 @@ function withBack(code){
   const bar = `<!-- evg-back --><nav style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:#ef7b26;font:600 15px system-ui,sans-serif"><a href="${u}" style="color:#fff;text-decoration:none">← Page 1 · Ma page</a><span style="color:#fff;opacity:.85">Page 2 · Mon application</span></nav><!-- /evg-back -->`;
   return /<body[^>]*>/i.test(code) ? code.replace(/<body[^>]*>/i, m => m + "\n" + bar) : bar + code;
 }
-const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;"}[c]));
 
-/* ---------- the builder's choices ---------- */
-const GROUPS = [["1er groupe (-er)", ["manger", "jouer", "chanter", "parler", "regarder", "dessiner", "nager", "commencer"]], ["2e groupe (-ir)", ["finir", "choisir", "grandir", "réussir", "réfléchir", "obéir"]], ["3e groupe", ["prendre", "faire", "aller", "voir", "lire", "écrire", "venir", "dire"]]];
+/* ---------- what the student decides ---------- */
+const GROUPS = [["1er groupe (-er)", ["manger", "jouer", "chanter", "parler", "regarder", "dessiner", "nager", "commencer"]],
+                ["2e groupe (-ir)", ["finir", "choisir", "grandir", "réussir", "réfléchir", "obéir"]],
+                ["3e groupe", ["prendre", "faire", "aller", "voir", "lire", "écrire", "venir", "dire"]]];
 const PRON = ["je", "tu", "il / elle", "nous", "vous", "ils / elles"];
-const S = Object.assign({v:["", "", ""], hv:"", hp:"nous", hint:"", right:"", wrong:"", prompt:false, code:"", tests:[null, null, null]}, store.get("conj") || {});
+const RIGHT1 = ["e", "es", "e", "ons", "ez", "ent"];          /* -er */
+const RIGHT2 = ["is", "is", "it", "issons", "issez", "issent"]; /* -ir, 2e groupe */
+const IRREG = {
+  prendre:["prends","prends","prend","prenons","prenez","prennent"], faire:["fais","fais","fait","faisons","faites","font"],
+  aller:["vais","vas","va","allons","allez","vont"], voir:["vois","vois","voit","voyons","voyez","voient"],
+  lire:["lis","lis","lit","lisons","lisez","lisent"], "écrire":["écris","écris","écrit","écrivons","écrivez","écrivent"],
+  venir:["viens","viens","vient","venons","venez","viennent"], dire:["dis","dis","dit","disons","dites","disent"]
+};
+const S = Object.assign({v:["", "", ""], r1:["", "", "", "", "", ""], r2:["", "", "", "", "", ""], hv:"", hp:"nous", hint:"", right:"", wrong:"", prompt:false, code:"", tests:[null, null, null, null]}, store.get("conj") || {});
+if (!Array.isArray(S.r1) || S.r1.length !== 6) S.r1 = ["", "", "", "", "", ""];
+if (!Array.isArray(S.r2) || S.r2.length !== 6) S.r2 = ["", "", "", "", "", ""];
+if (!Array.isArray(S.tests) || S.tests.length !== 4) S.tests = [null, null, null, null];
 const save = () => store.set("conj", S);
 const verbs = () => S.v.filter(Boolean);
 const hv = () => S.hv && verbs().includes(S.hv) ? S.hv : verbs()[0] || "";
+const clean = e => String(e || "").trim().toLowerCase().replace(/^-/, "");
+const rulesFilled = () => S.r1.every(x => clean(x)) && S.r2.every(x => clean(x));
+const rulesRight = () => S.r1.every((x, i) => clean(x) === RIGHT1[i]) && S.r2.every((x, i) => clean(x) === RIGHT2[i]);
 
-$("#verbs").replaceChildren(...GROUPS.map(([g, list], i) => el("label", {class:"vg"}, el("b", null, g), el("select", {"aria-label":g, onchange:e => { S.v[i] = e.target.value; save(); render(); }}, el("option", {value:""}, "— choisis un verbe —"), ...list.map(v => el("option", {value:v, selected:S.v[i] === v ? "" : null}, v))))));
-$("#cj2").value = S.hint; $("#cj2").addEventListener("input", e => { S.hint = e.target.value; save(); render(); });
-$("#cj3a").value = S.right; $("#cj3a").addEventListener("input", e => { S.right = e.target.value.trim(); save(); render(); });
-$("#cj3b").value = S.wrong; $("#cj3b").addEventListener("input", e => { S.wrong = e.target.value.trim(); save(); render(); });
+/* conjugate with THE STUDENT'S rules, so they see their own rules working */
+function conj(verb, i){
+  if (!verb) return "";
+  if (/er$/.test(verb)){
+    let stem = verb.slice(0, -2), end = clean(S.r1[i]);
+    if (!end) return "…";
+    if (/ger$/.test(verb) && /^o/.test(end)) stem += "e";              /* nous mangeons */
+    if (/cer$/.test(verb) && /^o/.test(end)) stem = stem.slice(0, -1) + "ç"; /* nous commençons */
+    return stem + end;
+  }
+  if (/ir$/.test(verb) && !IRREG[verb]){
+    const end = clean(S.r2[i]); return end ? verb.slice(0, -2) + end : "…";
+  }
+  return (IRREG[verb] || [])[i] || "…";
+}
+const correct = (verb, i) => {
+  if (IRREG[verb]) return IRREG[verb][i];
+  if (/er$/.test(verb)){ let stem = verb.slice(0, -2), end = RIGHT1[i];
+    if (/ger$/.test(verb) && /^o/.test(end)) stem += "e";
+    if (/cer$/.test(verb) && /^o/.test(end)) stem = stem.slice(0, -1) + "ç";
+    return stem + end; }
+  return verb.slice(0, -2) + RIGHT2[i];
+};
 
+/* ---------- case 1 ---------- */
+$("#verbs").replaceChildren(...GROUPS.map(([g, list], i) => el("label", {class:"vg"}, el("b", null, g),
+  el("select", {"aria-label":g, onchange:e => { S.v[i] = e.target.value; save(); render(); }}, el("option", {value:""}, "— choisis un verbe —"),
+    ...list.map(v => el("option", {value:v, selected:S.v[i] === v ? "" : null}, v))))));
+
+/* ---------- case 2 ---------- */
+function drawRules(){
+  const box = $("#rules");
+  const group = (title, key, sample) => {
+    const wrap = el("div", {class:"rg"}, el("h4", null, title), el("p", {class:"muted", style:"margin:0 0 8px;font-size:15px"}, "Exemple : ", el("b", null, sample)));
+    const row = el("div", {class:"rrow"});
+    PRON.forEach((p, i) => {
+      const val = S[key][i], ok = clean(val) === (key === "r1" ? RIGHT1 : RIGHT2)[i];
+      const inp = el("input", {value:val, placeholder:"…", maxlength:"8", "aria-label":p + " " + title});
+      inp.addEventListener("input", () => { S[key][i] = inp.value; save(); render(); });
+      row.append(el("div", {class:"rcell " + (clean(val) ? (ok ? "ok" : "no") : "")}, el("small", null, p), el("div", {class:"inp"}, inp, el("span", null, clean(val) ? (ok ? "✓" : "✗") : ""))));
+    });
+    wrap.append(row); return wrap;
+  };
+  box.replaceChildren(group("1er groupe · verbes en -er", "r1", "je parl… → je parle"), group("2e groupe · verbes en -ir comme finir", "r2", "je fini… → je finis"));
+}
+function drawTable(){
+  const box = $("#table"), vs = verbs();
+  if (!vs.length){ box.replaceChildren(el("p", {class:"muted"}, "Choisis d’abord tes trois verbes.")); return; }
+  const t = el("div", {class:"ctab"});
+  t.append(el("div", {class:"row2"}, el("div", {class:"cell h"}, "Pronom"), ...vs.map(v => el("div", {class:"cell h"}, v))));
+  PRON.forEach((p, i) => t.append(el("div", {class:"row2"}, el("div", {class:"cell h"}, p),
+    ...vs.map(v => { const mine = conj(v, i), good = correct(v, i), state = mine === "…" ? "" : mine === good ? "ok" : "no";
+      return el("div", {class:"cell " + state}, mine === "…" ? "…" : p.replace(" / ", "/") + " " + mine); }))));
+  box.replaceChildren(t);
+}
+
+/* ---------- case 3 and 4 ---------- */
 const T = () => `Rôle : Tu es un développeur web qui aide un élève de 7e (EB7) à créer sa première application.
 
 Tâche : Écris une seule page HTML (HTML + CSS + JavaScript dans un seul fichier) : une application qui aide un camarade à conjuguer un verbe au présent de l’indicatif.
 
-Contexte :
-- Les verbes de mon application : \u0001.
-- Le joueur choisit un verbe parmi ces trois et un pronom (je, tu, il/elle, nous, vous, ils/elles), tape sa réponse et clique « Vérifier ».
-- Si la réponse est juste : un message gentil. Si elle est fausse : un message gentil et le joueur peut réessayer.
+Les verbes de mon application : {{VERBS}}.
+
+MES RÈGLES (utilise-les exactement, ce sont les règles que j’ai écrites) :
+- 1er groupe, verbes en -er : on enlève -er, puis je → -{{A0}}, tu → -{{A1}}, il/elle → -{{A2}}, nous → -{{A3}}, vous → -{{A4}}, ils/elles → -{{A5}}
+- 2e groupe, verbes en -ir comme finir : on enlève -ir, puis je → -{{B0}}, tu → -{{B1}}, il/elle → -{{B2}}, nous → -{{B3}}, vous → -{{B4}}, ils/elles → -{{B5}}
+- Attention : les verbes en -ger prennent un e devant -ons (nous mangeons) et les verbes en -cer prennent ç (nous commençons).
+- 3e groupe : ces verbes sont irréguliers. N’invente pas de règle : utilise les formes correctes que tu connais.
+
+Comment l’application marche :
+- Le joueur choisit un verbe parmi les trois et un pronom (je, tu, il/elle, nous, vous, ils/elles), tape sa réponse et clique « Vérifier ».
+- Si la réponse est juste : un message gentil. Si elle est fausse : un message gentil et il peut réessayer.
 - Bouton « Indice » : l’indice reste caché jusqu’à ce que le joueur le demande, et il disparaît quand le joueur change de verbe ou de pronom.
-- Pour « \u0002 (\u0003) », utilise exactement mon indice : « \u0004 »
-- Pour les autres verbes et pronoms, écris toi-même un indice court du même style.
-- Mon test piège : pour « \u0002 (\u0003) », la bonne réponse est « \u0005 » et l’application doit refuser « \u0006 ».
+- Pour « {{PRON}} + {{VERB}} », utilise exactement mon indice : « {{HINT}} »
+- Pour les autres cas, écris toi-même un indice court du même style, qui rappelle la règle.
+- Mon test piège : pour « {{PRON}} + {{VERB}} », la bonne réponse est « {{RIGHT}} » et l’application doit refuser « {{WRONG}} ».
 
 Format de sortie :
 - Le code complet dans un seul bloc, prêt à copier dans un fichier .html, en français, sans image et sans connexion internet.
-- Ensuite, 3 lignes qui m’expliquent où sont mes verbes, mon indice et mon test piège dans le code.`;
-const fill = (t, f) => t.replace("\u0001", f(verbs().join(", "), "mes trois verbes")).replace(/\u0002/g, f(S.hp, "pronom")).replace(/\u0003/g, f(hv(), "verbe")).replace("\u0004", f(S.hint.trim(), "mon premier indice")).replace("\u0005", f(S.right, "la bonne réponse")).replace("\u0006", f(S.wrong, "l’erreur prévue"));
-const ready = () => verbs().length === 3 && S.hint.trim() && S.right && S.wrong && S.hp;
+- Ensuite, 3 lignes qui m’expliquent où sont mes verbes, mes règles et mon test piège dans le code.`;
+function fill(t, f){
+  const pairs = [["VERBS", verbs().join(", "), "mes trois verbes"]];
+  S.r1.forEach((v, i) => pairs.push(["A" + i, clean(v), "terminaison " + PRON[i]]));
+  S.r2.forEach((v, i) => pairs.push(["B" + i, clean(v), "terminaison " + PRON[i]]));
+  pairs.push(["PRON", S.hp, "pronom"], ["VERB", hv(), "verbe"], ["HINT", S.hint.trim(), "mon indice"], ["RIGHT", S.right, "la bonne réponse"], ["WRONG", S.wrong, "l’erreur prévue"]);
+  let out = t;
+  pairs.forEach(([k, v, ph]) => { out = out.split("{{" + k + "}}").join(f(v, ph)); });
+  return out;
+}
+const ready = () => verbs().length === 3 && rulesFilled() && S.hint.trim() && S.right && S.wrong;
 
 function render(){
-  /* case 2: pick verb + pronoun */
-  $("#pick").replaceChildren(...verbs().map(v => el("button", {class:"pbtn", type:"button", "aria-pressed":String(hv() === v), onclick:() => { S.hv = v; save(); render(); }}, v)), verbs().length ? el("span", {class:"muted", style:"align-self:center"}, " · ") : "", ...PRON.map(p => el("button", {class:"pbtn", type:"button", "aria-pressed":String(S.hp === p), onclick:() => { S.hp = p; save(); render(); }}, p)));
+  drawRules(); drawTable();
+  $("#pick").replaceChildren(...verbs().map(v => el("button", {class:"pbtn", type:"button", "aria-pressed":String(hv() === v), onclick:() => { S.hv = v; save(); render(); }}, v)),
+    verbs().length ? el("span", {class:"muted", style:"align-self:center"}, " · ") : "",
+    ...PRON.map(p => el("button", {class:"pbtn", type:"button", "aria-pressed":String(S.hp === p), onclick:() => { S.hp = p; save(); render(); }}, p)));
   $("#ex").textContent = hv() ? `${S.hp} … (${hv()})` : "Choisis d’abord tes trois verbes.";
   $("#trap").textContent = S.right && S.wrong ? `Pour « ${S.hp} + ${hv()} », mon application doit accepter « ${S.right} » et refuser « ${S.wrong} ».` : "";
-  $("#wrongEcho").textContent = S.wrong || "…";
-  /* prompt */
+  $("#wrongEcho").textContent = S.wrong || "…"; $("#wrongEcho2").textContent = (S.hp || "nous") + " + " + (hv() || "manger");
   $("#cjOut").innerHTML = fill(esc(T()), (v, ph) => v ? `<span class="u">${esc(v)}</span>` : `<span class="ph">[${ph}]</span>`);
   $("#cjCopy").disabled = !ready();
-  $("#cjMsg").textContent = S.prompt ? "✓ Prompt prêt. Colle-le dans ChatGPT ou Gemini, puis colle le code ci-dessous." : ready() ? "Prêt ! Clique, puis colle dans ChatGPT ou Gemini." : "Remplis les trois cases d’abord.";
-  /* tests */
-  const TESTS = [["Bonne réponse", `Avec « ${S.hp} + ${hv() || "…"} », l’application a accepté « ${S.right || "…"} » ?`], ["Erreur prévue", `Elle a refusé « ${S.wrong || "…"} » et m’a laissé réessayer ?`], ["Indice", "L’indice est resté caché jusqu’à ce que je le demande, et il a disparu quand j’ai changé d’exercice ?"]];
-  $("#tests").replaceChildren(...TESTS.map(([q, d], i) => el("div", {class:"test " + (S.tests[i] === true ? "ok" : S.tests[i] === false ? "no" : "")}, el("span", {class:"q"}, q, el("span", {class:"d"}, d)), el("span", {class:"yn"}, ...[[true, "Oui"], [false, "Non"]].map(([v, l]) => el("button", {class:"pbtn", type:"button", "aria-pressed":String(S.tests[i] === v), onclick:() => { S.tests[i] = v; save(); render(); }}, l))))));
+  $("#cjMsg").textContent = S.prompt ? "✓ Prompt prêt. Colle-le dans ChatGPT ou Gemini, puis colle le code ci-dessous." : ready() ? "Prêt ! Clique, puis colle dans ChatGPT ou Gemini." : "Remplis les quatre cases d’abord (verbes, règles, indice, test piège).";
+  if (verbs().length === 3 && rulesRight()) done(0);
+  const TESTS = [["Bonne réponse", `Avec « ${S.hp} + ${hv() || "…"} », l’application a accepté « ${S.right || "…"} » ?`],
+    ["Erreur prévue", `Elle a refusé « ${S.wrong || "…"} » et m’a laissé réessayer ?`],
+    ["Mes règles", "J’ai testé les trois verbes avec 2 ou 3 pronoms : les réponses suivent mes règles ?"],
+    ["Indice", "L’indice est resté caché jusqu’à ce que je le demande, et il a disparu quand j’ai changé d’exercice ?"]];
+  $("#tests").replaceChildren(...TESTS.map(([q, d], i) => el("div", {class:"test " + (S.tests[i] === true ? "ok" : S.tests[i] === false ? "no" : "")},
+    el("span", {class:"q"}, q, el("span", {class:"d"}, d)),
+    el("span", {class:"yn"}, ...[[true, "Oui"], [false, "Non"]].map(([v, l]) => el("button", {class:"pbtn", type:"button", "aria-pressed":String(S.tests[i] === v), onclick:() => { S.tests[i] = v; save(); render(); }}, l))))));
   const n = S.tests.filter(t => t === true).length, m = S.tests.filter(t => t === false).length;
-  $("#testMsg").textContent = n === 3 ? "✓ Les 3 tests passent. Enregistre la Version 1." : m ? "Un test a échoué : dis-le à l’IA (voir en bas) et colle le nouveau code." : "";
-  if (n === 3) done(1);
+  $("#testMsg").textContent = n === 4 ? "✓ Les 4 tests passent. Enregistre la Version 1." : m ? "Un test a échoué : dis-le à l’IA (voir plus bas) et colle le nouveau code." : "";
+  if (n === 4) done(1);
 }
-$("#cjCopy").onclick = () => { S.prompt = true; save(); copy(fill(T(), (v) => v), $("#cjOut"), "ChatGPT ou Gemini"); done(0); render(); };
+$("#cj2").value = S.hint; $("#cj2").addEventListener("input", e => { S.hint = e.target.value; save(); render(); });
+$("#cj3a").value = S.right; $("#cj3a").addEventListener("input", e => { S.right = e.target.value.trim(); save(); render(); });
+$("#cj3b").value = S.wrong; $("#cj3b").addEventListener("input", e => { S.wrong = e.target.value.trim(); save(); render(); });
+$("#cjCopy").onclick = () => { S.prompt = true; save(); copy(fill(T(), v => v), $("#cjOut"), "ChatGPT ou Gemini"); render(); };
 
 /* ---------- run the pasted code ---------- */
 const code = $("#code"); code.value = S.code;
-const clean = c => { c = String(c || "").trim(); const m = c.match(/```(?:html)?\s*([\s\S]*?)```/i); if (m) c = m[1].trim(); return c; };
+const strip = c => { c = String(c || "").trim(); const m = c.match(/```(?:html)?\s*([\s\S]*?)```/i); if (m) c = m[1].trim(); return c; };
 const isHtml = c => /<html|<body|<!doctype/i.test(c);
 code.addEventListener("input", () => { S.code = code.value; save(); });
-$("#run").onclick = () => { const c = clean(code.value); if (!isHtml(c)){ K.toast("Colle d’abord le code de l’IA."); return; } S.code = c; code.value = c; save(); const f = $("#box"); f.hidden = false; f.srcdoc = c; $("#runMsg").textContent = "Ça tourne. Joue, puis note tes 3 tests."; };
+$("#run").onclick = () => { const c = strip(code.value); if (!isHtml(c)){ K.toast("Colle d’abord le code de l’IA."); return; } S.code = c; code.value = c; save(); const f = $("#box"); f.hidden = false; f.srcdoc = c; $("#runMsg").textContent = "Ça tourne. Joue, puis note tes 4 tests."; };
 if (S.code && isHtml(S.code)){ $("#box").hidden = false; $("#box").srcdoc = S.code; }
 
-/* ---------- save Version 1, then the button on my page ---------- */
-const BADGE = () => X.badge($("#badge"), "🧩", "App Builder", "Tu as inventé une application, écrit son indice, piégé ses erreurs et prouvé qu’elle marche.");
+/* ---------- save and link to the website ---------- */
+const BADGE = () => X.badge($("#badge"), "🧩", "App Builder", "Tu as écrit les règles, l’IA a écrit le code, et tu as prouvé que ton application les suit.");
 if (F && F.on && F.on()){
   const sb = $("#saveApp"), b = el("button", {class:"btn", type:"button"}, "💾 Enregistrer la Version 1");
   b.onclick = async () => {
-    const c = clean(code.value); if (!isHtml(c)){ K.toast("Teste d’abord ton application."); return; }
-    if (S.tests.filter(t => t === true).length < 3){ K.toast("Note d’abord tes 3 tests."); return; }
+    const c = strip(code.value); if (!isHtml(c)){ K.toast("Teste d’abord ton application."); return; }
+    if (S.tests.filter(t => t === true).length < 4){ K.toast("Note d’abord tes 4 tests."); return; }
     b.disabled = true; const m = sb.querySelector(".fmsg") || sb.appendChild(el("p", {class:"fmsg"}));
     let out = c; try { out = withBack(c); } catch(e){}
     try { await F.upload(new File([out], "app1.html", {type:"text/html"}), "app1", "Mon application · Version 1"); m.textContent = "✓ Version 1 enregistrée dans ton dossier."; m.className = "fmsg ok"; document.dispatchEvent(new CustomEvent("evg-files")); done(2); BADGE(); addBtn(); }
@@ -1005,16 +1123,17 @@ if (F && F.on && F.on()){
     const site = fs.find(f => f.slot === "site"), app = fs.find(f => f.slot === "page") || fs.find(f => f.slot === "app1");
     if (!app){ ab.replaceChildren(el("p", {class:"muted"}, "Enregistre d’abord la Version 1.")); return; }
     if (!site){ ab.replaceChildren(el("p", {class:"muted"}, "Ta page du chapitre 8 n’est pas encore dans ton dossier. Enregistre-la là-bas, puis reviens ici.")); return; }
-    const b2 = el("button", {class:"btn alt", type:"button"}, "➕ Ajouter « Essayer mon application » à ma page");
+    const b2 = el("button", {class:"btn alt", type:"button"}, "➕ Ajouter « Page 2 · My app » à ma page");
     b2.onclick = async () => {
       b2.disabled = true; const m = ab.querySelector(".fmsg") || ab.appendChild(el("p", {class:"fmsg"}));
       try {
         let html = await (await fetch(F.url(site.path), {cache:"no-cache"})).text();
         html = html.replace(/<!-- evg-app -->[\s\S]*?<!-- \/evg-app -->/, "");
-        const btn = `<!-- evg-app --><p style="margin:24px 0 0;text-align:center"><a href="${F.link(app)}" target="_blank" rel="noopener" style="display:inline-block;background:#1E7A55;color:#fff;font:700 18px system-ui,sans-serif;padding:14px 22px;border-radius:12px;text-decoration:none">Essayer mon application →</a></p><!-- /evg-app -->`;
-        html = /<!-- evg-gallery -->/.test(html) ? html.replace("<!-- evg-gallery -->", btn + "<!-- evg-gallery -->") : /<\/body>/i.test(html) ? html.replace(/<\/body>/i, btn + "\n</body>") : html + btn;
+        const LINK = F.link(app);
+        const nav = `<!-- evg-app --><nav style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 0;padding-top:16px;border-top:1px solid rgba(130,130,130,.3);font:600 15px system-ui,sans-serif"><span style="opacity:.6">Page 1 · About me</span><a href="${LINK}" style="display:inline-block;background:#ef7b26;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none">Page 2 · My app →</a></nav><!-- /evg-app -->`;
+        html = /<!-- evg-gallery -->/.test(html) ? html.replace("<!-- evg-gallery -->", nav + "<!-- evg-gallery -->") : /<\/body>/i.test(html) ? html.replace(/<\/body>/i, nav + "\n</body>") : html + nav;
         await F.upload(new File([html], "site.html", {type:"text/html"}), "site", "My page");
-        m.textContent = "✓ Le bouton est sur ta page. Ouvre-la depuis ton dossier pour le voir."; m.className = "fmsg ok"; document.dispatchEvent(new CustomEvent("evg-files"));
+        m.textContent = "✓ C’est fait : ta page 1 mène à ta page 2."; m.className = "fmsg ok"; document.dispatchEvent(new CustomEvent("evg-files"));
       } catch(e){ m.textContent = "Ça n’a pas marché : " + (F.MSG[e.code] || e.message || e.code || e); m.className = "fmsg bad"; }
       b2.disabled = false;
     };

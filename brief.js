@@ -31,8 +31,8 @@
        missions:{2:"Your output: your AI Portfolio, with your 7 creations.", 3:"Your output: your 3-minute pitch notes, in 5 parts.", 4:"Your output: a rehearsed pitch, checked by a partner."}},
  18:{goal:"Make a web page that is yours: your name, your sentences, your picture, your look, your button, and know where its files live.", make:[], steps:[], done:"",
        missions:{1:"Your output: your page with your name, your age, a few sentences about you, and a picture.", 2:"Your output: the same page with a look you chose: colours, font, size, a card in the middle, styled quiz buttons.", 3:"Your output: your quiz “How well do you know me?” built on your page: 6 questions, each with a right answer and two wrong ones, for your visitors to answer.", 4:"Your output: you renamed the picture file, saw the page lose it, and fixed the src.", 5:"Your output: your page saved in your folder."}},
-    17:{goal:"Invente Le Conjugueur : tes verbes, ton indice, ton test piège, construit avec l’IA et testé par toi.", make:[], steps:[], done:"",
-       missions:{1:"Ton résultat : le prompt de ton Conjugueur copié, le code testé, tes 3 tests notés, la Version 1 enregistrée, et le bouton sur ta page."}},
+    17:{goal:"Le Conjugueur : tu écris les règles du présent, l’IA écrit le code, et tu vérifies qu’elle les suit.", make:[], steps:[], done:"",
+       missions:{1:"Ton résultat : tes trois verbes, tes six terminaisons pour -er et pour -ir, ton indice et ton test piège.", 2:"Ton résultat : ton application testée (4 tests), enregistrée en Version 1, et reliée à ta page comme page 2."}},
     19:{goal:"A classmate tests your app, you make Version 2, you learn where a visitor’s choice is saved, and you present it in 2 minutes.", make:[], steps:[], done:"",
        missions:{1:"Your output: what your classmate did, what you expected, what you will change.", 2:"Your output: Version 2 with one change, re-tested by the same classmate, saved.", 3:"Your output: three predictions checked: without Remember, with Remember, as a new visitor.", 4:"Your output: your link, your four sentences, said out loud in under 2 minutes."}}
   }[CH];
