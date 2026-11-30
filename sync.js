@@ -2,7 +2,8 @@
 (function(){
   var C = window.EVG_CLOUD || {}, on = !!(C.url && C.key), SESS = "ai-lab-session", RX = /^(ch\d+-|meet-ai-)/;
   var acc = null; try { acc = JSON.parse(localStorage.getItem(SESS) || "null"); } catch(e) {}
-  if (on && !acc){ location.replace("index.html"); return; }
+  var teach = false; try { teach = !!sessionStorage.getItem("evg-teacher"); } catch(e) {}
+  if (on && !acc && !teach){ location.replace("index.html"); return; }
   var css = document.createElement("style");
   css.textContent = ".evg-back{font:700 14px/1 var(--body,system-ui);color:var(--green,#1E7A55);text-decoration:none;border:1px solid var(--line,#ccc);border-radius:8px;padding:7px 10px;white-space:nowrap}.evg-save{font:700 12px/1 var(--mono,monospace);color:var(--muted,#666);white-space:nowrap}.evg-save.warn{color:var(--onair,#c00)}";
   document.head.appendChild(css);
@@ -13,6 +14,7 @@
   var clock = wrap.querySelector(".clock"); if (clock) clock.insertBefore(save, clock.firstChild); else wrap.appendChild(save);
   function setSave(t, warn){ save.textContent = t; save.className = "evg-save" + (warn ? " warn" : ""); }
   if (!on){ setSave("Saved on this computer"); return; }
+  if (!acc){ setSave("Teacher preview · not saved"); return; }
   setSave((acc.name || acc.username) + " · ☁ Checking…");
   function snap(){ var o = {}; for (var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if (RX.test(k)) o[k] = localStorage.getItem(k); } return o; }
   var last = "", busy = false;   /* "" = push once on every page load, so work a previous page could not save is sent again */

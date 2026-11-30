@@ -220,6 +220,7 @@ const $ = s => document.querySelector(s);
 const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const n in a){ if (n.startsWith("on")) e.addEventListener(n.slice(2), a[n]); else if (n === "class") e.className = a[n]; else if (a[n] != null) e.setAttribute(n, a[n]); } k.flat().forEach(c => { if (c != null && c !== false) e.append(c); }); return e; };
 const C = window.EVG_CLOUD || {}, ON = !!(C.url && C.key), SESS = "ai-lab-session", RX = /^(ch\d+-|meet-ai-)/, TKEY = "evg-teacher";
 let ACC = null; try { ACC = ON ? JSON.parse(localStorage.getItem(SESS) || "null") : null; } catch(e) {}
+const TEACH = () => { try { return !!sessionStorage.getItem(TKEY); } catch(e){ return false; } };   /* teacher preview: the course opens without a student account; nothing is saved to any student */
 let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2600); }
 
 async function rpc(fn, args){
@@ -260,6 +261,7 @@ function top(){
   const w = $("#who");
   if (location.hash === "#teacher") { w.replaceChildren(el("a", {class:"ghost", href:"#"}, "← Student view")); return; }
   if (ON && ACC) w.replaceChildren(el("span", {class:"me"}, ACC.name + (ACC.cls ? " · " + ACC.cls : "")), el("button", {class:"ghost", type:"button", onclick:logout}, "Log out"));
+  else if (ON && TEACH()) w.replaceChildren(el("span", {class:"me"}, "Teacher preview · not saved"), el("a", {class:"ghost", href:"#teacher"}, "Teacher hub"));
   else w.replaceChildren(ON ? "" : el("span", {class:"me muted"}, "Saved on this computer"));
 }
 
@@ -442,7 +444,7 @@ function hub(tok){
 }
 
 /* ---------- routing ---------- */
-function route(){ top(); if (/access_token=/.test(location.hash)){ const q = new URLSearchParams(location.hash.slice(1)); if (["recovery", "invite", "magiclink", "signup"].includes(q.get("type"))) return renderReset(q); } if (location.hash === "#teacher") return renderTeacher(); if (ON && !ACC) return renderLogin(); renderHome(); window.scrollTo(0, 0); }
+function route(){ top(); if (/access_token=/.test(location.hash)){ const q = new URLSearchParams(location.hash.slice(1)); if (["recovery", "invite", "magiclink", "signup"].includes(q.get("type"))) return renderReset(q); } if (location.hash === "#teacher") return renderTeacher(); if (ON && !ACC && !TEACH()) return renderLogin(); renderHome(); window.scrollTo(0, 0); }
 addEventListener("hashchange", route);
 (async function boot(){
   if (ON && ACC && location.hash !== "#teacher"){
