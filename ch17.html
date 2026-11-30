@@ -509,18 +509,27 @@ img.fprev{background:var(--paper)}
 <section class="seg" id="seg-2" data-min="35" data-title="Construire et tester" data-period="2">
   <div class="lower"><div class="no">02</div><div class="name"><h2>Construire, tester, publier</h2><p>Période 2 · 35 minutes · l’IA écrit le code, toi tu décides</p></div></div>
 
-  <div class="row" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 10px">
-    <button class="btn" id="cjCopy" type="button">📋 Copier mon prompt</button>
-    <span class="muted" style="font-size:15px" id="cjMsg"></span>
+  <div class="card" style="margin-bottom:14px">
+    <span class="tag">Comment ça marche · 3 étapes</span>
+    <ol class="howto3">
+      <li><b>Copier.</b> Le texte de l’encadré noir ci-dessous, c’est <b>ton prompt</b> : il s’écrit tout seul avec tes cases. Clique sur <b>📋 Copier mon prompt</b> et tout ce texte est copié.</li>
+      <li><b>Coller dans l’IA.</b> Ouvre <b>Gemini</b> (ou ChatGPT), clique dans la case d’écriture, colle avec <kbd>Ctrl</kbd>+<kbd>V</kbd> (Mac : <kbd>Cmd</kbd>+<kbd>V</kbd>), puis envoie.</li>
+      <li><b>Rapporter le code.</b> L’IA répond avec du code. Copie <b>tout</b> le code et colle-le ici, dans la case <b>« Colle ton code »</b> plus bas.</li>
+    </ol>
+    <div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+      <button class="btn" id="cjCopy" type="button">📋 Copier mon prompt</button>
+      <a class="btn alt" href="https://gemini.google.com/app" target="gemini" rel="noopener">↗ Ouvrir Gemini</a>
+    </div>
+    <p class="fb" id="cjMsg" style="margin:10px 0 0"></p>
   </div>
   <div class="card">
-    <span class="tag">Mon prompt (se remplit tout seul)</span>
+    <span class="tag">Mon prompt · c’est ce texte qui sera copié</span>
     <div class="codebox" id="cjOut" style="margin-top:10px;max-height:340px;overflow:auto"></div>
-    <p class="note">Les parties <b>en jaune</b> viennent de tes cases : tes verbes, <b>tes règles</b>, ton indice, ton test piège.</p>
+    <p class="note">Les parties <b>en jaune</b> viennent de tes cases : tes verbes, <b>tes règles</b>, ton indice, ton test piège. Tu n’as rien à recopier à la main : le bouton copie tout.</p>
   </div>
 
-  <div class="card" style="margin-top:14px"><span class="tag">Colle ton code</span>
-    <p class="muted" style="margin:4px 0 0;font-size:15px">Copie tout le code que l’IA te donne, de <code>&lt;!doctype html&gt;</code> à <code>&lt;/html&gt;</code>.</p>
+  <div class="card" style="margin-top:14px"><span class="tag">Étape 3 · Colle ton code</span>
+    <p class="muted" style="margin:4px 0 0;font-size:15px">Le code vient de <b>la réponse de l’IA</b>, pas d’ici. Copie-le en entier, de <code>&lt;!doctype html&gt;</code> à <code>&lt;/html&gt;</code>, et colle-le dans la case noire.</p>
     <textarea id="code" class="codein" rows="6" placeholder="Colle le code ici" spellcheck="false"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn" id="run" type="button">▶ Tester mon application</button><span class="muted" id="runMsg" style="font-size:15px"></span></div>
     <iframe id="box" class="runbox" title="Mon application" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
@@ -545,6 +554,9 @@ img.fprev{background:var(--paper)}
 <style>
 .cpill{display:inline-block;border-radius:999px;padding:6px 12px;font:700 14px/1.2 var(--mono);border:1px solid transparent}
 .cpill.g{background:var(--green-soft);color:var(--green)}.cpill.y{background:var(--gold-soft);color:var(--gold)}.cpill.r{background:var(--onair-soft);color:var(--onair)}
+.howto3{margin:10px 0 0;padding:0 0 0 22px;display:grid;gap:8px}
+.howto3 li{font-size:16px;line-height:1.5}
+kbd{font:600 13px/1 var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 6px;background:var(--paper);color:var(--ink)}
 .cjin{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);resize:vertical}
 .codein{width:100%;font:14px/1.5 var(--mono);background:#13221C;color:#E8F0EB;border:0;border-radius:12px;padding:12px 14px;margin-top:8px}
 .runbox{width:100%;height:440px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px}
@@ -1078,7 +1090,8 @@ function render(){
   $("#wrongEcho").textContent = S.wrong || "…"; $("#wrongEcho2").textContent = (S.hp || "nous") + " + " + (hv() || "manger");
   $("#cjOut").innerHTML = fill(esc(T()), (v, ph) => v ? `<span class="u">${esc(v)}</span>` : `<span class="ph">[${ph}]</span>`);
   $("#cjCopy").disabled = !ready();
-  $("#cjMsg").textContent = S.prompt ? "✓ Prompt prêt. Colle-le dans ChatGPT ou Gemini, puis colle le code ci-dessous." : ready() ? "Prêt ! Clique, puis colle dans ChatGPT ou Gemini." : "Remplis les quatre cases d’abord (verbes, règles, indice, test piège).";
+  $("#cjMsg").className = "fb" + (S.prompt ? " ok" : "");
+  $("#cjMsg").textContent = S.prompt ? "✓ Copié ! Va sur Gemini, colle (Ctrl+V), envoie — puis rapporte le code ici." : ready() ? "Prêt. Clique sur « Copier mon prompt »." : "Remplis d’abord les quatre cases : tes verbes, tes règles, ton indice, ton test piège.";
   if (verbs().length === 3 && rulesRight()) done(0);
   const TESTS = [["Bonne réponse", `Avec « ${S.hp} + ${hv() || "…"} », l’application a accepté « ${S.right || "…"} » ?`],
     ["Erreur prévue", `Elle a refusé « ${S.wrong || "…"} » et m’a laissé réessayer ?`],
@@ -1094,7 +1107,7 @@ function render(){
 $("#cj2").value = S.hint; $("#cj2").addEventListener("input", e => { S.hint = e.target.value; save(); render(); });
 $("#cj3a").value = S.right; $("#cj3a").addEventListener("input", e => { S.right = e.target.value.trim(); save(); render(); });
 $("#cj3b").value = S.wrong; $("#cj3b").addEventListener("input", e => { S.wrong = e.target.value.trim(); save(); render(); });
-$("#cjCopy").onclick = () => { S.prompt = true; save(); copy(fill(T(), v => v), $("#cjOut"), "ChatGPT ou Gemini"); render(); };
+$("#cjCopy").onclick = () => { S.prompt = true; save(); copy(fill(T(), v => v), $("#cjOut"), "Gemini"); render(); };
 
 /* ---------- run the pasted code ---------- */
 const code = $("#code"); code.value = S.code;
