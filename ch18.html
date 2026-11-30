@@ -473,7 +473,7 @@ img.fprev{background:var(--paper)}
 <!-- 1 make it yours · HTML -->
 <section class="seg" id="seg-1" data-min="20" data-title="Make it yours · HTML" data-period="1">
   <div class="lower"><div class="no">01</div><div class="name"><h2>Make this page yours</h2><p>Period 1 · 20 minutes · HTML</p></div></div>
-  <p class="big">Make this page yours: your name, your age, a few sentences about you, your hobbies, your favourite colour and food. Add a drawing, or a photo you have permission to use. Save the page and open it in your browser.</p>
+  <p class="big">Make this page yours: your name, your age, a few sentences about you. Add a drawing, or a photo you have permission to use. Save the page and open it in your browser.</p>
   <p class="muted" style="margin:-6px 0 14px;font-size:15px">You do the first three here, in sections 01 to 04. You save the page in section 05.</p>
   <div class="card" style="margin-bottom:14px"><span class="tag">My page · the file and what the browser shows</span>
     <p class="lead" style="margin:6px 0 10px">Left: the controls (boxes and buttons). Middle: the file <code>index.html</code>. Right: the page, as the browser shows it. Each control changes <b>one line</b> of the file, and that line lights up in yellow.</p>
@@ -971,10 +971,9 @@ function page(level){
   if (level >= 2) L.push("<style>", [`  body { background: ${S.bg}; font-family: ${S.font}; }`, "bg"], [`  h1 { color: ${S.color}; }`, "color"], [`  img { border-radius: ${S.rad}px; }`, "rad"], "</style>");
   L.push("</head>", "<body>", [`  <h1>${esc(S.name) || "…"} ${esc(S.family)}</h1>`, "name"], [`  <p>I am ${esc(S.age) || "…"} years old.</p>`, "age"], "  <h2>About me</h2>", [`  <p>${esc(S.about) || "…"}</p>`, "about"],
     [`  <img src="${S.src}" alt="my picture" width="${S.size}">`, level >= 4 ? "src" : (last === "size" ? "size" : "pic")],
-    "  <h2>My hobbies</h2>", ["  <ul>", "hobbies"], ...hobbyList().map(h => [`    <li>${esc(h)}</li>`, "hobbies"]), ["  </ul>", "hobbies"],
-    [`  <p>My favourite colour is <span style="color: ${S.favcol}">${COLNAME(S.favcol)}</span>.</p>`, "favcol"], [`  <p>My favourite food is ${esc(S.food) || "…"}.</p>`, "food"]);
+    "");
   if (level >= 3){
-    const q = quizRight();
+    const q = S.quiz.map(x => ({a:x.a.trim(), w1:x.w1.trim(), w2:x.w2.trim()}));
     L.push("", '  <h2>How well do you know me?</h2>', '  <div id="quiz"></div>', '  <p id="score"></p>', "", "<script>", "  const questions = [");
     QS.forEach((t, k) => { const x = q[k], opts = [x.a, x.w1, x.w2].map(v => v || "…"), r = k % 3, arr = [opts[(3 - r) % 3], opts[(4 - r) % 3], opts[(5 - r) % 3]]; L.push([`    { q: "${esc(t)}", answers: ["${esc(arr[0])}", "${esc(arr[1])}", "${esc(arr[2])}"], right: ${r} },`, "q" + k]); });
     L.push("  ];", "  let score = 0;", "  questions.forEach((item, n) => {", '    const box = document.createElement("p"); box.textContent = item.q + " ";', "    item.answers.forEach((text, i) => {", '      const b = document.createElement("button"); b.textContent = text;',
@@ -1037,25 +1036,20 @@ lab(1, [
   {id:"family", label:"My family name", type:"text", max:"30"},
   {id:"age", label:"My age", type:"text", max:"3", placeholder:"12"},
   {id:"about", label:"Tell me about yourself", type:"textarea", placeholder:"Two or three sentences: what you enjoy, what you are good at…"},
-  {id:"hobbies", label:"My hobbies (one per line)", type:"textarea", placeholder:"Football\nDrawing"},
-  {id:"favcol", label:"My favourite colour", type:"color", opts:[["#1e7a55", "green"], ["#d9412a", "red"], ["#1e3a8a", "blue"], ["#b7791f", "gold"], ["#7a4bb5", "purple"], ["#e0529a", "pink"], ["#f59e0b", "orange"], ["#13221c", "black"]]},
-  {id:"food", label:"My favourite food", type:"text", max:"40", placeholder:"Manakish"},
   pickKnob, {id:"up", label:"Or my own photo (optional)", type:"upload", text:"Choose a photo I may use"},
   {id:"size", label:"Picture size", type:"range", min:80, max:400, unit:"px"}
 ], 1, [
   ["Put your own name and family name in the big title", "Inside <h1> … </h1>.", S => S.name.trim() && S.name.trim() !== "Sami" && S.family.trim() !== "Haddad"],
   ["Write your age", "Inside a <p>: a paragraph.", S => /^\d{1,2}$/.test(S.age.trim()) && S.age.trim() !== "12"],
   ["Tell me about yourself, two sentences or more", "Under the <h2>About me</h2> title, in a <p>.", S => S.about.trim() !== "I love football. I draw every day." && ((S.about.match(/[.!?]/g) || []).length >= 2 || S.about.trim().split(/\s+/).length >= 8)],
-  ["List at least two hobbies: count the <li> tags", "A list is <ul>, each item is <li>.", S => hobbyList().length >= 2 && S.hobbies.trim() !== "Football\nDrawing"],
-  ["Choose your favourite colour and your favourite food", "Find the colour code in the file: it is in a style attribute.", S => S.food.trim() && S.food.trim() !== "Manakish" && S.favcol],
   ["Choose a picture or upload your own photo", "<img src=…>: src is the name of the picture file.", (S, d) => { const i = d.querySelector("img"); return i && i.naturalWidth > 0 && (S.picData || S.pic !== "plant.svg"); }]
 ], () => done(0));
-$("#tags4").replaceChildren(...[["<h1>", "The big title: your name."], ["<h2>", "A smaller title: My hobbies."], ["<p>", "A paragraph: your age, your sentences."], ["<ul> <li>", "A list and its items: your hobbies."], ["<img>", "A picture. src says which file. No closing tag."]].map(([t, m]) => el("div", {class:"tg"}, el("code", null, t), el("p", null, m))));
+$("#tags4").replaceChildren(...[["<h1>", "The big title: your name."], ["<h2>", "A smaller title: About me."], ["<p>", "A paragraph: your age, your sentences."], ["<img>", "A picture. src says which file. No closing tag."]].map(([t, m]) => el("div", {class:"tg"}, el("code", null, t), el("p", null, m))));
 X.vocab($("#voc1"), [["Browser", "The program that reads web files and shows them: Chrome, Safari, Firefox."], ["HTML", "The language of the parts of a page: titles, text, lists, pictures."], ["Tag", "A word between < and > that says what something is, like <h1> for a big title."], ["File", "Your page is a file called index.html, like a photo is a file called photo.jpg."]]);
 
 /* ---------- 02 · CSS ---------- */
 lab(2, [
-  {id:"color", label:"Colour of my name", type:"swatch", opts:[["#13221c", "ink"], [S.favcol, "my favourite colour"], ["#b7791f", "gold"], ["#d9412a", "red"], ["#1e3a8a", "navy"]].filter((o, i, a) => a.findIndex(x => x[0] === o[0]) === i)},
+  {id:"color", label:"Colour of my name", type:"swatch", opts:[["#13221c", "ink"], ["#1e7a55", "green"], ["#b7791f", "gold"], ["#d9412a", "red"], ["#1e3a8a", "navy"], ["#7a4bb5", "purple"]]},
   {id:"rad", label:"Round corners of my picture", type:"range", min:0, max:60, unit:"px"},
   {id:"font", label:"Font", type:"opts", opts:[["Georgia, serif", "Georgia"], ["Arial, sans-serif", "Arial"], ["'Comic Sans MS', cursive", "Comic"], ["'Courier New', monospace", "Courier"]]},
   {id:"bg", label:"Page background", type:"swatch", opts:[["#ffffff", "white"], ["#e3f1e9", "mint"], ["#fff3cd", "cream"], ["#dbeafe", "sky"]]}
