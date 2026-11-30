@@ -473,7 +473,7 @@ img.fprev{background:var(--paper)}
 <!-- 1 make it yours · HTML -->
 <section class="seg" id="seg-1" data-min="20" data-title="Make it yours · HTML" data-period="1">
   <div class="lower"><div class="no">01</div><div class="name"><h2>Make this page yours</h2><p>Period 1 · 20 minutes · HTML</p></div></div>
-  <p class="big">Make this page yours: your name, your age, a few sentences about you. Add a drawing, or a photo you have permission to use. Save the page and open it in your browser.</p>
+  <p class="big">Make this page yours: your name, your age, a few sentences about you, and <b>your photo</b> in the circle at the top. No photo today? Pick a drawing and change it later.</p>
   <p class="muted" style="margin:-6px 0 14px;font-size:15px">You do the first three here, in sections 01 to 04. You save the page in section 05.</p>
   <div class="card" style="margin-bottom:14px"><span class="tag">My page · the file and what the browser shows</span>
     <p class="lead" style="margin:6px 0 10px">Left: the controls (boxes and buttons). Middle: the file <code>index.html</code>. Right: the page, as the browser shows it. Each control changes <b>one line</b> of the file, and that line lights up in yellow.</p>
@@ -955,10 +955,10 @@ const done = X.prog(5);
 const F = window.F;
 const SITE_URL = () => { let a = null; try { a = JSON.parse(localStorage.getItem("ai-lab-session") || "null"); } catch(e){} return a && a.username ? new URL("view.html?s=" + encodeURIComponent(a.username), location.href).href : ""; };
 const esc = x => String(x).replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;"}[c]));
-const PICS = {"art-football.svg":"art-football.svg", "art-cat.svg":"art-cat.svg", "art-astronaut.svg":"art-astronaut.svg", "art-gamer.svg":"art-gamer.svg", "art-paint.svg":"art-paint.svg", "art-school.svg":"art-school.svg", "plant.svg":"plant.svg", "ball.svg":"ball.svg", "robot.svg":"robot.svg"};
+const PICS = {"art-avatar.svg":"art-avatar.svg", "art-football.svg":"art-football.svg", "art-cat.svg":"art-cat.svg", "art-astronaut.svg":"art-astronaut.svg", "art-gamer.svg":"art-gamer.svg", "art-paint.svg":"art-paint.svg", "art-school.svg":"art-school.svg", "plant.svg":"plant.svg", "ball.svg":"ball.svg", "robot.svg":"robot.svg"};
 
 /* ---------- one page, shared by every lesson ---------- */
-const S = Object.assign({name:"Sami", family:"Haddad", age:"12", about:"I love football. I draw every day.", hobbies:"Football\nDrawing", favcol:"#1e7a55", food:"Manakish", pic:"art-football.svg", picData:"", bgart:"sky", link:"", color:"#1e3a8a", size:170, font:"Nunito, system-ui, sans-serif", bg:"#ffffff", rad:200, center:true, text:"#0c2340", h1size:38, align:"left", btn:"#0891b2", btnrad:12, card:"#ffffff", hobby:"", filename:"art-football.svg", src:"art-football.svg", quiz:null}, store.get("page") || {});
+const S = Object.assign({name:"Sami", family:"Haddad", age:"12", about:"I love football. I draw every day.", hobbies:"Football\nDrawing", favcol:"#1e7a55", food:"Manakish", pic:"art-avatar.svg", picData:"", bgart:"peach", link:"", color:"#c2410c", size:170, font:"Nunito, system-ui, sans-serif", bg:"#ffffff", rad:200, center:true, text:"#43291a", h1size:38, align:"left", btn:"#ef7b26", btnrad:12, card:"#fffaf3", hobby:"", filename:"art-avatar.svg", src:"art-avatar.svg", quiz:null}, store.get("page") || {});
 const QS = ["My favourite food?", "My favourite colour?", "What I do in my free time?", "My favourite subject?", "What I want to be when I grow up?", "The food I hate the most?"];
 if (!S.quiz || S.quiz.length !== QS.length) S.quiz = QS.map(() => ({a:"", w1:"", w2:""}));
 const quizFilled = () => S.quiz.every(x => x.a.trim() && x.w1.trim() && x.w2.trim());
@@ -966,7 +966,7 @@ const quizRight = () => { const q = S.quiz.map(x => ({a:x.a.trim(), w1:x.w1.trim
 const COLNAME = c => ({"#1e7a55":"green", "#d9412a":"red", "#1e3a8a":"blue", "#b7791f":"gold", "#7a4bb5":"purple", "#e0529a":"pink", "#13221c":"black", "#f59e0b":"orange"}[c] || c);
 const hobbyList = () => String(S.hobbies || "").split(/\n|,|;/).map(x => x.trim()).filter(Boolean);
 const save = () => store.set("page", S);
-const picReal = () => S.picData || PICS[S.pic] || "art-football.svg";
+const picReal = () => S.picData || PICS[S.pic] || "art-avatar.svg";
 const GRADS = {sunrise:"linear-gradient(160deg, #ffe29f, #ffa99f 55%, #ff719a)", mint:"linear-gradient(160deg, #d9f8e7, #a0e7c8 60%, #43c6ac)", sky:"linear-gradient(160deg, #cfe9ff, #a6c8ff 55%, #7aa7ff)", lavender:"linear-gradient(160deg, #efe0ff, #d9c2ff 55%, #b79cff)", peach:"linear-gradient(160deg, #ffe7d3, #ffc3a0 60%, #ff9a76)", night:"linear-gradient(160deg, #1b2a4a, #101b3b 60%, #06102a)"};
 const bgValue = () => S.bgart === "plain" ? S.bg : (GRADS[S.bgart] || GRADS.sky);
 /* the file, as lines; [text, knob] lines light up when that knob was the last one touched */
@@ -1054,7 +1054,7 @@ function lab(n, knobs, level, tasks, onAll, hook){
     else if (k.type === "check"){ const x = el("input", {type:"checkbox"}); x.checked = !!S[k.id]; x.addEventListener("change", () => set(k.id, x.checked)); w.append(el("label", {class:"tog"}, x, " " + k.text)); }
     else if (k.type === "upload"){ const inp = el("input", {type:"file", accept:"image/*", hidden:""});
       inp.addEventListener("change", () => { const f = inp.files[0]; if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement("canvas"), sc = Math.min(1, 480 / Math.max(img.width, img.height)); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); S.picData = c.toDataURL("image/jpeg", 0.82); S.pic = "photo.jpg"; S.filename = "photo.jpg"; set("src", "photo.jpg"); set("pic", "photo.jpg"); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); });
-      const rm = el("button", {class:"up", type:"button", style:"margin-top:4px", onclick:() => { S.picData = ""; S.pic = "art-football.svg"; S.filename = "art-football.svg"; set("src", "art-football.svg"); set("pic", "art-football.svg"); rm.hidden = true; }}, "🗑 Remove my photo");
+      const rm = el("button", {class:"up", type:"button", style:"margin-top:4px", onclick:() => { S.picData = ""; S.pic = "art-avatar.svg"; S.filename = "art-avatar.svg"; set("src", "art-avatar.svg"); set("pic", "art-avatar.svg"); rm.hidden = true; }}, "🗑 Remove my photo");
       rm.hidden = !S.picData; inp.addEventListener("change", () => setTimeout(() => { rm.hidden = !S.picData; }, 400));
       w.append(el("button", {class:"up", type:"button", onclick:() => inp.click()}, "⬆ " + k.text), inp, rm); }
     else { w.append(el("div", {class:"opts"}, ...k.opts.map(([v, l]) => el("button", {type:"button", "data-v":v, "aria-pressed":String(S[k.id] === v), onclick:() => { if (k.also) k.also(v); set(k.id, v); }}, l)))); }
@@ -1066,7 +1066,7 @@ function lab(n, knobs, level, tasks, onAll, hook){
 }
 const txt = (d, sel) => { const e = d.querySelector(sel); return e ? (e.textContent || "").trim() : ""; };
 const css = (d, sel, prop) => { const e = d.querySelector(sel); return e ? d.defaultView.getComputedStyle(e)[prop] : ""; };
-const pickKnob = {id:"pic", label:"My picture", type:"opts", value:"art-football.svg", opts:[["art-football.svg", "⚽ football"], ["art-cat.svg", "🐱 cat"], ["art-astronaut.svg", "🚀 space"], ["art-gamer.svg", "🎮 games"], ["art-paint.svg", "🎨 art"], ["art-school.svg", "🏫 my school"]], also:v => { S.picData = ""; S.filename = v; S.src = v; }};
+const pickKnob = {id:"pic", label:"…or a drawing, until you add your photo", type:"opts", value:"art-avatar.svg", opts:[["art-avatar.svg", "🙂 avatar"], ["art-football.svg", "⚽ football"], ["art-cat.svg", "🐱 cat"], ["art-astronaut.svg", "🚀 space"], ["art-gamer.svg", "🎮 games"], ["art-paint.svg", "🎨 art"], ["art-school.svg", "🏫 my school"]], also:v => { S.picData = ""; S.filename = v; S.src = v; }};
 
 /* ---------- 01 · HTML ---------- */
 lab(1, [
@@ -1074,19 +1074,20 @@ lab(1, [
   {id:"family", label:"My family name", type:"text", max:"30"},
   {id:"age", label:"My age", type:"text", max:"3", placeholder:"12"},
   {id:"about", label:"Tell me about yourself", type:"textarea", placeholder:"Two or three sentences: what you enjoy, what you are good at…"},
-  pickKnob, {id:"up", label:"Or my own photo (optional)", type:"upload", text:"Choose a photo I may use"},
+  {id:"up", label:"My photo", type:"upload", text:"Choose my photo (from this computer)"}, pickKnob,
   {id:"size", label:"Picture size", type:"range", min:80, max:400, unit:"px"}
 ], 1, [
   ["Put your own name and family name in the big title", "Inside <h1> … </h1>.", S => S.name.trim() && S.name.trim() !== "Sami" && S.family.trim() !== "Haddad"],
   ["Write your age", "Inside a <p>: a paragraph.", S => /^\d{1,2}$/.test(S.age.trim()) && S.age.trim() !== "12"],
   ["Tell me about yourself, two sentences or more", "Under the <h2>About me</h2> title, in a <p>.", S => S.about.trim() !== "I love football. I draw every day." && ((S.about.match(/[.!?]/g) || []).length >= 2 || S.about.trim().split(/\s+/).length >= 8)],
-  ["Choose a picture or upload your own photo", "<img src=…>: src is the name of the picture file.", (S, d) => { const i = d.querySelector("img"); return i && i.naturalWidth > 0 && (S.picData || S.pic !== "art-football.svg"); }]
+  ["Add your photo (or pick a drawing)", "<img src=…>: src is the name of your picture file.", (S, d) => { const i = d.querySelector("img"); return i && i.naturalWidth > 0 && (S.picData || S.pic !== "art-avatar.svg"); }]
 ], () => done(0));
 $("#tags4").replaceChildren(...[["<h1>", "The big title: your name."], ["<h2>", "A smaller title: About me."], ["<p>", "A paragraph: your age, your sentences."], ["<img>", "A picture. src says which file. No closing tag."]].map(([t, m]) => el("div", {class:"tg"}, el("code", null, t), el("p", null, m))));
 X.vocab($("#voc1"), [["Browser", "The program that reads web files and shows them: Chrome, Safari, Firefox."], ["HTML", "The language of the parts of a page: titles, text, lists, pictures."], ["Tag", "A word between < and > that says what something is, like <h1> for a big title."], ["File", "Your page is a file called index.html, like a photo is a file called photo.jpg."]]);
 
 /* ---------- 02 · CSS ---------- */
 const THEMES = [
+  ["Sunset", {bgart:"peach", bg:"#ffe8d6", text:"#43291a", color:"#c2410c", font:"Nunito, system-ui, sans-serif", btn:"#ef7b26", card:"#fffaf3"}],
   ["Sky", {bgart:"sky", bg:"#dbeafe", text:"#0c2340", color:"#1e3a8a", font:"Nunito, system-ui, sans-serif", btn:"#0891b2", card:"#ffffff"}],
   ["Sunrise", {bgart:"sunrise", bg:"#fff3cd", text:"#4a1d1d", color:"#d9412a", font:"Poppins, system-ui, sans-serif", btn:"#f4a259", card:"#fffaf3"}],
   ["Mint", {bgart:"mint", bg:"#e3f1e9", text:"#13221c", color:"#1e7a55", font:"Nunito, system-ui, sans-serif", btn:"#1e7a55", card:"#ffffff"}],
@@ -1095,23 +1096,23 @@ const THEMES = [
 ];
 lab(2, [
   {id:"theme", label:"Start from a look", type:"theme", opts:THEMES},
-  {id:"bgart", label:"Page background", type:"opts", opts:[["sky", "sky"], ["sunrise", "sunrise"], ["mint", "mint"], ["lavender", "lavender"], ["peach", "peach"], ["night", "night"], ["plain", "plain colour"]]},
+  {id:"bgart", label:"Page background", type:"opts", opts:[["peach", "peach"], ["sky", "sky"], ["sunrise", "sunrise"], ["mint", "mint"], ["lavender", "lavender"], ["peach", "peach"], ["night", "night"], ["plain", "plain colour"]]},
   {id:"bg", label:"Plain colour (if you chose plain)", type:"swatch", opts:[["#ffffff", "white"], ["#e3f1e9", "mint"], ["#fff3cd", "cream"], ["#dbeafe", "sky"], ["#fdf2f8", "pink"], ["#0f172a", "night"]]},
-  {id:"card", label:"Card colour", type:"swatch", opts:[["#ffffff", "white"], ["#fffaf3", "ivory"], ["#f1f5f9", "grey"], ["#e3f1e9", "mint"], ["#1e293b", "slate"]]},
-  {id:"color", label:"Colour of my name", type:"swatch", opts:[["#1e3a8a", "navy"], ["#1e7a55", "green"], ["#b7791f", "gold"], ["#d9412a", "red"], ["#db2777", "pink"], ["#fbbf24", "yellow"], ["#13221c", "ink"]]},
+  {id:"card", label:"Card colour", type:"swatch", opts:[["#fffaf3", "ivory"], ["#ffffff", "white"], ["#f1f5f9", "grey"], ["#e3f1e9", "mint"], ["#1e293b", "slate"]]},
+  {id:"color", label:"Colour of my name", type:"swatch", opts:[["#c2410c", "orange"], ["#1e3a8a", "navy"], ["#1e7a55", "green"], ["#b7791f", "gold"], ["#d9412a", "red"], ["#db2777", "pink"], ["#fbbf24", "yellow"], ["#13221c", "ink"]]},
   {id:"h1size", label:"Size of my name", type:"range", min:24, max:64, unit:"px"},
-  {id:"text", label:"Text colour", type:"swatch", opts:[["#13221c", "ink"], ["#3b0764", "plum"], ["#0c2340", "navy"], ["#4a1d1d", "brown"], ["#e5e7eb", "light"]]},
+  {id:"text", label:"Text colour", type:"swatch", opts:[["#43291a", "brown"], ["#13221c", "ink"], ["#3b0764", "plum"], ["#0c2340", "navy"], ["#4a1d1d", "brown"], ["#e5e7eb", "light"]]},
   {id:"font", label:"Font", type:"opts", opts:[["Nunito, system-ui, sans-serif", "Nunito"], ["Poppins, system-ui, sans-serif", "Poppins"], ["Fredoka, system-ui, sans-serif", "Fredoka"], ["Georgia, serif", "Georgia"], ["'Courier New', monospace", "Courier"]]},
   {id:"align", label:"Text position", type:"opts", opts:[["left", "left"], ["center", "centre"]]},
   {id:"rad", label:"Round corners of my picture", type:"range", min:0, max:200, unit:"px"},
-  {id:"btn", label:"Buttons and top band", type:"swatch", opts:[["#0891b2", "teal"], ["#1e7a55", "green"], ["#2563eb", "blue"], ["#ec4899", "pink"], ["#f4a259", "orange"], ["#d9412a", "red"]]},
+  {id:"btn", label:"Buttons and top band", type:"swatch", opts:[["#ef7b26", "orange"], ["#0891b2", "teal"], ["#1e7a55", "green"], ["#2563eb", "blue"], ["#ec4899", "pink"], ["#f4a259", "orange"], ["#d9412a", "red"]]},
   {id:"btnrad", label:"Round corners of the buttons", type:"range", min:0, max:30, unit:"px"}
 ], 2, [
   ["Try the five looks: one click changes many rules at once", "A look is just a set of rules written for you.", S => !!S.theme],
-  ["Change the page background", "body { background: … } — a gradient is a colour that fades into another.", S => S.bgart !== "sky"],
-  ["Change the colour or the size of your name", "h1 { color: …; font-size: …px }", S => S.color !== "#1e3a8a" || S.h1size !== 36],
+  ["Change the page background", "body { background: … } — a gradient is a colour that fades into another.", S => S.bgart !== "peach"],
+  ["Change the colour or the size of your name", "h1 { color: …; font-size: …px }", S => S.color !== "#c2410c" || S.h1size !== 38],
   ["Make your picture round", "img { border-radius: …px } — push it to the end.", S => S.rad >= 100],
-  ["Choose the colour of the buttons and the top band", "button { background: … } and .top { background: … }", S => S.btn !== "#0891b2"]
+  ["Choose the colour of the buttons and the top band", "button { background: … } and .top { background: … }", S => S.btn !== "#ef7b26"]
 ], () => done(1));
 
 /* ---------- 03 · JS ---------- */
