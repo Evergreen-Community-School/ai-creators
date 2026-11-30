@@ -989,7 +989,7 @@ function page(level){
       L.push([`  // Question ${i2 + 1}`, id], [`  question("${esc(o.t)}", ["${esc(arr[0])}", "${esc(arr[1])}", "${esc(arr[2])}"], (answer) => {`, id],
         [`    if (answer === "${esc(x.a)}") { score = score + 1; return "✓"; }   // right`, id], [`    else { return "✗"; }                                 // wrong`, id], ["  });", id], ""); });
     L.push("  // This part builds the buttons. One click = one answer.", "  function question(text, answers, check) {", '    const p = document.createElement("p"); p.innerHTML = "<b>" + text + "</b><br>";', "    answers.forEach((a) => {",
-      '      const b = document.createElement("button"); b.textContent = a;', "      b.onclick = () => {                                   // an event listens", "        b.textContent = a + \" \" + check(a);",
+      '      const b = document.createElement("button"); b.textContent = a;', "      b.onclick = () => {                                   // an event listens", "        const mark = check(a);", "        b.textContent = a + \" \" + mark;", '        b.style.background = (mark === "✓") ? "blue" : "red";   // right = blue, wrong = red',
       `        document.getElementById("score").textContent = "Score: " + score + " / ${DONEQ.length}";`, "      };", "      p.appendChild(b);", "    });", '    document.getElementById("quiz").appendChild(p);', "  }", "<\/script>");
   } else if (level >= 3){
     L.push("", "  <!-- Fill a question on the left: each complete question (right answer + 2 wrong ones) appears here. -->");
