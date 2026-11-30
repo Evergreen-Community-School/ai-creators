@@ -15,7 +15,6 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff}
 <script src="config.js"></script>
 <script>
 (function(){
-  const p = qs.get("p") || "";
   const app = document.getElementById("app");
   const say = t => { app.innerHTML = ""; const m = document.createElement("p"); m.className = "msg"; m.textContent = t; app.append(m); };
   const qs = new URLSearchParams(location.search), su = (qs.get("s") || "").trim().toLowerCase();
@@ -26,6 +25,7 @@ iframe{display:block;width:100%;height:100%;border:0;background:#fff}
       .catch(() => say("This page could not be opened right now. Try again in a minute."));
     return;
   }
+  const p = qs.get("p") || "";
   /* only a student's saved page: <ticket>/page.html */
   if (!/^[0-9a-f-]{36}\/(page|smart|app1|site|conj|app[2-9])\.html?$/i.test(p) || !window.EVG_CLOUD || !EVG_CLOUD.url){ say("This link is not complete. Ask your teacher for the right link."); return; }
   const url = EVG_CLOUD.url.replace(/\/+$/, "") + "/storage/v1/object/public/creations/" + p;
