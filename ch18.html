@@ -506,13 +506,13 @@ img.fprev{background:var(--paper)}
 <!-- 3 JS -->
 <section class="seg" id="seg-3" data-min="20" data-title="JavaScript" data-period="2">
   <div class="lower"><div class="no">03</div><div class="name"><h2>JavaScript: a quiz about me</h2><p>Period 2 · 20 minutes · buttons that decide</p></div></div>
-  <p class="big">With HTML and CSS alone, a page just sits there. JavaScript makes it <i>react</i>: you click, and something happens. Your page gets a quiz: <b>How well do you know me?</b> Your visitors guess, the code checks.</p>
+  <p class="big">With HTML and CSS alone, a page just sits there. JavaScript makes it <i>react</i>: someone clicks, and something happens. Your page gets a quiz: <b>How well do you know me?</b> Your family and your friends guess on your website, and your code tells them ✓ or ✗.</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
     <div class="card"><span class="tag">1 · An event listens</span><pre class="codebox sm">button.onclick = () =&gt; { … };</pre><p class="muted" style="font-size:15px;margin:6px 0 0">"When this button is clicked, do what is inside the curly brackets { }."</p></div>
     <div class="card"><span class="tag">2 · An if decides</span><pre class="codebox sm">if (answer === "pizza") { ✓ } else { ✗ }</pre><p class="muted" style="font-size:15px;margin:6px 0 0">Right answer: ✓ and the score goes up. Wrong answer: ✗. The same idea runs your Conjugueur in chapter 9.</p></div>
   </div>
   <div class="card" style="margin-top:14px"><span class="tag">Build my quiz</span>
-    <p class="lead" style="margin:6px 0 10px">For each question, write the right answer and two wrong ones. Each question becomes a small block in the script, with an <code>if</code> that knows the right answer. Then play your quiz in the page on the right.</p>
+    <p class="lead" style="margin:6px 0 10px">For each question, write the right answer and two wrong ones. Each question becomes a small block in the script, with an <code>if</code> that knows the right answer. <b>You build the quiz here; the people who open your website are the ones who answer it.</b> The page on the right is only a preview.</p>
     <div class="lab" id="lab3"><div class="knobs" id="k3"></div><pre class="code" id="c3"></pre><iframe class="res" id="r3" title="My page" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
     <ul class="tasks" id="t3"></ul>
   </div>
@@ -1090,13 +1090,12 @@ lab(2, [
 ], () => done(1));
 
 /* ---------- 03 · JS ---------- */
-let clicked = 0;
 lab(3, [
   {id:"quiz", label:"My quiz: do you know me?", type:"quiz"}
 ], 3, [
-  ["Fill the 6 questions: one right answer and two wrong ones", "Find your right answer in the script: if (answer === \"…\") → ✓", S => quizFilled()],
-  ["Answer 3 questions in the page on the right", "Right answer → ✓ and the score goes up (the if). Wrong → ✗ (the else).", (S, d) => clicked >= 3]
-], () => done(2), (d, check) => { d.querySelectorAll("#quiz button").forEach(b => b.addEventListener("click", () => { clicked++; setTimeout(check, 50); })); });
+  ["Write the right answer for each question", "It goes into the if of that question: if (answer === \"…\") → ✓", S => S.quiz.every(q => q.a.trim())],
+  ["Write two wrong answers for each question", "A question appears on your page only when its three answers are written.", S => S.quiz.every(q => q.w1.trim() && q.w2.trim())]
+], () => done(2));
 
 /* ---------- 04 · where is my page ---------- */
 const fileName = () => S.picData ? "photo.jpg" : S.pic;
