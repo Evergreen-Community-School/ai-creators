@@ -966,6 +966,20 @@ const quizRight = () => { const q = S.quiz.map(x => ({a:x.a.trim(), w1:x.w1.trim
 const COLNAME = c => ({"#1e7a55":"green", "#d9412a":"red", "#1e3a8a":"blue", "#b7791f":"gold", "#7a4bb5":"purple", "#e0529a":"pink", "#13221c":"black", "#f59e0b":"orange"}[c] || c);
 const hobbyList = () => String(S.hobbies || "").split(/\n|,|;/).map(x => x.trim()).filter(Boolean);
 const save = () => store.set("page", S);
+
+/* one-time update: pages made before the new design keep the old pictures and colours */
+(function(){
+  if (S.v === 2) return;
+  const OLD = {pic:["plant.svg", "ball.svg", "robot.svg", "art-football.svg"], color:["#13221c", "#1e3a8a"], btn:["#1e7a55", "#0891b2"], text:["#13221c", "#0c2340"], card:["#ffffff"], bg:["#ffffff"], font:["Georgia, serif", "Arial, sans-serif", "'Comic Sans MS', cursive", "Verdana, sans-serif", "'Trebuchet MS', sans-serif", "Nunito, sans-serif", "Poppins, sans-serif"]};
+  const NEW = {pic:"art-avatar.svg", color:"#c2410c", btn:"#ef7b26", text:"#43291a", card:"#fffaf3", bg:"#ffe8d6", font:"Nunito, system-ui, sans-serif"};
+  for (const k in OLD) if (OLD[k].includes(S[k])) S[k] = NEW[k];
+  if (OLD.pic.includes(S.src) || !S.src) { S.src = S.pic; S.filename = S.pic; }
+  if (!S.bgart || S.bgart === "sky") S.bgart = "peach";
+  if (!(S.rad >= 100)) S.rad = 200;
+  if (S.h1size === 36) S.h1size = 38;
+  S.v = 2; save();
+})();
+
 const picReal = () => S.picData || PICS[S.pic] || "art-avatar.svg";
 const GRADS = {sunrise:"linear-gradient(160deg, #ffe29f, #ffa99f 55%, #ff719a)", mint:"linear-gradient(160deg, #d9f8e7, #a0e7c8 60%, #43c6ac)", sky:"linear-gradient(160deg, #cfe9ff, #a6c8ff 55%, #7aa7ff)", lavender:"linear-gradient(160deg, #efe0ff, #d9c2ff 55%, #b79cff)", peach:"linear-gradient(160deg, #ffe7d3, #ffc3a0 60%, #ff9a76)", night:"linear-gradient(160deg, #1b2a4a, #101b3b 60%, #06102a)"};
 const bgValue = () => S.bgart === "plain" ? S.bg : (GRADS[S.bgart] || GRADS.sky);
