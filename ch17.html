@@ -486,7 +486,7 @@ img.fprev{background:var(--paper)}
     <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px" id="verbs"></div></div>
 
   <div class="card" style="margin-top:12px"><span class="tag">Case 2 · Mes règles du présent</span>
-    <p class="muted" style="margin:4px 0 10px;font-size:15px">Écris la terminaison de chaque personne. Exemple pour <b>parler</b> : je parl<b>e</b> → la terminaison est <code>e</code>.</p>
+    <p class="muted" style="margin:4px 0 10px;font-size:15px">Un verbe se coupe en deux : le <b>radical</b> (le début, il ne bouge pas) et la <b>terminaison</b> (la fin, elle change avec la personne). Dans <b>je parle</b> : <span class="stemhi">parl</span> + <span class="endhi">e</span>. Le radical est déjà écrit pour toi ; <b>toi, tu écris la terminaison</b> — une par personne.</p>
     <div id="rules"></div>
     <div class="card idea" style="margin-top:12px"><span class="tag">3e groupe</span><p style="margin:6px 0 0">Les verbes du 3e groupe (prendre, faire, aller…) sont irréguliers : il n’y a pas une seule règle. <b>C’est l’application qui s’en occupe</b> : elle connaîtra les bonnes formes.</p></div>
     <div class="card" style="margin-top:12px"><span class="tag">Vérification · mes règles en action</span>
@@ -564,7 +564,16 @@ kbd{font:600 13px/1 var(--mono);border:1px solid var(--line);border-bottom-width
 .vg{display:grid;gap:4px}.vg b{font:700 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.vg select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
 .pbtn{font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}.pbtn[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .rg{margin-bottom:14px}.rg h4{margin:0 0 8px;font:700 16px/1.2 var(--body)}
-.rrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.rrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:620px){.rrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1040px){.rrow{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.stemhi{font:700 1em/1 var(--mono);background:var(--green-soft);color:var(--green);border-radius:6px;padding:2px 6px}
+.endhi{font:700 1em/1 var(--mono);background:var(--gold-soft);color:var(--gold);border-radius:6px;padding:2px 6px}
+.rcell .stem{font:700 16px/1 var(--mono);color:var(--green);background:var(--green-soft);border-radius:6px;padding:7px 8px;white-space:nowrap}
+.rcell .plus{color:var(--muted);font-weight:700}
+.rcell input{min-width:0;font:700 16px/1 var(--mono)}
+.rcell .res{font-size:14px;color:var(--muted);min-height:18px}
+.rcell.ok .res{color:var(--green);font-weight:700}.rcell.no .res{color:var(--onair);font-weight:700}
 .rcell{display:grid;gap:4px;padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
 .rcell small{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .rcell .inp{display:flex;align-items:center;gap:6px}.rcell input{font:inherit;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
@@ -1021,18 +1030,24 @@ $("#verbs").replaceChildren(...GROUPS.map(([g, list], i) => el("label", {class:"
 /* ---------- case 2 ---------- */
 function drawRules(){
   const box = $("#rules");
-  const group = (title, key, sample) => {
-    const wrap = el("div", {class:"rg"}, el("h4", null, title), el("p", {class:"muted", style:"margin:0 0 8px;font-size:15px"}, "Exemple : ", el("b", null, sample)));
+  const group = (title, key, verb, stem) => {
+    const RIGHT = key === "r1" ? RIGHT1 : RIGHT2;
+    const wrap = el("div", {class:"rg"}, el("h4", null, title),
+      el("p", {class:"muted", style:"margin:0 0 8px;font-size:15px"}, "Modèle : ", el("b", null, verb), " → on enlève ", el("b", null, verb.slice(stem.length)),
+        ", il reste le radical ", el("b", {class:"stemhi"}, stem), ". Il ne change pas : toi, tu écris seulement la ", el("b", null, "terminaison"), " dans la case."));
     const row = el("div", {class:"rrow"});
     PRON.forEach((p, i) => {
-      const val = S[key][i], ok = clean(val) === (key === "r1" ? RIGHT1 : RIGHT2)[i];
-      const inp = el("input", {value:val, placeholder:"…", maxlength:"8", "aria-label":p + " " + title});
+      const val = S[key][i], end = clean(val), ok = end === RIGHT[i], pr = p.replace(" / ", "/");
+      const inp = el("input", {value:val, placeholder:"…", maxlength:"8", "aria-label":"terminaison de " + p + " pour " + verb});
       inp.addEventListener("input", () => { S[key][i] = inp.value; save(); render(); });
-      row.append(el("div", {class:"rcell " + (clean(val) ? (ok ? "ok" : "no") : "")}, el("small", null, p), el("div", {class:"inp"}, inp, el("span", null, clean(val) ? (ok ? "✓" : "✗") : ""))));
+      row.append(el("div", {class:"rcell " + (end ? (ok ? "ok" : "no") : "")},
+        el("small", null, p),
+        el("div", {class:"inp"}, el("b", {class:"stem"}, stem), el("span", {class:"plus"}, "+"), inp),
+        el("div", {class:"res"}, end ? pr + " " + stem + end + (ok ? " ✓" : " ✗") : "…")));
     });
     wrap.append(row); return wrap;
   };
-  box.replaceChildren(group("1er groupe · verbes en -er", "r1", "je parl… → je parle"), group("2e groupe · verbes en -ir comme finir", "r2", "je fini… → je finis"));
+  box.replaceChildren(group("1er groupe · verbes en -er", "r1", "parler", "parl"), group("2e groupe · verbes en -ir comme finir", "r2", "finir", "fin"));
 }
 function drawTable(){
   const box = $("#table"), vs = verbs();
