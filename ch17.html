@@ -500,9 +500,14 @@ img.fprev{background:var(--paper)}
     <p style="margin:0 0 8px"><b>Quel indice aiderait ton camarade à trouver la réponse ?</b></p>
     <textarea id="cj2" class="cjin" rows="3" placeholder="Pour manger au présent avec nous, enlève -er. Garde le g, ajoute un e pour garder le son de « girafe », puis ajoute -ons."></textarea></div>
 
-  <div class="card" style="margin-top:12px"><span class="tag">Case 4 · Mon test piège</span><p class="muted" style="margin:4px 0 8px;font-size:15px">Pour le même verbe et le même pronom : la bonne réponse, et l’erreur que ton application devra refuser.</p>
-    <div class="grid g2"><label><span class="muted" style="font-size:14px">La bonne réponse</span><input id="cj3a" class="cjin" placeholder="mangeons"></label><label><span class="muted" style="font-size:14px">L’erreur prévue</span><input id="cj3b" class="cjin" placeholder="mangons"></label></div>
-    <p class="fb" id="trap" style="margin:8px 0 0"></p></div>
+  <div class="card" style="margin-top:12px"><span class="tag">Case 4 · Mon test piège</span>
+    <p class="muted" style="margin:4px 0 10px;font-size:15px">Toujours pour <b id="trapEx">nous + manger</b> : écris la <b>bonne réponse</b>, puis une <b>erreur</b> que ton camarade pourrait faire. Ton application devra accepter la première et refuser la deuxième. <b>Les deux cases sont corrigées tout de suite</b> — si ta réponse est fausse, tu ne peux pas continuer.</p>
+    <div class="grid g2">
+      <label><span class="muted" style="font-size:14px">La bonne réponse</span><input id="cj3a" class="cjin" placeholder="mangeons" spellcheck="false" autocomplete="off"><p class="fb" id="fbA" style="margin:6px 0 0"></p></label>
+      <label><span class="muted" style="font-size:14px">L’erreur prévue</span><input id="cj3b" class="cjin" placeholder="mangons" spellcheck="false" autocomplete="off"><p class="fb" id="fbB" style="margin:6px 0 0"></p>
+        <div id="trapIdeas" class="ideas"></div></label>
+    </div>
+    <p class="fb" id="trap" style="margin:10px 0 0"></p></div>
 </section>
 
 <!-- 2 construire -->
@@ -567,6 +572,11 @@ kbd{font:600 13px/1 var(--mono);border:1px solid var(--line);border-bottom-width
 .rrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (min-width:620px){.rrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1040px){.rrow{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.cjin.good{border-color:var(--green);background:var(--green-soft)}
+.cjin.bad{border-color:var(--onair);background:var(--onair-soft)}
+.ideas{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ideas small{font-size:13px;color:var(--muted)}
+.ideas .chip{font:600 14px/1 var(--mono);padding:6px 10px;border:1px dashed var(--line);border-radius:999px;background:var(--paper);color:var(--ink)}
 .stemhi{font:700 1em/1 var(--mono);background:var(--green-soft);color:var(--green);border-radius:6px;padding:2px 6px}
 .endhi{font:700 1em/1 var(--mono);background:var(--gold-soft);color:var(--gold);border-radius:6px;padding:2px 6px}
 .rcell .stem{font:700 16px/1 var(--mono);color:var(--green);background:var(--green-soft);border-radius:6px;padding:7px 8px;white-space:nowrap}
@@ -997,6 +1007,26 @@ const hv = () => S.hv && verbs().includes(S.hv) ? S.hv : verbs()[0] || "";
 const clean = e => String(e || "").trim().toLowerCase().replace(/^-/, "");
 const rulesFilled = () => S.r1.every(x => clean(x)) && S.r2.every(x => clean(x));
 const rulesRight = () => S.r1.every((x, i) => clean(x) === RIGHT1[i]) && S.r2.every((x, i) => clean(x) === RIGHT2[i]);
+/* case 4: the app knows the real form, so it corrects both boxes live */
+const pIdx = () => Math.max(0, PRON.indexOf(S.hp));
+const bare = s => clean(s).replace(/^(j[’']|je|tu|il\s*\/?\s*elle|il|elle|on|nous|vous|ils\s*\/?\s*elles|ils|elles)\s+/, "").replace(/[.!?]+$/, "");
+const goodForm = () => hv() ? correct(hv(), pIdx()) : "";
+const rightOk = () => !!bare(S.right) && bare(S.right) === goodForm();
+const wrongOk = () => !!bare(S.wrong) && bare(S.wrong) !== goodForm() && bare(S.wrong) !== bare(S.right);
+/* a few mistakes a classmate really makes, as clickable ideas */
+function trapIdeas(){
+  const g = goodForm(), v = hv(), i = pIdx(), out = [];
+  if (!g || !v) return out;
+  if (/ger$/.test(v) && /eons$/.test(g)) out.push(g.replace(/eons$/, "ons"));
+  if (/cer$/.test(v) && /çons$/.test(g)) out.push(g.replace(/çons$/, "cons"));
+  if (/ent$/.test(g) && i === 5) out.push(g.slice(0, -2));
+  if (/s$/.test(g)) out.push(g.slice(0, -1));
+  if (/[^n]t$/.test(g)) out.push(g.slice(0, -1) + "s");
+  if (/er$/.test(v)) out.push(v.slice(0, -2) + RIGHT2[i]);
+  else if (/ir$/.test(v) && !IRREG[v]) out.push(v.slice(0, -2) + RIGHT1[i]);
+  out.push(v);
+  return [...new Set(out)].filter(x => x && x !== g).slice(0, 3);
+}
 
 /* conjugate with THE STUDENT'S rules, so they see their own rules working */
 function conj(verb, i){
@@ -1088,12 +1118,12 @@ function fill(t, f){
   const pairs = [["VERBS", verbs().join(", "), "mes trois verbes"]];
   S.r1.forEach((v, i) => pairs.push(["A" + i, clean(v), "terminaison " + PRON[i]]));
   S.r2.forEach((v, i) => pairs.push(["B" + i, clean(v), "terminaison " + PRON[i]]));
-  pairs.push(["PRON", S.hp, "pronom"], ["VERB", hv(), "verbe"], ["HINT", S.hint.trim(), "mon indice"], ["RIGHT", S.right, "la bonne réponse"], ["WRONG", S.wrong, "l’erreur prévue"]);
+  pairs.push(["PRON", S.hp, "pronom"], ["VERB", hv(), "verbe"], ["HINT", S.hint.trim(), "mon indice"], ["RIGHT", bare(S.right), "la bonne réponse"], ["WRONG", bare(S.wrong), "l’erreur prévue"]);
   let out = t;
   pairs.forEach(([k, v, ph]) => { out = out.split("{{" + k + "}}").join(f(v, ph)); });
   return out;
 }
-const ready = () => verbs().length === 3 && rulesFilled() && S.hint.trim() && S.right && S.wrong;
+const ready = () => verbs().length === 3 && rulesFilled() && S.hint.trim() && rightOk() && wrongOk();
 
 function render(){
   drawRules(); drawTable();
@@ -1101,15 +1131,23 @@ function render(){
     verbs().length ? el("span", {class:"muted", style:"align-self:center"}, " · ") : "",
     ...PRON.map(p => el("button", {class:"pbtn", type:"button", "aria-pressed":String(S.hp === p), onclick:() => { S.hp = p; save(); render(); }}, p)));
   $("#ex").textContent = hv() ? `${S.hp} … (${hv()})` : "Choisis d’abord tes trois verbes.";
-  $("#trap").textContent = S.right && S.wrong ? `Pour « ${S.hp} + ${hv()} », mon application doit accepter « ${S.right} » et refuser « ${S.wrong} ».` : "";
-  $("#wrongEcho").textContent = S.wrong || "…"; $("#wrongEcho2").textContent = (S.hp || "nous") + " + " + (hv() || "manger");
+  /* case 4 · corrected live against the real form */
+  const gf = goodForm(), exLbl = (S.hp || "nous") + " + " + (hv() || "manger");
+  $("#trapEx").textContent = exLbl;
+  const mark = (inp, fb, state, msg) => { $(inp).className = "cjin" + (state === null ? "" : state ? " good" : " bad"); $(fb).className = "fb" + (state === null ? "" : state ? " good" : " bad"); $(fb).textContent = msg; };
+  mark("#cj3a", "#fbA", !bare(S.right) ? null : rightOk(), !bare(S.right) ? "" : rightOk() ? `✓ Oui : ${S.hp} ${gf}.` : `✗ Ce n’est pas la bonne forme. Regarde le tableau de la Case 2, ligne « ${S.hp} ».`);
+  mark("#cj3b", "#fbB", !bare(S.wrong) ? null : wrongOk(), !bare(S.wrong) ? "" : bare(S.wrong) === gf ? "✗ Ça, c’est la bonne réponse — pas une erreur." : bare(S.wrong) === bare(S.right) ? "✗ Tu as écrit deux fois la même chose." : `✓ Une vraie faute. Ton application devra la refuser.`);
+  $("#trapIdeas").replaceChildren(...(gf ? [el("small", null, "Idées :"), ...trapIdeas().filter(w => w !== bare(S.right)).map(w => el("button", {class:"chip", type:"button", onclick:() => { S.wrong = w; $("#cj3b").value = w; save(); render(); }}, w))] : []));
+  $("#trap").className = "fb" + (rightOk() && wrongOk() ? " good" : "");
+  $("#trap").textContent = rightOk() && wrongOk() ? `Pour « ${exLbl} », mon application doit accepter « ${bare(S.right)} » et refuser « ${bare(S.wrong)} ».` : "";
+  $("#wrongEcho").textContent = bare(S.wrong) || "…"; $("#wrongEcho2").textContent = exLbl;
   $("#cjOut").innerHTML = fill(esc(T()), (v, ph) => v ? `<span class="u">${esc(v)}</span>` : `<span class="ph">[${ph}]</span>`);
   $("#cjCopy").disabled = !ready();
-  $("#cjMsg").className = "fb" + (S.prompt ? " ok" : "");
+  $("#cjMsg").className = "fb" + (S.prompt ? " good" : "");
   $("#cjMsg").textContent = S.prompt ? "✓ Copié ! Va sur Gemini, colle (Ctrl+V), envoie — puis rapporte le code ici." : ready() ? "Prêt. Clique sur « Copier mon prompt »." : "Remplis d’abord les quatre cases : tes verbes, tes règles, ton indice, ton test piège.";
   if (verbs().length === 3 && rulesRight()) done(0);
-  const TESTS = [["Bonne réponse", `Avec « ${S.hp} + ${hv() || "…"} », l’application a accepté « ${S.right || "…"} » ?`],
-    ["Erreur prévue", `Elle a refusé « ${S.wrong || "…"} » et m’a laissé réessayer ?`],
+  const TESTS = [["Bonne réponse", `Avec « ${S.hp} + ${hv() || "…"} », l’application a accepté « ${bare(S.right) || "…"} » ?`],
+    ["Erreur prévue", `Elle a refusé « ${bare(S.wrong) || "…"} » et m’a laissé réessayer ?`],
     ["Mes règles", "J’ai testé les trois verbes avec 2 ou 3 pronoms : les réponses suivent mes règles ?"],
     ["Indice", "L’indice est resté caché jusqu’à ce que je le demande, et il a disparu quand j’ai changé d’exercice ?"]];
   $("#tests").replaceChildren(...TESTS.map(([q, d], i) => el("div", {class:"test " + (S.tests[i] === true ? "ok" : S.tests[i] === false ? "no" : "")},
