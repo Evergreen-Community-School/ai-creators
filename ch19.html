@@ -490,9 +490,12 @@ img.fprev{background:var(--paper)}
   <p class="big">Change one thing, the one your tester stumbled on. Then the same classmate repeats the same test. That is how you know if the change helped.</p>
   <div class="card"><span class="tag">Step 1 · Ask the AI for one change</span>
     <pre class="codebox" id="iPrompt" style="margin-top:8px;white-space:pre-wrap"></pre>
-    <div class="row" style="margin-top:10px"><button class="btn" id="iCopy" type="button">📋 Copy the prompt + my Version 1 code</button><span class="muted" id="iMsg" style="font-size:15px"></span></div>
+    <div class="row" style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="iCopy" type="button">📋 Copy the prompt + my Version 1 code</button><a class="btn alt" href="https://gemini.google.com/app" target="gemini" rel="noopener">↗ Open Gemini</a></div>
+    <p class="fb" id="iMsg" style="margin:10px 0 0"></p>
+    <p class="note">The box above already holds your Version 1 code, so the AI can change it. <b>Copy → open Gemini → paste (Ctrl+V) → send.</b> The AI answers with the whole new file. Copy that file and paste it in Step 2.</p>
   </div>
   <div class="card" style="margin-top:14px"><span class="tag">Step 2 · Run Version 2</span>
+    <p class="muted" style="margin:4px 0 0;font-size:15px">Paste the code <b>from the AI's answer</b>, all of it, from <code>&lt;!doctype html&gt;</code> to <code>&lt;/html&gt;</code>.</p>
     <textarea id="code2" class="codein" rows="6" spellcheck="false" placeholder="Paste the new code here"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn" id="run2" type="button">▶ Run Version 2</button><button class="btn alt sm" id="seeV1" type="button">👀 Show Version 1 again</button></div>
     <iframe id="box2" class="runbox" title="Version 2" sandbox="allow-scripts allow-forms allow-same-origin" referrerpolicy="no-referrer" hidden></iframe>
@@ -969,7 +972,8 @@ My Version 1 code is below:
 `; }
 function drawP2(){ $("#iPrompt").textContent = P2() + (V1 ? "[your Version 1 code is added when you copy]" : "[open this page logged in so your Version 1 is added]"); }
 drawP2();
-$("#iCopy").onclick = () => { copy(P2() + "\n" + V1, $("#iPrompt"), "ChatGPT or Gemini"); $("#iMsg").textContent = V1 ? "✓ Copied with your Version 1 code." : "Copied, but your Version 1 was not found in your folder."; };
+$("#iCopy").onclick = () => { copy(P2() + "\n" + V1, $("#iPrompt"), "Gemini"); $("#iMsg").className = "fb" + (V1 ? " good" : " bad");
+  $("#iMsg").textContent = V1 ? "✓ Copied, with your Version 1 code. Open Gemini, paste (Ctrl+V), send — then bring the new code back to Step 2." : "⚠ Copied, but your Version 1 was not found in your folder. Go back to Chapter 9 and save it first."; };
 const S2 = Object.assign({code:"", retest:""}, store.get("v2") || {});
 const code2 = $("#code2"); code2.value = S2.code;
 const clean = c => { c = String(c || "").trim(); const m = c.match(/```(?:html)?\s*([\s\S]*?)```/i); if (m) c = m[1].trim(); return c; };
