@@ -471,7 +471,7 @@ img.fprev{background:var(--paper)}
 <main class="wrap" id="stage">
 
 <!-- 1 les règles -->
-<section class="seg" id="seg-1" data-min="30" data-title="Mes règles" data-period="1">
+<section class="seg notranslate" lang="fr" translate="no" id="seg-1" data-min="30" data-title="Mes règles" data-period="1">
   <div class="lower"><div class="no">01</div><div class="name"><h2>Le Conjugueur · mes règles</h2><p>Période 1 · 30 minutes · le présent de l’indicatif</p></div></div>
 
   <div class="card" style="margin-bottom:14px">
@@ -506,7 +506,7 @@ img.fprev{background:var(--paper)}
 </section>
 
 <!-- 2 construire -->
-<section class="seg" id="seg-2" data-min="35" data-title="Construire et tester" data-period="2">
+<section class="seg notranslate" lang="fr" translate="no" id="seg-2" data-min="35" data-title="Construire et tester" data-period="2">
   <div class="lower"><div class="no">02</div><div class="name"><h2>Construire, tester, publier</h2><p>Période 2 · 35 minutes · l’IA écrit le code, toi tu décides</p></div></div>
 
   <div class="card" style="margin-bottom:14px">
@@ -1036,7 +1036,7 @@ function drawRules(){
 }
 function drawTable(){
   const box = $("#table"), vs = verbs();
-  if (!vs.length){ box.replaceChildren(el("p", {class:"muted"}, "Choisis d’abord tes trois verbes.")); return; }
+  if (!vs.length){ box.replaceChildren(el("p", {class:"muted"}, "Le tableau s’affichera dès que la Case 1 sera remplie.")); return; }
   const t = el("div", {class:"ctab"});
   t.append(el("div", {class:"row2"}, el("div", {class:"cell h"}, "Pronom"), ...vs.map(v => el("div", {class:"cell h"}, v))));
   PRON.forEach((p, i) => t.append(el("div", {class:"row2"}, el("div", {class:"cell h"}, p),
