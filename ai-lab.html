@@ -1985,13 +1985,26 @@ function teacherHub(tok){
   const fail = e => { if (e.code === "not_teacher"){ try { sessionStorage.removeItem(TKEY); } catch(x) {} renderTeacher(); toast(LOGIN_ERR(e.code)); } else msg.replaceChildren(h("div", {class:"fb no"}, LOGIN_ERR(e.code))); };
   async function load(){ try { list = await rpc("ailab_list_students", {p_token:tok}) || []; draw(); } catch(e){ fail(e); } }
   const cls = h("input", {class:"field", placeholder:"Class, e.g. EB7 A", "aria-label":"Class name"});
-  const names = h("textarea", {rows:"6", placeholder:"One student per line, first name + last name\nGhadi Hamadeh\nSara Khoury", "aria-label":"Student names"});
+  const names = h("textarea", {rows:"6", placeholder:"One student per line.\n\nName on its own, and the lab makes the login:\nGhadi Hamadeh\n\nOr paste your own after the name:\nGhadi Hamadeh, ghadi.hamadeh763, evergreen_dt33", "aria-label":"Student names"});
   async function create(){
-    const rows = names.value.split("\n").map(x => x.trim()).filter(Boolean).slice(0,60);
-    if (!rows.length){ toast("Write the student names first."); return; }
-    const taken = new Set(list.map(s => s.username)), made = [];
-    rows.forEach(n => { let un; do { un = slugName(n) + String(10 + rnd(90)); } while (taken.has(un)); taken.add(un);
-      made.push({name:n.slice(0,40), username:un, class:cls.value.trim().slice(0,20), password: WORDS[rnd(WORDS.length)] + "-" + String(10 + rnd(90))}); });
+    const lines = names.value.split("\n").map(x => x.trim()).filter(Boolean).slice(0,60);
+    if (!lines.length){ toast("Write the student names first."); return; }
+    const taken = new Set(list.map(s => s.username)), made = [], skipped = [];
+    lines.forEach(line => {
+      // "Name" on its own, or "Name, username, password" (comma, semicolon, pipe or tab)
+      const p = line.split(/\t|\s*[,;|]\s*/).map(x => x.trim()).filter(Boolean);
+      const name = (p[0] || "").slice(0,40);
+      let un = (p[1] || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9._-]/g, "").slice(0,30);
+      let pw = (p[2] || "").slice(0,40);
+      if (p.length > 1 && (!un || !pw)){ skipped.push(name + " — needs a username AND a password"); return; }
+      if (un && taken.has(un)){ skipped.push(name + " — the username " + un + " is already taken"); return; }
+      if (!un){ do { un = slugName(name) + String(10 + rnd(90)); } while (taken.has(un)); }
+      if (!pw) pw = WORDS[rnd(WORDS.length)] + "-" + String(10 + rnd(90));
+      taken.add(un);
+      made.push({name, username:un, class:cls.value.trim().slice(0,20), password:pw});
+    });
+    if (skipped.length) toast(skipped.length + " line" + (skipped.length > 1 ? "s" : "") + " skipped. " + skipped[0]);
+    if (!made.length) return;
     try { await rpc("ailab_add_students", {p_token:tok, p_rows:made}); cards = made; names.value = ""; drawCards(); load(); toast(made.length + " accounts created"); }
     catch(e){ fail(e); }
   }
@@ -2037,7 +2050,7 @@ function teacherHub(tok){
       h("button", {class:"btn sm alt", onclick:()=>{ rpc("ailab_logout", {p_token:tok}).catch(()=>{}); try { sessionStorage.removeItem(TKEY); } catch(e) {} location.hash = ""; route(); }}, "Log out")),
     msg,
     h("div", {class:"panel"}, h("p", {class:"eyebrow"}, "Add students"), h("h3", null, "Create accounts for a class"),
-      h("div", {class:"stage", style:"gap:10px"}, cls, names, h("div", {class:"row"}, h("button", {class:"btn", onclick:create}, "Create accounts"), h("span", {class:"small"}, "Usernames and passwords are made for you. No email needed.")))),
+      h("div", {class:"stage", style:"gap:10px"}, cls, names, h("div", {class:"row"}, h("button", {class:"btn", onclick:create}, "Create accounts"), h("span", {class:"small"}, "Paste your own logins, or give the names only and they are made for you. No email needed.")))),
     addOut, out);
   load();
 }
