@@ -316,7 +316,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
       <p><b>Careful:</b> every AI predicts, generative AI too. In segment 04 you watched ChatGPT predict the next word, and that <i>was</i> generative AI working. So the question is never "does it predict?" It is: does it hand you an answer it picked, or one it made?</p>
     </div>
   </div>
-  <p class="step-t">Eight machines. Does it pick an answer that already exists, or make something new?</p>
+  <p class="step-t">Eight machines. Does it pick an answer that is already there, or make something new? The ones that make something new are the generative ones.</p>
   <div class="things" id="machines"></div>
   <p class="lead" style="margin-top:20px"><span class="score" id="mScore">0 of 8</span> right</p>
   <div class="def" id="mLesson" hidden>
@@ -536,7 +536,7 @@ let mRight = 0, mDone = 0;
 MACH.forEach(([ic, name, gen, why]) => {
   const card = el("div", {class:"thing"}), act = el("div", {class:"row"});
   const pick = g => { const ok = g === gen; mDone++; if (ok) mRight++; card.classList.add(ok ? "ok" : "no");
-    act.replaceChildren(el("span", {class:"ans"}, (ok ? "✓ Right: " : "✗ No: ") + (gen ? "✨ Generative" : "🔎 It picks")));
+    act.replaceChildren(el("span", {class:"ans"}, (ok ? "✓ Right: " : "✗ No: ") + (gen ? "✨ Generative" : "🔎 Not generative")));
     card.append(el("p", {class:"why"}, why)); $("#mScore").textContent = mRight + " of " + MACH.length; if (mDone === MACH.length) $("#mLesson").hidden = false; };
   act.append(el("button", {class:"btn sm alt", type:"button", onclick:() => pick(false)}, "🔎 It picks"), el("button", {class:"btn sm alt", type:"button", onclick:() => pick(true)}, "✨ It makes"));
   card.append(el("span", {class:"ic", "aria-hidden":"true"}, ic), el("strong", null, name), act);
