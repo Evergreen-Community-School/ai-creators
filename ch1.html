@@ -312,7 +312,8 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
     <div class="notbox">
       <span class="tag">So where does generative AI go?</span>
       <p><b>It is not a box.</b> The three boxes all answer the same question: <i>how was it built?</i> Generative AI answers a different question: <i>what does it make?</i></p>
-      <p>That is why a machine can be deep learning <b>and</b> generative, or deep learning and not generative at all. The opposite of generative has a name too: <b>predictive AI</b>. It looks at something and gives you an answer. Generative AI makes something that was not there before.</p>
+      <p>That is why a machine can be deep learning <b>and</b> generative, or deep learning and not generative at all. Some AI <b>picks</b> an answer that is already there: which song, which face, spam or not spam. Generative AI <b>makes</b> something that was not there before.</p>
+      <p><b>Careful:</b> every AI predicts, generative AI too. In segment 04 you watched ChatGPT predict the next word, and that <i>was</i> generative AI working. So the question is never "does it predict?" It is: does it hand you an answer it picked, or one it made?</p>
     </div>
   </div>
   <p class="step-t">Eight machines. Does it pick an answer that already exists, or make something new?</p>
@@ -320,7 +321,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
   <p class="lead" style="margin-top:20px"><span class="score" id="mScore">0 of 8</span> right</p>
   <div class="def" id="mLesson" hidden>
     <span class="tag">What did you learn?</span>
-    <p>Predictive AI picks. Generative AI makes.</p>
+    <p>Some AI picks an answer. Generative AI makes one.</p>
     <div class="note" style="color:var(--ink);font-size:17px">The three that catch everyone — erasing a person, your keyboard, Google Translate — are all generative, because something comes out that nobody made before. And segment 04 was generative AI at work: guessing the next word, again and again, until there is a sentence.</div>
   </div>
 </section>
@@ -520,7 +521,7 @@ $("#myGuess").addEventListener("keydown", e => { if (e.key === "Enter") $("#reve
 $("#nextSent").onclick = () => { si++; showSent(); };
 showSent();
 
-/* ---------- 4b predictive or generative ---------- */
+/* ---------- 4b picks or makes ---------- */
 const MACH = [
   ["🎧","Shazam: which song is this?",false,"The song already exists. The AI only puts a name on it."],
   ["🎵","An AI that invents a new song",true,"Nobody ever recorded that song. The AI made it."],
@@ -535,9 +536,9 @@ let mRight = 0, mDone = 0;
 MACH.forEach(([ic, name, gen, why]) => {
   const card = el("div", {class:"thing"}), act = el("div", {class:"row"});
   const pick = g => { const ok = g === gen; mDone++; if (ok) mRight++; card.classList.add(ok ? "ok" : "no");
-    act.replaceChildren(el("span", {class:"ans"}, (ok ? "✓ Right: " : "✗ No: ") + (gen ? "✨ Generative" : "🔎 Predictive")));
+    act.replaceChildren(el("span", {class:"ans"}, (ok ? "✓ Right: " : "✗ No: ") + (gen ? "✨ Generative" : "🔎 It picks")));
     card.append(el("p", {class:"why"}, why)); $("#mScore").textContent = mRight + " of " + MACH.length; if (mDone === MACH.length) $("#mLesson").hidden = false; };
-  act.append(el("button", {class:"btn sm alt", type:"button", onclick:() => pick(false)}, "🔎 Predictive"), el("button", {class:"btn sm alt", type:"button", onclick:() => pick(true)}, "✨ Generative"));
+  act.append(el("button", {class:"btn sm alt", type:"button", onclick:() => pick(false)}, "🔎 It picks"), el("button", {class:"btn sm alt", type:"button", onclick:() => pick(true)}, "✨ It makes"));
   card.append(el("span", {class:"ic", "aria-hidden":"true"}, ic), el("strong", null, name), act);
   $("#machines").append(card);
 });
@@ -574,7 +575,7 @@ const QUIZ = [
   ["Why learn AI now?", ["Because many jobs already use AI","Because AI will do all your homework","Because it is only for scientists"], 0, "Many jobs already use AI. Knowing how to use it well is a big advantage."],
   ["How does ChatGPT write a sentence?", ["It copies one website","It guesses the most likely next word, again and again","A person types it in secret"], 1, "It predicts the next word, then the next, then the next."],
   ["Why should you always check who made a text or a picture?", ["Because AI can write and draw like a person","Because AI always makes mistakes","Because pictures are not allowed"], 0, "You can't always tell AI from a person. So you check."],
-  ["Which one is generative AI?", ["A spam filter sorting your email","An app that draws a picture from your words","Face unlock on a phone"], 1, "Generative AI makes something new. The other two only pick an answer that already exists: that is predictive AI."]
+  ["Which one is generative AI?", ["A spam filter sorting your email","An app that draws a picture from your words","Face unlock on a phone"], 1, "Generative AI makes something new. The other two only pick an answer that is already there."]
 ];
 let qz = 0;
 QUIZ.forEach(([q, opts, ok, why]) => { const w = el("p", {class:"why"}); let done = false;
