@@ -94,6 +94,15 @@ a{color:var(--green);font-weight:700}
 .chip[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
 .step-t{font:700 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin:16px 0 6px}
 
+/* 4b the family of names */
+.fam{border:2px solid var(--green);border-radius:16px;padding:14px;background:var(--green-soft)}
+.fam .lbl{font-family:var(--display);font-weight:800;font-size:19px;display:block}
+.fam .sub{font-size:14px;color:var(--muted);display:block;margin-top:2px}
+.fam .fam{margin-top:10px;background:var(--panel)}
+.fam .fam .fam{background:var(--green-soft)}
+.notbox{border:2px dashed var(--gold);background:var(--gold-soft);border-radius:16px;padding:16px}
+.notbox p{margin:8px 0 0;font-size:17px}
+
 /* 2 day */
 .day{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
 .moment{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:150px;display:flex;flex-direction:column;gap:6px}
@@ -283,9 +292,42 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
   </div>
 </section>
 
+<!-- 5b -->
+<section class="seg" id="seg-4b" data-min="6" data-title="Name the machine" hidden>
+  <div class="lower"><div class="no">05</div><div class="name"><h2>Name the machine</h2><p>6 minutes · picks or makes?</p></div></div>
+  <p class="big">You know what AI is. Now learn its four names, and what each one actually means.</p>
+  <div class="grid g2">
+    <div class="fam">
+      <span class="lbl">Artificial intelligence</span>
+      <span class="sub">The whole field: machines that do clever jobs.</span>
+      <div class="fam">
+        <span class="lbl">Machine learning</span>
+        <span class="sub">AI that learns from examples instead of following rules a person wrote.</span>
+        <div class="fam">
+          <span class="lbl">Deep learning</span>
+          <span class="sub">Machine learning with a neural network of many layers. Almost every AI you know is built this way.</span>
+        </div>
+      </div>
+    </div>
+    <div class="notbox">
+      <span class="tag">So where does generative AI go?</span>
+      <p><b>It is not a box.</b> The three boxes all answer the same question: <i>how was it built?</i> Generative AI answers a different question: <i>what does it make?</i></p>
+      <p>That is why a machine can be deep learning <b>and</b> generative, or deep learning and not generative at all. The opposite of generative has a name too: <b>predictive AI</b>. It looks at something and gives you an answer. Generative AI makes something that was not there before.</p>
+    </div>
+  </div>
+  <p class="step-t">Eight machines. Does it pick an answer that already exists, or make something new?</p>
+  <div class="things" id="machines"></div>
+  <p class="lead" style="margin-top:20px"><span class="score" id="mScore">0 of 8</span> right</p>
+  <div class="def" id="mLesson" hidden>
+    <span class="tag">What did you learn?</span>
+    <p>Predictive AI picks. Generative AI makes.</p>
+    <div class="note" style="color:var(--ink);font-size:17px">The three that catch everyone — erasing a person, your keyboard, Google Translate — are all generative, because something comes out that nobody made before. And segment 04 was generative AI at work: guessing the next word, again and again, until there is a sentence.</div>
+  </div>
+</section>
+
 <!-- 6 -->
 <section class="seg" id="seg-5" data-min="6" data-title="Why learn it now?" hidden>
-  <div class="lower"><div class="no">05</div><div class="name"><h2>Why learn it now?</h2><p>6 minutes · your dream job</p></div></div>
+  <div class="lower"><div class="no">06</div><div class="name"><h2>Why learn it now?</h2><p>6 minutes · your dream job</p></div></div>
   <div class="line">
     <div class="stop now"><div class="dot"></div><b>2026</b><span>You, in EB7, learning AI</span></div>
     <div class="stop"><div class="dot"></div><b>2030</b><span>You finish school</span></div>
@@ -299,14 +341,14 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 
 <!-- 7 -->
 <section class="seg" id="seg-6" data-min="5" data-title="Quick quiz" hidden>
-  <div class="lower"><div class="no">06</div><div class="name"><h2>Quick quiz</h2><p>5 minutes</p></div></div>
+  <div class="lower"><div class="no">07</div><div class="name"><h2>Quick quiz</h2><p>5 minutes</p></div></div>
   <div id="quiz"></div>
-  <p class="lead"><span class="score" id="quizScore">0 of 5</span></p>
+  <p class="lead"><span class="score" id="quizScore">0 of 6</span></p>
 </section>
 
 <!-- 8 -->
 <section class="seg" id="seg-7" data-min="5" data-title="Your goal" hidden>
-  <div class="lower"><div class="no">07</div><div class="name"><h2>Your goal for the year</h2><p>5 minutes · one bold sentence</p></div></div>
+  <div class="lower"><div class="no">08</div><div class="name"><h2>Your goal for the year</h2><p>5 minutes · one bold sentence</p></div></div>
   <p class="big">Now you know what AI is. So: what will YOU make with it this year?</p>
   <div class="card promise">
     <span class="tag">Your goal for the year</span>
@@ -478,6 +520,28 @@ $("#myGuess").addEventListener("keydown", e => { if (e.key === "Enter") $("#reve
 $("#nextSent").onclick = () => { si++; showSent(); };
 showSent();
 
+/* ---------- 4b predictive or generative ---------- */
+const MACH = [
+  ["🎧","Shazam: which song is this?",false,"The song already exists. The AI only puts a name on it."],
+  ["🎵","An AI that invents a new song",true,"Nobody ever recorded that song. The AI made it."],
+  ["📱","Face unlock on a phone",false,"It answers one question: is this you? It creates nothing."],
+  ["🖼️","An app that erases someone from a photo",true,"Careful! Erasing is the easy half. Something has to be painted where the person stood: a piece of wall nobody ever photographed."],
+  ["📧","The spam filter in your email",false,"Two boxes: spam, not spam. It writes nothing."],
+  ["⌨️","Your keyboard suggesting the next word",true,"Careful! It hands you words you never typed. This is the smallest generative AI you own."],
+  ["🚗","A car camera reading a speed sign",false,"The sign is already there. The AI reads it and reports a number."],
+  ["🌐","Google Translate",true,"Careful! That sentence did not exist in the other language before. The AI wrote it, word by word."]
+];
+let mRight = 0, mDone = 0;
+MACH.forEach(([ic, name, gen, why]) => {
+  const card = el("div", {class:"thing"}), act = el("div", {class:"row"});
+  const pick = g => { const ok = g === gen; mDone++; if (ok) mRight++; card.classList.add(ok ? "ok" : "no");
+    act.replaceChildren(el("span", {class:"ans"}, (ok ? "✓ Right: " : "✗ No: ") + (gen ? "✨ Generative" : "🔎 Predictive")));
+    card.append(el("p", {class:"why"}, why)); $("#mScore").textContent = mRight + " of " + MACH.length; if (mDone === MACH.length) $("#mLesson").hidden = false; };
+  act.append(el("button", {class:"btn sm alt", type:"button", onclick:() => pick(false)}, "🔎 Predictive"), el("button", {class:"btn sm alt", type:"button", onclick:() => pick(true)}, "✨ Generative"));
+  card.append(el("span", {class:"ic", "aria-hidden":"true"}, ic), el("strong", null, name), act);
+  $("#machines").append(card);
+});
+
 /* ---------- 5 dream job ---------- */
 const JOBS = [
   ["⚽","Footballer","Tracks every run, sprint and pass in a match, and shows where you can improve.","Your skill, your teamwork, your heart on the pitch."],
@@ -509,11 +573,12 @@ const QUIZ = [
   ["Which one is AI?", ["A calculator","A voice assistant that understands what you say","A light switch"], 1, "A voice assistant learned to understand speech. A calculator only follows fixed rules."],
   ["Why learn AI now?", ["Because many jobs already use AI","Because AI will do all your homework","Because it is only for scientists"], 0, "Many jobs already use AI. Knowing how to use it well is a big advantage."],
   ["How does ChatGPT write a sentence?", ["It copies one website","It guesses the most likely next word, again and again","A person types it in secret"], 1, "It predicts the next word, then the next, then the next."],
-  ["Why should you always check who made a text or a picture?", ["Because AI can write and draw like a person","Because AI always makes mistakes","Because pictures are not allowed"], 0, "You can't always tell AI from a person. So you check."]
+  ["Why should you always check who made a text or a picture?", ["Because AI can write and draw like a person","Because AI always makes mistakes","Because pictures are not allowed"], 0, "You can't always tell AI from a person. So you check."],
+  ["Which one is generative AI?", ["A spam filter sorting your email","An app that draws a picture from your words","Face unlock on a phone"], 1, "Generative AI makes something new. The other two only pick an answer that already exists: that is predictive AI."]
 ];
 let qz = 0;
 QUIZ.forEach(([q, opts, ok, why]) => { const w = el("p", {class:"why"}); let done = false;
-  const bs = opts.map((o, i) => el("button", {class:"opt", type:"button", onclick:() => { if (done) return; done = true; bs[ok].classList.add("right"); if (i !== ok) bs[i].classList.add("wrong"); else { qz++; $("#quizScore").textContent = qz + " of 5"; } w.textContent = why; }}, o));
+  const bs = opts.map((o, i) => el("button", {class:"opt", type:"button", onclick:() => { if (done) return; done = true; bs[ok].classList.add("right"); if (i !== ok) bs[i].classList.add("wrong"); else { qz++; $("#quizScore").textContent = qz + " of " + QUIZ.length; } w.textContent = why; }}, o));
   $("#quiz").append(el("div", {class:"card q"}, el("h3", null, q), el("div", {class:"opts"}, bs), w)); });
 try { const d = localStorage.getItem("meet-ai-idea"); if (d) $("#idea").value = d; } catch(e) {}
 ["a comic where I am the hero", "a website about my football team", "a song about my family", "a game about Lebanon in 2050"].forEach(t => $("#ideaEx").append(el("button", {class:"chip", type:"button", onclick:() => { $("#idea").value = "This year, I want to make " + t + "."; $("#idea").dispatchEvent(new Event("input")); $("#idea").focus(); }}, t)));
