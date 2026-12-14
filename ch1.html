@@ -341,10 +341,10 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 </section>
 
 <!-- 7 -->
-<section class="seg" id="seg-6" data-min="5" data-title="Quick quiz" hidden>
-  <div class="lower"><div class="no">07</div><div class="name"><h2>Quick quiz</h2><p>5 minutes</p></div></div>
+<section class="seg" id="seg-6" data-min="8" data-title="Quick quiz" hidden>
+  <div class="lower"><div class="no">07</div><div class="name"><h2>Quick quiz</h2><p>8 minutes · 12 questions</p></div></div>
   <div id="quiz"></div>
-  <p class="lead"><span class="score" id="quizScore">0 of 6</span></p>
+  <p class="lead"><span class="score" id="quizScore">0 of 12</span></p>
 </section>
 
 <!-- 8 -->
@@ -575,7 +575,13 @@ const QUIZ = [
   ["Why learn AI now?", ["Because many jobs already use AI","Because AI will do all your homework","Because it is only for scientists"], 0, "Many jobs already use AI. Knowing how to use it well is a big advantage."],
   ["How does ChatGPT write a sentence?", ["It copies one website","It guesses the most likely next word, again and again","A person types it in secret"], 1, "It predicts the next word, then the next, then the next."],
   ["Why should you always check who made a text or a picture?", ["Because AI can write and draw like a person","Because AI always makes mistakes","Because pictures are not allowed"], 0, "You can't always tell AI from a person. So you check."],
-  ["Which one is generative AI?", ["A spam filter sorting your email","An app that draws a picture from your words","Face unlock on a phone"], 1, "Generative AI makes something new. The other two only pick an answer that is already there."]
+  ["Which one is generative AI?", ["A spam filter sorting your email","An app that draws a picture from your words","Face unlock on a phone"], 1, "Generative AI makes something new. The other two only pick an answer that is already there."],
+  ["Your selfie and your voice note are completely different things. Once an AI receives them, what do they have in common?", ["Both have become numbers","Both have become words","Nothing, an AI treats them in totally different ways"], 0, "A computer cannot see or hear. A photo, a voice and a text all get turned into numbers first. That is called digitization."],
+  ["One pixel of a photo is stored as 34, 110, 190. What do those three numbers describe?", ["Where the pixel sits in the photo","Its colour","How bright your screen is"], 1, "A photo is a grid of pixels, and three numbers describe the colour of each one. Those numbers are then stored as 0s and 1s."],
+  ["A program decides a goal is scored by checking whether the whole ball crossed the line between the posts. Nobody showed it a single example. What is it?", ["AI with rules","Machine learning","Deep learning"], 0, "A person wrote the rule and the program follows it. Machine learning is the opposite: nobody writes the rule, the machine works it out from examples."],
+  ["Which sentence is right?", ["Deep learning is a kind of machine learning","Machine learning is a kind of deep learning","They are two separate things with nothing in common"], 0, "Boxes inside boxes. Deep learning sits inside machine learning, which sits inside AI. Deep learning is machine learning done with a neural network of many layers."],
+  ["An AI says there is a 90% chance of rain tomorrow. What is that?", ["A fact","A prediction","A decision"], 1, "A prediction is the AI's best guess, based on what it learned. It is not a fact, and it is not a decision."],
+  ["An AI looks at every student's work and suggests who should win the prize. Who makes the final decision?", ["The AI, because it saw all the work","A person","Whoever the AI picks"], 1, "A person sets the goal, the AI predicts, and a person decides. Taking responsibility for a decision is something only people can do."]
 ];
 let qz = 0;
 QUIZ.forEach(([q, opts, ok, why]) => { const w = el("p", {class:"why"}); let done = false;
