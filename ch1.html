@@ -293,8 +293,8 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 </section>
 
 <!-- 5b -->
-<section class="seg" id="seg-4b" data-min="6" data-title="Name the machine" hidden>
-  <div class="lower"><div class="no">05</div><div class="name"><h2>Name the machine</h2><p>6 minutes · picks or makes?</p></div></div>
+<section class="seg" id="seg-4b" data-min="11" data-title="Name the machine" hidden>
+  <div class="lower"><div class="no">05</div><div class="name"><h2>Name the machine</h2><p>11 minutes · how was it built, and what does it make?</p></div></div>
   <p class="big">You know what AI is. Now learn its four names, and what each one actually means.</p>
   <div class="grid g2">
     <div class="fam">
@@ -316,7 +316,16 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
       <p><b>Careful:</b> every AI predicts, generative AI too. In segment 04 you watched ChatGPT predict the next word, and that <i>was</i> generative AI working. So the question is never "does it predict?" It is: does it hand you an answer it picked, or one it made?</p>
     </div>
   </div>
-  <p class="step-t">Eight machines. Does it pick an answer that is already there, or make something new? The ones that make something new are the generative ones.</p>
+  <p class="step-t">First question: how was it built? Six cases, machine learning or deep learning.</p>
+  <div id="mlvdl"></div>
+  <p class="lead"><span class="score" id="dScore">0 of 6</span> right</p>
+  <div class="def" id="dLesson" hidden>
+    <span class="tag">The one difference</span>
+    <p>Both learn the same way: guess, check the answer, adjust. Millions of times.</p>
+    <div class="note" style="color:var(--ink);font-size:17px">The difference is <b>who decides what the machine looks at</b>. With machine learning a person points at it: look at the ball, not the grass. With deep learning nobody points, and the layers work it out for themselves. That is why deep learning does not need an expert, only a great many examples.</div>
+  </div>
+
+  <p class="step-t">Second question: what does it make? Eight machines. The ones that make something new are the generative ones.</p>
   <div class="things" id="machines"></div>
   <p class="lead" style="margin-top:20px"><span class="score" id="mScore">0 of 8</span> right</p>
   <div class="def" id="mLesson" hidden>
@@ -520,6 +529,34 @@ $("#revealWord").onclick = () => {
 $("#myGuess").addEventListener("keydown", e => { if (e.key === "Enter") $("#revealWord").click(); });
 $("#nextSent").onclick = () => { si++; showSent(); };
 showSent();
+
+/* ---------- 4b machine learning or deep learning ---------- */
+const MLDL = [
+  ["A model is shown 10,000 clips labelled GOAL or NO GOAL. A person tells it to look at where the ball is and how far it is from the line. What is it?",
+   ["Machine learning","Deep learning","AI with rules"], 0,
+   "It learned from examples, so it is machine learning. But a person chose what it should look at."],
+  ["Same 10,000 clips, labelled the same way. This time nobody tells it what to look at. It works that out itself. What is it?",
+   ["Machine learning only","Deep learning","Not AI"], 1,
+   "Same examples, same answers. The difference is that nobody pointed at the ball. Its layers found that for themselves."],
+  ["What do machine learning and deep learning have in common?",
+   ["Both follow a rule a person wrote","Both learn from examples with the answers already written on them","Both need an expert to say what matters"], 1,
+   "Both guess, check against the answer, and adjust. Millions of times. That part is exactly the same."],
+  ["To build it you need someone who knows football well enough to say: look at the ball, not the grass. Which one is it?",
+   ["Machine learning","Deep learning","Neither"], 0,
+   "That person is choosing what the machine looks at. Deep learning does not need them, which is why it changed everything."],
+  ["In deep learning, what does the very first layer see?",
+   ["The whole ball","Lines and edges","The final answer"], 1,
+   "Lines, then shapes, then a ball, then the answer. Each layer only joins up what the layer before it found."],
+  ["Which sentence is right?",
+   ["Every deep learning system is machine learning","Every machine learning system is deep learning","They have nothing to do with each other"], 0,
+   "Deep learning is a kind of machine learning, a smaller box inside a bigger one. So all deep learning is machine learning, but not all machine learning is deep learning."]
+];
+let dz = 0, dDone = 0;
+MLDL.forEach(([q, opts, ok, why]) => { const w = el("p", {class:"why"}); let done = false;
+  const bs = opts.map((o, i) => el("button", {class:"opt", type:"button", onclick:() => { if (done) return; done = true; dDone++;
+    bs[ok].classList.add("right"); if (i !== ok) bs[i].classList.add("wrong"); else { dz++; $("#dScore").textContent = dz + " of " + MLDL.length; }
+    w.textContent = why; if (dDone === MLDL.length) $("#dLesson").hidden = false; }}, o));
+  $("#mlvdl").append(el("div", {class:"card q"}, el("h3", null, q), el("div", {class:"opts"}, bs), w)); });
 
 /* ---------- 4b picks or makes ---------- */
 const MACH = [
