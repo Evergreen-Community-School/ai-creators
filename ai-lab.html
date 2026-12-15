@@ -1985,7 +1985,7 @@ function teacherHub(tok){
   const fail = e => { if (e.code === "not_teacher"){ try { sessionStorage.removeItem(TKEY); } catch(x) {} renderTeacher(); toast(LOGIN_ERR(e.code)); } else msg.replaceChildren(h("div", {class:"fb no"}, LOGIN_ERR(e.code))); };
   async function load(){ try { list = await rpc("ailab_list_students", {p_token:tok}) || []; draw(); } catch(e){ fail(e); } }
   const cls = h("input", {class:"field", placeholder:"Class, e.g. EB7 A", "aria-label":"Class name"});
-  const names = h("textarea", {rows:"6", placeholder:"One student per line.\n\nName on its own, and the lab makes the login:\nGhadi Hamadeh\n\nOr paste your own after the name:\nGhadi Hamadeh, ghadi.hamadeh763, evergreen_dt33", "aria-label":"Student names"});
+  const names = h("textarea", {rows:"6", placeholder:"One student per line.\n\nName on its own, and the lab makes the login:\nGhadi Hamadeh\n\nOr paste your own after the name:\nNour Saad, nour.saad, the-password-you-choose", "aria-label":"Student names"});
   async function create(){
     const lines = names.value.split("\n").map(x => x.trim()).filter(Boolean).slice(0,60);
     if (!lines.length){ toast("Write the student names first."); return; }
