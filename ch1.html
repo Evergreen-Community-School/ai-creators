@@ -350,10 +350,10 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 </section>
 
 <!-- 7 -->
-<section class="seg" id="seg-6" data-min="8" data-title="Quick quiz" hidden>
-  <div class="lower"><div class="no">07</div><div class="name"><h2>Quick quiz</h2><p>8 minutes · 12 questions</p></div></div>
+<section class="seg" id="seg-6" data-min="10" data-title="Quick quiz" hidden>
+  <div class="lower"><div class="no">07</div><div class="name"><h2>Quick quiz</h2><p>10 minutes · 15 questions</p></div></div>
   <div id="quiz"></div>
-  <p class="lead"><span class="score" id="quizScore">0 of 12</span></p>
+  <p class="lead"><span class="score" id="quizScore">0 of 15</span></p>
 </section>
 
 <!-- 8 -->
@@ -618,7 +618,10 @@ const QUIZ = [
   ["A program decides a goal is scored by checking whether the whole ball crossed the line between the posts. Nobody showed it a single example. What is it?", ["AI with rules","Machine learning","Deep learning"], 0, "A person wrote the rule and the program follows it. Machine learning is the opposite: nobody writes the rule, the machine works it out from examples."],
   ["Which sentence is right?", ["Deep learning is a kind of machine learning","Machine learning is a kind of deep learning","They are two separate things with nothing in common"], 0, "Boxes inside boxes. Deep learning sits inside machine learning, which sits inside AI. Deep learning is machine learning done with a neural network of many layers."],
   ["An AI says there is a 90% chance of rain tomorrow. What is that?", ["A fact","A prediction","A decision"], 1, "A prediction is the AI's best guess, based on what it learned. It is not a fact, and it is not a decision."],
-  ["An AI looks at every student's work and suggests who should win the prize. Who makes the final decision?", ["The AI, because it saw all the work","A person","Whoever the AI picks"], 1, "A person sets the goal, the AI predicts, and a person decides. Taking responsibility for a decision is something only people can do."]
+  ["An AI looks at every student's work and suggests who should win the prize. Who makes the final decision?", ["The AI, because it saw all the work","A person","Whoever the AI picks"], 1, "A person sets the goal, the AI predicts, and a person decides. Taking responsibility for a decision is something only people can do."],
+  ["In 1997 Deep Blue beat the world chess champion. Did it learn to play by looking at examples?", ["No. It followed rules that chess experts wrote","Yes. It learned from millions of old games","Yes. Other computers taught it"], 0, "It checked an enormous number of moves every second, using rules people wrote for it. Very fast, very strong, and it never learned a thing."],
+  ["Inside the computer, a photo, a voice and a text all end up stored as the same thing. What?", ["Words","Only 0s and 1s","Colours"], 1, "Everything is turned into numbers, and every number is stored as 0s and 1s. That is called binary."],
+  ["Two systems get the same 10,000 labelled clips. For the first, a person says: look at where the ball is. For the second, nobody says what to look at. Which one is deep learning?", ["The first one","The second one","Both of them"], 1, "Same clips, same answers. Deep learning is the one where nobody chooses what the machine looks at: its layers work that out for themselves."]
 ];
 let qz = 0;
 QUIZ.forEach(([q, opts, ok, why]) => { const w = el("p", {class:"why"}); let done = false;
