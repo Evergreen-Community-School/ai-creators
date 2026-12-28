@@ -201,6 +201,13 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .ai .bot{font-size:34px;line-height:1}
 .ai .say{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.25;margin:0}
 .ai .why{margin:0;font-size:15px}
+.qz{margin-bottom:14px}
+.qz h3{font-size:21px;margin:0 0 10px}
+.qzopts{display:flex;flex-wrap:wrap;gap:8px}
+.qzopt{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:9px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.qzopt.right{border-color:var(--green);background:var(--green-soft)}
+.qzopt.wrong{border-color:var(--onair);background:var(--onair-soft)}
+.qzwhy{font-size:15px;color:var(--muted);margin:8px 0 0}
 .bars{display:grid;gap:6px}
 .bar{display:grid;grid-template-columns:minmax(0,8em) 1fr 3.2em;gap:8px;align-items:center;font-size:15px}
 .bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -528,8 +535,15 @@ button.thumbx:hover .thumb{border-color:var(--onair);opacity:.6}
   </div>
 </section>
 
+<section class="seg" id="seg-6b" data-min="10" data-title="Quick quiz" data-period="2" hidden>
+  <div class="lower"><div class="no">07</div><div class="name"><h2>Quick quiz</h2><p>Period 2 · 10 minutes · 12 questions</p></div></div>
+  <p class="lead">Twelve questions on the whole chapter. None of them is on a page word for word, so work each one out rather than remember it.</p>
+  <div id="qzBox"></div>
+  <p class="lead"><span class="score" id="qzScore">0 of 12</span></p>
+</section>
+
 <section class="seg" id="seg-7" data-min="15" data-title="Your certificate" data-period="2" hidden>
-  <div class="lower"><div class="no">07</div><div class="name"><h2>Your AI Trainer certificate</h2><p>Period 2 · 15 minutes · show it at home</p></div></div>
+  <div class="lower"><div class="no">08</div><div class="name"><h2>Your AI Trainer certificate</h2><p>Period 2 · 15 minutes · show it at home</p></div></div>
     <p class="lead" style="margin:0 0 6px"><b>Key words.</b> Tap each one.</p>
   <div class="kw3" id="kw3"></div>
   <div class="card" style="margin:16px 0"><span class="tag">Check yourself · 4 questions</span><div id="q3" class="q3"></div><p id="q3s" class="q3s"></p></div>
@@ -1415,6 +1429,35 @@ drawSw();
   }
   $("#packTrain").onclick = () => make("train"); $("#packTest").onclick = () => make("test");
   window.__labPack = {pencil, notebook, eraser, book, apple};
+})();
+</script>
+<script>
+/* End-of-chapter quiz. Self-contained: it shares no names with the rest of the page. */
+(function(){
+  const QZ = [["An AI is not born smart. What does it learn from?",["Examples","A rulebook a person wrote","Being switched on"],0,"It learns from examples, the way you learn by practising. That is the whole idea of this chapter."],["You train an AI with 30 photos of your pencil, every one on the same blue desk. Then you show it a pencil on a wooden table. What is most likely?",["It still recognises it easily","It may get it wrong, because it learned the blue desk too","It refuses to answer"],1,"An AI learns everything in the photo, not only the thing you meant. If every pencil sat on blue, blue became part of “pencil”."],["Which set of photos makes the stronger AI?",["100 photos of one pencil from the same angle","100 photos of many pencils, angles and places","10 very clear photos"],1,"Many, different, from many people. Variety is what makes it hold up outside your classroom."],["Your AI is 92% sure and it is still wrong. What does that tell you?",["The AI lied","Being sure and being right are not the same thing","92% means it is right 92 times out of 100"],1,"Confidence is the AI's own feeling about its answer. It can be completely sure and completely wrong."],["Inside the AI's brain, what does each little helper look at?",["Everything at once","One thing only, then it votes","Nothing, it guesses"],1,"One helper watches the ears, one the size, one the sound. Each votes on its own."],["A helper has three stars. What does that mean?",["It votes three times","Its vote counts 3 points, because the AI trusts it more","It is three times slower"],1,"Stars are trust. More stars, more weight in the final count."],["A Chihuahua: pointy ears votes CAT (1 star), small size votes CAT (1 star), the woof votes DOG (3 stars). What does the AI answer?",["Cat, two helpers against one","Dog, because the trusted helper outweighs the other two","It cannot decide"],1,"Cat gets 1 + 1 = 2 points. Dog gets 3. The AI does not count helpers, it counts points."],["A helper has zero stars. What happens to its vote?",["It counts double","The AI ignores it","It decides everything"],1,"Zero stars means the AI learned that this helper is no use for this question."],["You scroll past a video without watching it. Did you teach an AI anything?",["No, you did nothing","Yes. A skip is an example too","Only if you press dislike"],1,"Every click, every skip, every word is an example. You train AIs all day without noticing."],["Your AI was trained on pencils, notebooks and erasers. You show it a banana. What happens?",["It answers: I don't know","It picks one of the three it knows, and may be very sure","It learns what a banana is"],1,"It can only answer with what it was trained on. It has no box for “something else”, so it picks the nearest one it has."],["Google's AutoDraw guesses your scribble. How did it learn to do that?",["Someone wrote a rule for every drawing","From millions of drawings people made","It asks another computer"],1,"The same way your AI learned, only with millions of examples instead of ninety."],["What did your tiny AI and Google's huge AI both do?",["Followed rules a person wrote","Learned from examples","Searched the internet"],1,"Same method, different scale. That is why training ninety photos yourself tells you how the big ones work."]];
+  const box = document.getElementById("qzBox"); if (!box) return;
+  let score = 0;
+  QZ.forEach(function(item){
+    const q = item[0], opts = item[1], ok = item[2], why = item[3];
+    const card = document.createElement("div"); card.className = "card qz";
+    const h = document.createElement("h3"); h.textContent = q; card.appendChild(h);
+    const row = document.createElement("div"); row.className = "qzopts";
+    const w = document.createElement("p"); w.className = "qzwhy";
+    let done = false;
+    const bs = opts.map(function(o, i){
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "qzopt"; b.textContent = o;
+      b.addEventListener("click", function(){
+        if (done) return; done = true;
+        bs[ok].classList.add("right");
+        if (i !== ok) bs[i].classList.add("wrong");
+        else { score++; document.getElementById("qzScore").textContent = score + " of " + QZ.length; }
+        w.textContent = why;
+      });
+      row.appendChild(b); return b;
+    });
+    card.appendChild(row); card.appendChild(w); box.appendChild(card);
+  });
 })();
 </script>
 <script src="config.js"></script>

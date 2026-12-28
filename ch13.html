@@ -280,6 +280,13 @@ img.fprev{background:var(--paper)}
 .qq{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel)}
 .qq h4{margin:0 0 8px;font-size:19px}
 .qq .opts2{display:grid;gap:6px}
+.qz{margin-bottom:14px}
+.qz h3{font-size:21px;margin:0 0 10px}
+.qzopts{display:flex;flex-wrap:wrap;gap:8px}
+.qzopt{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:9px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.qzopt.right{border-color:var(--green);background:var(--green-soft)}
+.qzopt.wrong{border-color:var(--onair);background:var(--onair-soft)}
+.qzwhy{font-size:15px;color:var(--muted);margin:8px 0 0}
 .qq .opt2{text-align:left;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .qq .opt2.right{border-color:var(--green);background:var(--green-soft);font-weight:700}
 .qq .opt2.wrong{border-color:var(--onair);background:var(--onair-soft)}
@@ -539,8 +546,15 @@ img.fprev{background:var(--paper)}
 </section>
 
 <!-- 6 license -->
+<section class="seg" id="seg-5b" data-min="10" data-title="Quick quiz" hidden>
+  <div class="lower"><div class="no">06</div><div class="name"><h2>Quick quiz</h2><p>10 minutes · 12 questions</p></div></div>
+  <p class="lead">Twelve situations. None of them is in the chapter word for word, so work each one out rather than remember it.</p>
+  <div id="qzBox"></div>
+  <p class="lead"><span class="score" id="qzScore">0 of 12</span></p>
+</section>
+
 <section class="seg" id="seg-6" data-min="8" data-title="My AI Driving License" hidden>
-  <div class="lower"><div class="no">06</div><div class="name"><h2>Your AI Driving License</h2><p>8 minutes · final safety test, then your license</p></div></div>
+  <div class="lower"><div class="no">07</div><div class="name"><h2>Your AI Driving License</h2><p>8 minutes · final safety test, then your license</p></div></div>
   <p class="big">To drive a car, you need a license. To use AI, you need one too. Pass the final safety test to get yours.</p>
   <div class="card lcheck"><span class="tag">To get your license</span><ul class="certlist" id="licList"></ul></div>
   <div class="card" style="margin-top:14px"><span class="tag">Final safety test · 5 questions · you need 4 to pass</span><div id="ftest" class="ftest"></div><p class="fb" id="ftScore" style="font-weight:700;font-size:18px;margin:10px 0 0"></p></div>
@@ -1118,6 +1132,35 @@ $("#licSave").onclick = async () => {
 drawTest(); drawLic();
 X.keep($("#exit"), "exit");
 K.start();
+})();
+</script>
+<script>
+/* End-of-chapter quiz. Self-contained: it shares no names with the rest of the page. */
+(function(){
+  const QZ = [["You want an AI app to help with a maths problem. Which sentence is safe to type?",["I'm Rami from Evergreen, Grade 7B, I live near the church","I'm a 12-year-old student and I don't understand fractions","My number is 03… call me and I'll explain"],1,"Ask your question without your name, your school or where you live. The app keeps everything you type."],["An AI app writes: “You're my favourite. I'll be sad if you leave.” What is really happening?",["It likes you","It is a program producing words that keep you typing","It is broken"],1,"A chatbot is a program. It cannot like you or be sad. Words that pull at your feelings are still only words it produced."],["What is a deepfake?",["A blurry video","A picture, video or voice made by AI showing something that never happened","A video filmed in another country"],1,"AI can make a fake picture, copy a voice, or make a person seem to say things they never said."],["A voice note from “Mum” asks for the house Wi-Fi password. The voice is exactly hers. What do you do?",["Send it, the voice is hers","Call her yourself on her real number first","Send only half of it"],1,"A voice can be copied. The voice is not proof. Check on the real number before you answer."],["You took a photo of your friend. You want to run it through an AI app to make a cartoon. What do you need first?",["Nothing, you took the photo","A clear yes from your friend","Only your own parents' permission"],1,"You took the photo, but it is their face. The person in it decides, and for a child their parents too."],["Your friend said yes to the cartoon for the class wall. Now the school wants it on its public website. Do you ask her again?",["No, she already said yes","Yes. This is a different place and far more people","Only if she asks you to"],1,"She agreed to one thing, not to everything that comes after it. A new place means a new question."],["You ask an AI to draw four scientists and it draws four men who all look alike. What is this called?",["Bias","A bug","Low resolution"],0,"Bias is when the AI keeps showing the same kind of person and forgets the others."],["Same prompt, same result. What is the best thing to do?",["Use the picture anyway","Ask again: four scientists, women and men, from different countries","Stop using AI for pictures"],1,"You can steer it. Naming who should appear is the fix, and it takes one sentence."],["A school AI suggests only boys for class leader. Why would it do that?",["Because boys make better leaders","Because of the examples it learned from","Because it is broken"],1,"An AI gives back the pattern in what it was shown. If the examples were mostly male leaders, that is what comes out. It is not deciding what is true."],["You used AI to find ideas, then wrote the work yourself. What should you write?",["Nothing","AI helped me find ideas. I wrote and checked the final work","This is all my own work"],1,"Say where AI helped. Using it is fine; hiding it is not."],["Which use of AI for homework is not honest?",["Asking it to explain a step you did not understand","Asking it to test you with practice questions","Copying its answer and handing it in as yours"],2,"Use AI to understand and practise. Handing in its work as yours is the line."],["You typed your address into an AI app yesterday. What is true now?",["It forgets once you close the app","The app keeps what you typed","It keeps it only if you pressed save"],1,"An AI app keeps what you type. That is exactly why the rule is never to type it in the first place."]];
+  const box = document.getElementById("qzBox"); if (!box) return;
+  let score = 0;
+  QZ.forEach(function(item){
+    const q = item[0], opts = item[1], ok = item[2], why = item[3];
+    const card = document.createElement("div"); card.className = "card qz";
+    const h = document.createElement("h3"); h.textContent = q; card.appendChild(h);
+    const row = document.createElement("div"); row.className = "qzopts";
+    const w = document.createElement("p"); w.className = "qzwhy";
+    let done = false;
+    const bs = opts.map(function(o, i){
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "qzopt"; b.textContent = o;
+      b.addEventListener("click", function(){
+        if (done) return; done = true;
+        bs[ok].classList.add("right");
+        if (i !== ok) bs[i].classList.add("wrong");
+        else { score++; document.getElementById("qzScore").textContent = score + " of " + QZ.length; }
+        w.textContent = why;
+      });
+      row.appendChild(b); return b;
+    });
+    card.appendChild(row); card.appendChild(w); box.appendChild(card);
+  });
 })();
 </script>
 <script src="config.js"></script>
